@@ -140,6 +140,67 @@ Untuk setiap endpoint di bagian 2, pemilik menuliskan contoh JSON dan tabel
 kolom seperti bagian 3, termasuk pesan error yang mungkin (422/409). Setelah
 disetujui, bentuk ini menjadi acuan server dan `*_json.dart` di aplikasi.
 
+### 4.1 Ongkos (Shiddiq) — `GET /cost-shares`, `POST /cost-shares/{id}/declare-payment`
+
+Ongkos satu penumpang untuk satu perjalanan (FR-09–FR-12). `booking_id`
+disiapkan tetapi **belum FK** ke tabel pesanan karena Modul 2 belum punya
+tabelnya; nilainya `null` sampai pesanan bisa memicu pembuatan baris ini
+otomatis. Sampai saat itu, admin membuat baris `cost_shares` manual di panel
+(pilih penumpang dan rute; `driver_name`/`origin`/`destination`/
+`fare_per_person` terisi otomatis dari rute, tetap bisa diubah).
+
+`GET /cost-shares` (wajib login): daftar ongkos milik penumpang yang masuk,
+terbaru dulu. Tidak membaca ongkos penumpang lain.
+
+```json
+{
+  "data": [
+    {
+      "id": 12,
+      "booking_id": null,
+      "ride_id": 7,
+      "driver_name": "Taris Rafivdean",
+      "origin": "Jl. Khatib Sulaiman",
+      "destination": "Kampus Unand Limau Manis",
+      "trip_date": "2026-11-20",
+      "trip_status": "completed",
+      "fare_per_person": 5000,
+      "payment_status": "awaiting_confirmation",
+      "declared_at": "2026-11-20T09:10:00+07:00",
+      "confirmed_at": null
+    }
+  ]
+}
+```
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| `id` | int | |
+| `booking_id` | int atau `null` | kunci pesanan Modul 2; `null` sampai tersambung |
+| `ride_id` | int | |
+| `driver_name`, `origin`, `destination` | teks | salinan saat baris dibuat, tidak ikut berubah bila rute diedit kemudian |
+| `trip_date` | teks `YYYY-MM-DD` | |
+| `trip_status` | teks | `scheduled` \| `completed` |
+| `fare_per_person` | int atau `null` | `null` = ongkos belum diatur, bukan gratis |
+| `payment_status` | teks | `unreported` \| `awaiting_confirmation` \| `confirmed` |
+| `declared_at`, `confirmed_at` | teks ISO 8601 atau `null` | |
+
+Pembaca JSON-nya: `lib/features/costs/data/cost_share_json.dart`.
+
+`POST /cost-shares/{id}/declare-payment` (wajib login, pemilik saja): mencatat
+deklarasi "Sudah bayar" di luar aplikasi. **Idempotent**: dipanggil ulang saat
+sudah `awaiting_confirmation` mengembalikan data yang sama (200), bukan error.
+Jawaban sukses mengirim satu objek `CostShare` (bentuk sama seperti di atas,
+tanpa pembungkus daftar).
+
+Gagal:
+
+| Kode | Kapan |
+|---|---|
+| 403 | bukan pemilik baris ongkos itu |
+| 404 | `id` tidak ada |
+| 409 | perjalanan belum selesai, ongkos belum diatur, atau sudah `confirmed` — `message` menjelaskan alasannya dalam Bahasa Indonesia |
+
 ## 5. Notifikasi (FCM)
 
 Server mengirim notifikasi saat admin mengubah status. Isi data cukup:
