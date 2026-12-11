@@ -51,7 +51,8 @@ menampilkannya apa adanya.
 | Akun (Duha) | `POST /auth/login` | **sudah ada (dasar)**: `{email, password}` → `{token, user: {id, name, email, role}}`; salah → 422 |
 | | `POST /auth/logout` | **sudah ada**: mencabut token, 204 |
 | | `GET /me` | **sudah ada**: profil penumpang yang masuk |
-| | `POST /devices` | `{fcm_token}`; mendaftarkan HP untuk notifikasi |
+| | `POST /devices` | **sudah ada**: `{fcm_token, platform?}` → 204; token ikut akun terakhir yang masuk di HP itu |
+| | `DELETE /devices` | **sudah ada**: `{fcm_token}` → 204; dipanggil sebelum keluar |
 | Rute (Mikail) | `GET /rides[?date=YYYY-MM-DD]` | **sudah ada**: tebengan aktif yang belum penuh, opsional hanya yang jalan di tanggal itu, boleh tanpa login — **bagian 3** |
 | Pesanan (Taris) | `GET /bookings` | pesanan milik penumpang |
 | | `GET /bookings/{id}` | detail satu pesanan |
@@ -142,11 +143,22 @@ disetujui, bentuk ini menjadi acuan server dan `*_json.dart` di aplikasi.
 
 ## 5. Notifikasi (FCM)
 
-Server mengirim notifikasi saat admin mengubah status. Isi data cukup:
+Server mengirim notifikasi saat admin mengubah status, lewat satu pintu bersama
+`App\Services\PushNotifier` (Mikail). Pemilik modul cukup memanggil, di aksi
+admin modulnya:
+
+```php
+app(\App\Services\PushNotifier::class)->send($user, 'booking', $booking->id,
+    'Pesananmu diterima!', 'Siap-siap di titik jemput ya.');
+```
+
+Token yang sudah tidak berlaku dihapus otomatis. Tanpa kunci Firebase
+(`FCM_CREDENTIALS` kosong) notifikasi dilewati dan dicatat di log, fitur lain
+tetap jalan. Isi data cukup:
 
 ```json
 { "type": "booking", "id": "123" }
 ```
 
-`type`: `booking`, `cost_share`, `trip`. Aplikasi lalu memuat ulang repository
+`type`: `booking`, `cost_share`, `trip`, `summary` (ringkasan berkala FR-16). Aplikasi lalu memuat ulang repository
 terkait dari REST API. Tidak ada data aplikasi lain yang dikirim lewat FCM.

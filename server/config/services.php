@@ -28,6 +28,12 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // Notifikasi FCM: path file kunci service account Firebase. Simpan di luar
+    // Git, mis. storage/app/private/firebase.json. Kosong = notifikasi dilewati.
+    'fcm' => [
+        'credentials' => env('FCM_CREDENTIALS') ? base_path(env('FCM_CREDENTIALS')) : null,
+    ],
+
     // Jalur jalan otomatis untuk form Rute admin (OSRM, sama dengan aplikasi).
     'routing' => [
         'url' => env('ROUTING_URL', 'https://routing.openstreetmap.de/routed-car'),

@@ -144,6 +144,19 @@ Buka port 80 dan 443 di firewall VPS. API tersedia di
 `https://api.namadomain.com/api/v1` dan aplikasi dijalankan dengan
 `--dart-define=API_BASE_URL=https://api.namadomain.com/api/v1`.
 
+### Notifikasi (FCM)
+
+Firebase hanya mengantar notifikasi; data tetap di database server ini.
+
+1. Firebase console → proyek Nebeng Dong → **Project settings → Service accounts
+   → Generate new private key**. File JSON itu **rahasia**.
+2. Unggah ke VPS sebagai `server/storage/app/private/firebase.json` (folder ini
+   tidak masuk Git).
+3. Di `.env`: `FCM_CREDENTIALS=storage/app/private/firebase.json`, lalu
+   `docker compose exec app php artisan optimize:clear`.
+
+Tanpa langkah ini notifikasi hanya dicatat di log (`storage/logs`).
+
 Memperbarui server setelah ada perubahan di GitHub:
 
 ```bash
