@@ -8,20 +8,24 @@ import 'package:praktikum_mobile/features/costs/utils/trip_date_format.dart';
 import 'package:praktikum_mobile/features/costs/viewmodels/cost_share_view_model.dart';
 import 'package:praktikum_mobile/features/costs/widgets/cost_badges.dart';
 import 'package:praktikum_mobile/features/costs/widgets/cost_share_card.dart';
-import 'package:praktikum_mobile/shared/maps/widgets/route_endpoints.dart';
 import 'package:praktikum_mobile/shared/widgets/app_button.dart';
 import 'package:praktikum_mobile/shared/widgets/info_tile.dart';
 import 'package:praktikum_mobile/shared/widgets/state_views.dart';
+import 'package:praktikum_mobile/shared/widgets/status_badge.dart';
+import 'package:praktikum_mobile/shared/widgets/user_avatar.dart';
 import 'package:praktikum_mobile/theme/app_colors.dart';
 import 'package:praktikum_mobile/theme/app_spacing.dart';
 import 'package:praktikum_mobile/theme/app_text_styles.dart';
 
-/// Ongkos satu perjalanan (FR-09, FR-10, FR-11): rincian, dasar pembagian,
-/// deklarasi "Sudah bayar" dan status konfirmasi dari backend/admin.
+/// Ongkos satu perjalanan (FR-09, FR-10, FR-11): rincian, total vs bagian
+/// per penumpang, deklarasi "Sudah bayar" dan konfirmasi dua arah.
 ///
 /// Rincian Ongkos dan Status Pembayaran digabung menjadi satu layar karena
 /// isinya hampir sama (rute, ongkos, pengemudi) — usulan Mikail saat
-/// integrasi server, 10 Desember 2026.
+/// integrasi server, 10 Desember 2026. Tata letak dan salinan mengikuti
+/// revisi Figma Shiddiq (11 Desember 2026), dengan "Bagian tiap penumpang"
+/// disederhanakan jadi "Kamu" saja — API cuma mengirim ongkos milik sendiri,
+/// bukan data penumpang lain.
 class CostShareScreen extends StatefulWidget {
   const CostShareScreen({
     super.key,
@@ -129,58 +133,121 @@ class _CostShareScreenState extends State<CostShareScreen> {
       ),
       children: [
         Container(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          clipBehavior: Clip.antiAlias,
           decoration: AppDecorations.card,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Stack(
             children: [
-              RouteLocationSummary(
-                origin: share.origin,
-                destination: share.destination,
+              Positioned(
+                right: -24,
+                bottom: -24,
+                child: Container(
+                  width: 96,
+                  height: 96,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppColors.successSubtle.withValues(alpha: 0.6),
+                  ),
+                ),
               ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(formatTripDate(share.tripDate), style: secondary),
-              Text('Pengemudi: ${share.driverName}', style: secondary),
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    CircleAvatar(
+                      radius: 20,
+                      backgroundColor: AppColors.brandSubtle,
+                      child: const Icon(
+                        Icons.alt_route,
+                        color: AppColors.brandStrong,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            formatTripDate(share.tripDate),
+                            style: secondary,
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(share.origin, style: AppTextStyles.labelLarge),
+                          const _RouteDotDivider(),
+                          Text(
+                            share.destination,
+                            style: AppTextStyles.labelLarge,
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            'Pengemudi: ${share.driverName}',
+                            style: secondary,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        InfoTile(
-          label: 'Bagian ongkosmu',
-          value: fareText(share),
-          icon: Icons.payments_outlined,
-        ),
-        const SizedBox(height: AppSpacing.md),
         Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            FareStageBadge(stage: share.fareStage),
-            const SizedBox(width: AppSpacing.sm),
             Expanded(
-              child: Text(_stageExplanation(share.fareStage), style: secondary),
+              child: InfoTile(
+                label: 'Total ongkos',
+                value: totalFareText(share),
+                icon: Icons.receipt_long_outlined,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: InfoTile(
+                label: 'Per penumpang',
+                value: fareText(share),
+                positive: true,
+                icon: Icons.person_outline,
+              ),
             ),
           ],
         ),
         const SizedBox(height: AppSpacing.lg),
-        Text('Dasar pembagian', style: AppTextStyles.labelLarge),
+        Text('Status pembayaran', style: AppTextStyles.labelLarge),
         const SizedBox(height: AppSpacing.xs),
-        Text(
-          'Tarif tetap per penumpang dari rute ini. Tiap penumpang bayar '
-          'jumlah yang sama.',
-          style: secondary,
+        Container(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          decoration: AppDecorations.card,
+          child: Row(
+            children: [
+              const UserAvatar(name: 'Kamu', size: 36),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('Kamu', style: AppTextStyles.labelLarge),
+                    Text('Bagian ${fareText(share)}', style: secondary),
+                  ],
+                ),
+              ),
+              PaymentStatusBadge(status: share.paymentStatus),
+            ],
+          ),
         ),
         const SizedBox(height: AppSpacing.lg),
-        Row(
-          children: [
-            Expanded(
-              child: Text('Status pembayaran', style: AppTextStyles.labelLarge),
-            ),
-            PaymentStatusBadge(status: share.paymentStatus),
-          ],
+        Text('Konfirmasi dua arah', style: AppTextStyles.labelLarge),
+        const SizedBox(height: AppSpacing.sm),
+        _TwoWayConfirmation(status: share.paymentStatus),
+        const SizedBox(height: AppSpacing.md),
+        _StatusInfoBanner(
+          message: _statusExplanation(share),
+          tone: share.paymentStatus == PaymentStatus.confirmed
+              ? StatusTone.success
+              : StatusTone.brand,
         ),
-        const SizedBox(height: AppSpacing.md),
-        _PaymentTimeline(current: share.paymentStatus),
-        const SizedBox(height: AppSpacing.md),
-        Text(_statusExplanation(share), style: secondary),
         const SizedBox(height: AppSpacing.lg),
         if (share.paymentStatus == PaymentStatus.unreported) ...[
           if (error != null) ...[
@@ -193,105 +260,210 @@ class _CostShareScreenState extends State<CostShareScreen> {
           AppButton(
             label: _viewModel.isSubmitting
                 ? 'Lagi dilaporin...'
-                : 'Sudah Bayar',
+                : 'Udah Bayar!',
             onPressed: _viewModel.canDeclare
                 ? () => _confirmAndDeclare(share)
                 : null,
           ),
         ],
-        if (_viewModel.isSimulation) ...[
-          const SizedBox(height: AppSpacing.lg),
-          Text(
-            'Data latihan · konfirmasi di sini contoh, bukan dari server.',
-            style: secondary,
-          ),
-        ],
       ],
     );
   }
 
-  String _stageExplanation(FareStage stage) => switch (stage) {
-    FareStage.estimate =>
-      'Perjalanan belum selesai, angka ini bisa berubah sampai final.',
-    FareStage.finalized => 'Perjalanan selesai, ongkos udah final.',
-    FareStage.unset =>
-      'Penyedia belum ngatur ongkosnya. Ini bukan berarti gratis, ya.',
-  };
-
   String _statusExplanation(CostShare share) {
     switch (share.paymentStatus) {
       case PaymentStatus.unreported:
-        return 'Bayarnya langsung ke pengemudi di luar aplikasi. Setelah '
-            'bayar, tekan "Sudah Bayar" biar tercatat.';
+        return 'Status jadi Lunas kalau kamu dan driver sudah sama-sama '
+            'konfirmasi. Pembayaran tetap langsung ke driver.';
       case PaymentStatus.pendingConfirmation:
         final declaredAt = share.declaredAt;
         final when = declaredAt == null
             ? ''
             : ' (dilaporin ${formatTripDate(declaredAt)})';
-        return 'Laporanmu udah masuk$when. Tinggal tunggu penyedia/admin '
-            'ngonfirmasi, kamu nggak perlu ngapa-ngapain lagi.';
+        return 'Laporanmu udah masuk$when. Status jadi Lunas kalau driver '
+            'juga sudah konfirmasi.';
       case PaymentStatus.confirmed:
-        return 'Pembayaranmu udah dikonfirmasi penyedia/admin. Lunas!';
+        return 'Pembayaran beres! Status perjalanan sudah diperbarui.';
     }
   }
 }
 
-/// Tiga langkah status pembayaran, langkah yang sudah lewat ditandai.
-class _PaymentTimeline extends StatelessWidget {
-  const _PaymentTimeline({required this.current});
-
-  final PaymentStatus current;
+/// Garis titik-titik vertikal antara asal dan tujuan di kartu perjalanan.
+class _RouteDotDivider extends StatelessWidget {
+  const _RouteDotDivider();
 
   @override
   Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Column(
+        children: [
+          for (var i = 0; i < 3; i++)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 1.5),
+              child: Container(
+                width: 3,
+                height: 3,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.border,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Bar info berwarna dengan ikon, dipakai untuk penjelasan status
+/// pembayaran (tenang/brand) dan konfirmasi selesai (hijau/success).
+class _StatusInfoBanner extends StatelessWidget {
+  const _StatusInfoBanner({required this.message, required this.tone});
+
+  final String message;
+  final StatusTone tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final (background, foreground, icon) = switch (tone) {
+      StatusTone.success => (
+        AppColors.successSubtle,
+        AppColors.successText,
+        Icons.check_circle_outline,
+      ),
+      _ => (AppColors.brandSubtle, AppColors.brandStrong, Icons.error_outline),
+    };
+    final parts = message.split('Lunas');
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: AppRadius.mdAll,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: foreground),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: parts.length > 1
+                ? Text.rich(
+                    TextSpan(
+                      style: AppTextStyles.bodyMedium.copyWith(
+                        color: foreground,
+                      ),
+                      children: [
+                        TextSpan(text: parts.first),
+                        const TextSpan(
+                          text: 'Lunas',
+                          style: TextStyle(fontWeight: FontWeight.w800),
+                        ),
+                        TextSpan(text: parts.sublist(1).join('Lunas')),
+                      ],
+                    ),
+                  )
+                : Text(
+                    message,
+                    style: AppTextStyles.bodyMedium.copyWith(color: foreground),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Dua langkah konfirmasi (FR-11): kamu lapor bayar, lalu driver/admin
+/// mengonfirmasi penerimaan. "Lunas" tercapai saat keduanya selesai.
+class _TwoWayConfirmation extends StatelessWidget {
+  const _TwoWayConfirmation({required this.status});
+
+  final PaymentStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final passengerDone = status != PaymentStatus.unreported;
+    final driverDone = status == PaymentStatus.confirmed;
     return Column(
       children: [
-        for (final step in PaymentStatus.values)
-          _TimelineStep(
-            label: step.label,
-            reached: step.index <= current.index,
-            isCurrent: step == current,
-          ),
+        _ConfirmationStep(
+          index: 1,
+          title: 'Kamu sudah bayar',
+          subtitle: 'Tandai kalau sudah bayar ke driver',
+          done: passengerDone,
+          badgeLabel: passengerDone ? 'Udah bayar' : 'Giliran kamu',
+          badgeTone: passengerDone ? StatusTone.success : StatusTone.brand,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        _ConfirmationStep(
+          index: 2,
+          title: 'Driver sudah terima',
+          subtitle: driverDone
+              ? 'Driver udah konfirmasi terima'
+              : 'Menunggu konfirmasi driver',
+          done: driverDone,
+          badgeLabel: driverDone ? 'Selesai' : 'Menunggu',
+          badgeTone: driverDone ? StatusTone.success : StatusTone.neutral,
+        ),
       ],
     );
   }
 }
 
-class _TimelineStep extends StatelessWidget {
-  const _TimelineStep({
-    required this.label,
-    required this.reached,
-    required this.isCurrent,
+class _ConfirmationStep extends StatelessWidget {
+  const _ConfirmationStep({
+    required this.index,
+    required this.title,
+    required this.subtitle,
+    required this.done,
+    required this.badgeLabel,
+    required this.badgeTone,
   });
 
-  final String label;
-  final bool reached;
-  final bool isCurrent;
+  final int index;
+  final String title;
+  final String subtitle;
+  final bool done;
+  final String badgeLabel;
+  final StatusTone badgeTone;
 
   @override
   Widget build(BuildContext context) {
-    final color = reached ? AppColors.successText : AppColors.textSecondary;
     return Semantics(
-      label: '$label${isCurrent ? ', status sekarang' : ''}',
+      label: '$title, $subtitle, $badgeLabel',
       excludeSemantics: true,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      child: Container(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        decoration: AppDecorations.card,
         child: Row(
           children: [
-            Icon(
-              reached ? Icons.check_circle : Icons.radio_button_unchecked,
-              color: color,
+            CircleAvatar(
+              radius: 14,
+              backgroundColor: done
+                  ? AppColors.successSubtle
+                  : AppColors.subtleFill,
+              child: done
+                  ? Icon(Icons.check, size: 16, color: AppColors.successText)
+                  : Text('$index', style: AppTextStyles.labelLarge),
             ),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
-              child: Text(
-                label,
-                style: AppTextStyles.bodyLarge.copyWith(
-                  color: reached ? AppColors.textPrimary : color,
-                  fontWeight: isCurrent ? FontWeight.w700 : FontWeight.w400,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: AppTextStyles.labelLarge),
+                  Text(
+                    subtitle,
+                    style: AppTextStyles.bodyMedium.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
               ),
             ),
+            const SizedBox(width: AppSpacing.sm),
+            StatusBadge(label: badgeLabel, tone: badgeTone),
           ],
         ),
       ),

@@ -45,6 +45,7 @@ class CostShare {
     required this.tripDate,
     required this.tripCompleted,
     this.farePerPerson,
+    this.passengerCount,
     this.paymentStatus = PaymentStatus.unreported,
     this.declaredAt,
   });
@@ -62,12 +63,24 @@ class CostShare {
 
   /// Ongkos per penumpang dalam rupiah; `null` berarti belum diatur.
   final int? farePerPerson;
+
+  /// Jumlah penumpang perjalanan ini, diisi admin; `null` berarti belum diatur.
+  final int? passengerCount;
   final PaymentStatus paymentStatus;
 
   /// Waktu penumpang menekan "Sudah bayar".
   final DateTime? declaredAt;
 
   bool get isFareSet => farePerPerson != null && farePerPerson! > 0;
+
+  /// Total ongkos perjalanan ini (bukan hanya bagian kamu); `null` kalau
+  /// ongkos atau jumlah penumpangnya belum diatur admin.
+  int? get totalFare {
+    final fare = farePerPerson;
+    final count = passengerCount;
+    if (fare == null || count == null) return null;
+    return fare * count;
+  }
 
   FareStage get fareStage {
     if (!isFareSet) return FareStage.unset;
@@ -85,6 +98,7 @@ class CostShare {
         tripDate: tripDate,
         tripCompleted: tripCompleted,
         farePerPerson: farePerPerson,
+        passengerCount: passengerCount,
         paymentStatus: paymentStatus ?? this.paymentStatus,
         declaredAt: declaredAt ?? this.declaredAt,
       );

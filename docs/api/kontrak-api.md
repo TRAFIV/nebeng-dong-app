@@ -166,6 +166,7 @@ terbaru dulu. Tidak membaca ongkos penumpang lain.
       "trip_date": "2026-11-20",
       "trip_status": "completed",
       "fare_per_person": 5000,
+      "passenger_count": 3,
       "payment_status": "awaiting_confirmation",
       "declared_at": "2026-11-20T09:10:00+07:00",
       "confirmed_at": null
@@ -183,6 +184,7 @@ terbaru dulu. Tidak membaca ongkos penumpang lain.
 | `trip_date` | teks `YYYY-MM-DD` | |
 | `trip_status` | teks | `scheduled` \| `completed` |
 | `fare_per_person` | int atau `null` | `null` = ongkos belum diatur, bukan gratis |
+| `passenger_count` | int atau `null` | jumlah penumpang perjalanan ini, diisi admin; `null` = belum diatur. Total ongkos = `fare_per_person` × `passenger_count`, dihitung di aplikasi |
 | `payment_status` | teks | `unreported` \| `awaiting_confirmation` \| `confirmed` |
 | `declared_at`, `confirmed_at` | teks ISO 8601 atau `null` | |
 

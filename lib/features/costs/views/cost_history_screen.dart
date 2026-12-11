@@ -4,14 +4,17 @@ import 'package:praktikum_mobile/core/di/cost_repository_scope.dart';
 import 'package:praktikum_mobile/features/costs/data/cost_repository.dart';
 import 'package:praktikum_mobile/features/costs/data/local_cost_repository.dart';
 import 'package:praktikum_mobile/features/costs/models/cost_share.dart';
+import 'package:praktikum_mobile/features/costs/utils/trip_date_format.dart';
 import 'package:praktikum_mobile/features/costs/viewmodels/cost_history_view_model.dart';
 import 'package:praktikum_mobile/features/costs/widgets/cost_share_card.dart';
 import 'package:praktikum_mobile/routes/app_routes.dart';
+import 'package:praktikum_mobile/shared/widgets/info_tile.dart';
+import 'package:praktikum_mobile/shared/widgets/section_header.dart';
+import 'package:praktikum_mobile/shared/widgets/state_views.dart';
+import 'package:praktikum_mobile/shared/widgets/status_badge.dart';
 import 'package:praktikum_mobile/theme/app_colors.dart';
 import 'package:praktikum_mobile/theme/app_spacing.dart';
 import 'package:praktikum_mobile/theme/app_text_styles.dart';
-import 'package:praktikum_mobile/shared/widgets/section_header.dart';
-import 'package:praktikum_mobile/shared/widgets/state_views.dart';
 
 /// Layar Ongkos: Riwayat Ongkos pribadi (FR-12) dan estimasi perjalanan
 /// yang akan datang.
@@ -119,14 +122,28 @@ class _CostHistoryScreenState extends State<CostHistoryScreen> {
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
-        if (_viewModel.isSimulation) ...[
-          Text(
-            'Data latihan · bukan pembayaran nyata',
-            style: AppTextStyles.bodyMedium.copyWith(
-              color: AppColors.textSecondary,
-            ),
+        if (_viewModel.history.isNotEmpty) ...[
+          Row(
+            children: [
+              Expanded(
+                child: InfoTile(
+                  label: 'Sudah lunas',
+                  value: '${_viewModel.confirmedCount} tebengan',
+                  positive: true,
+                  icon: Icons.check_circle_outline,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: InfoTile(
+                  label: 'Belum lunas',
+                  value: '${_viewModel.unconfirmedCount} tebengan',
+                  icon: Icons.schedule_outlined,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.lg),
         ],
         if (_viewModel.upcoming.isNotEmpty) ...[
           const SectionHeader(title: 'Perjalanan berikutnya'),
@@ -137,7 +154,9 @@ class _CostHistoryScreenState extends State<CostHistoryScreen> {
           ],
           const SizedBox(height: AppSpacing.sm),
         ],
-        const SectionHeader(title: 'Riwayat Ongkos'),
+        Text('Riwayat perjalanan', style: AppTextStyles.caption),
+        const SizedBox(height: AppSpacing.xs),
+        const SectionHeader(title: 'Tebengan kamu'),
         const SizedBox(height: AppSpacing.sm),
         if (_viewModel.history.isEmpty)
           Text(
@@ -147,11 +166,108 @@ class _CostHistoryScreenState extends State<CostHistoryScreen> {
             ),
           )
         else
-          for (final share in _viewModel.history) ...[
-            CostShareCard(share: share, onTap: () => _openDetail(share)),
+          for (final (index, share) in _viewModel.history.indexed) ...[
+            _HistoryTripTile(
+              share: share,
+              highlighted:
+                  index == 0 && share.paymentStatus != PaymentStatus.confirmed,
+              onTap: () => _openDetail(share),
+            ),
             const SizedBox(height: AppSpacing.md),
           ],
       ],
     );
+  }
+}
+
+/// Satu baris Riwayat Ongkos: tanggal + status Lunas/Belum lunas, rute, dan
+/// rincian ongkos · jumlah penumpang · ongkos per orang.
+class _HistoryTripTile extends StatelessWidget {
+  const _HistoryTripTile({
+    required this.share,
+    required this.highlighted,
+    required this.onTap,
+  });
+
+  final CostShare share;
+  final bool highlighted;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final lunas = share.paymentStatus == PaymentStatus.confirmed;
+    final secondary = AppTextStyles.bodyMedium.copyWith(
+      color: AppColors.textSecondary,
+    );
+    // BoxDecoration menolak border tebal berbeda per sisi saat punya
+    // borderRadius; aksen oranye kiri digambar terpisah lewat Stack+Clip.
+    return ClipRRect(
+      borderRadius: AppRadius.mdAll,
+      child: DecoratedBox(
+        decoration: AppDecorations.card,
+        child: Stack(
+          children: [
+            if (highlighted)
+              const Positioned(
+                left: 0,
+                top: 0,
+                bottom: 0,
+                width: 3,
+                child: ColoredBox(color: AppColors.brand),
+              ),
+            Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                onTap: onTap,
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    highlighted ? AppSpacing.md + 2 : AppSpacing.md,
+                    AppSpacing.md,
+                    AppSpacing.md,
+                    AppSpacing.md,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              formatTripDate(share.tripDate),
+                              style: secondary,
+                            ),
+                          ),
+                          StatusBadge(
+                            label: lunas ? 'Lunas' : 'Belum lunas',
+                            tone: lunas ? StatusTone.success : StatusTone.brand,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        '${share.origin} → ${share.destination}',
+                        style: secondary,
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        _fareSummary(share),
+                        style: AppTextStyles.labelLarge,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _fareSummary(CostShare share) {
+    final total = totalFareText(share);
+    final count = share.passengerCount;
+    if (count == null) return total;
+    return '$total · $count penumpang · ${fareText(share)}/orang';
   }
 }

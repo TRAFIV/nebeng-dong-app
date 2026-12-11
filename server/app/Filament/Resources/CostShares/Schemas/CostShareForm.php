@@ -99,6 +99,13 @@ class CostShareForm
                             ->minValue(0)
                             ->placeholder('Belum ditentukan')
                             ->helperText('Kosongkan kalau ongkosnya belum ditentukan.'),
+                        TextInput::make('passenger_count')
+                            ->label('Jumlah penumpang')
+                            ->integer()
+                            ->minValue(1)
+                            ->suffix('orang')
+                            ->placeholder('Belum ditentukan')
+                            ->helperText('Dipakai untuk menghitung total ongkos perjalanan ini.'),
                     ]),
             ]);
     }

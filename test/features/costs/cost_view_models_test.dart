@@ -44,6 +44,8 @@ void main() {
       expect(viewModel.history.every((s) => s.tripCompleted), isTrue);
       expect(viewModel.upcoming.map((s) => s.id), ['cost-5']);
       expect(viewModel.isSimulation, isTrue);
+      expect(viewModel.confirmedCount, 1); // cost-3 saja.
+      expect(viewModel.unconfirmedCount, 3);
       viewModel.dispose();
     });
 

@@ -5,6 +5,7 @@ import 'package:praktikum_mobile/features/costs/data/local_cost_repository.dart'
 import 'package:praktikum_mobile/features/costs/models/cost_share.dart';
 import 'package:praktikum_mobile/features/costs/views/cost_history_screen.dart';
 import 'package:praktikum_mobile/routes/app_routes.dart';
+import 'package:praktikum_mobile/shared/widgets/status_badge.dart';
 import 'package:praktikum_mobile/theme/app_theme.dart';
 
 Future<LocalCostRepository> pumpCosts(
@@ -42,8 +43,7 @@ void main() {
 
     expect(find.text('Ongkos'), findsOneWidget);
     expect(find.text('Perjalanan berikutnya'), findsOneWidget);
-    expect(find.text('Riwayat Ongkos'), findsOneWidget);
-    expect(find.text('Data latihan · bukan pembayaran nyata'), findsOneWidget);
+    expect(find.text('Tebengan kamu'), findsOneWidget);
     expect(find.text('Estimasi'), findsOneWidget);
     expect(find.text('Belum diatur'), findsWidgets);
     expect(find.text('Rp0'), findsNothing);
@@ -62,20 +62,22 @@ void main() {
     'Workflow: Riwayat → Rincian Ongkos (gabung status) → Sudah Bayar → menunggu konfirmasi',
     (tester) async {
       final repository = await pumpCosts(tester);
-      expect(find.text('Belum dilaporkan'), findsNWidgets(2));
+      // cost-1, cost-2, cost-4 belum lunas; cost-3 lunas.
+      final belumLunasBadges = find.widgetWithText(StatusBadge, 'Belum lunas');
+      expect(belumLunasBadges, findsNWidgets(3));
 
-      // Riwayat: buka perjalanan terbaru yang belum dilaporkan (cost-1).
-      await tester.tap(find.text('Belum dilaporkan').first);
+      // Riwayat: buka perjalanan terbaru yang belum lunas (cost-1).
+      await tester.tap(belumLunasBadges.first);
       await tester.pumpAndSettle();
 
       // Rincian Ongkos: rute, ongkos final dan status pembayaran satu layar.
       expect(find.text('Rincian Ongkos'), findsOneWidget);
       expect(find.text('Rp5.000'), findsOneWidget);
-      expect(find.text('Final'), findsOneWidget);
       expect(find.text('Status pembayaran'), findsOneWidget);
+      expect(find.text('Konfirmasi dua arah'), findsOneWidget);
 
       // Batal di dialog tidak mengubah apa pun.
-      await tester.tap(find.text('Sudah Bayar'));
+      await tester.tap(find.text('Udah Bayar!'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Belum'));
       await tester.pumpAndSettle();
@@ -85,7 +87,7 @@ void main() {
       );
 
       // Konfirmasi deklarasi.
-      await tester.tap(find.text('Sudah Bayar'));
+      await tester.tap(find.text('Udah Bayar!'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Iya, Udah'));
       await tester.pumpAndSettle();
@@ -94,7 +96,7 @@ void main() {
         find.text('Sip! Pembayaranmu dilaporin, tunggu konfirmasi ya.'),
         findsOneWidget,
       );
-      expect(find.text('Sudah Bayar'), findsNothing);
+      expect(find.text('Udah Bayar!'), findsNothing);
       expect(find.textContaining('Laporanmu udah masuk'), findsOneWidget);
       expect(
         repository.costShares.firstWhere((s) => s.id == 'cost-1').paymentStatus,
@@ -104,9 +106,10 @@ void main() {
       // Kembali: Riwayat ikut diperbarui dari repository sesi.
       await tester.pageBack();
       await tester.pumpAndSettle();
-      // Tersisa perjalanan yang ongkosnya belum diatur.
-      expect(find.text('Belum dilaporkan'), findsOneWidget);
-      expect(find.text('Menunggu konfirmasi'), findsNWidgets(2));
+      // cost-1 dan cost-2 kini menunggu konfirmasi, cost-4 tetap belum
+      // dilaporkan — ketiganya tampil "Belum lunas"; cost-3 tetap "Lunas".
+      expect(find.widgetWithText(StatusBadge, 'Belum lunas'), findsNWidgets(3));
+      expect(find.widgetWithText(StatusBadge, 'Lunas'), findsOneWidget);
     },
   );
 
@@ -117,13 +120,12 @@ void main() {
 
     await tester.tap(find.text('Estimasi'));
     await tester.pumpAndSettle();
-    expect(find.text('Estimasi'), findsOneWidget);
     expect(
       find.text('Lapor bayar bisa setelah perjalanan selesai, ya.'),
       findsOneWidget,
     );
     final button = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'Sudah Bayar'),
+      find.widgetWithText(FilledButton, 'Udah Bayar!'),
     );
     expect(button.onPressed, isNull);
   });

@@ -85,7 +85,10 @@ void main() {
 
     await tester.tap(navTab('Ongkos'));
     await tester.pumpAndSettle();
-    expect(find.text('Riwayat Ongkos'), findsOneWidget);
+    expect(
+      find.text('Pantau ongkos dan status pembayaranmu di sini.'),
+      findsOneWidget,
+    );
 
     await tester.tap(navTab('Profil'));
     await tester.pumpAndSettle();
