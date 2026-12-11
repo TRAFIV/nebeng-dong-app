@@ -8,7 +8,7 @@ import 'package:praktikum_mobile/features/booking/views/pesanan_saya_screen.dart
 import 'package:praktikum_mobile/features/costs/views/cost_history_screen.dart';
 import 'package:praktikum_mobile/features/reputation/data/local_rating_repository.dart';
 import 'package:praktikum_mobile/features/reputation/data/rating_repository.dart';
-import 'package:praktikum_mobile/features/reputation/views/rating_history_screen.dart';
+import 'package:praktikum_mobile/features/reputation/views/profile_screen.dart';
 import 'package:praktikum_mobile/features/ride_search/views/home_screen.dart';
 import 'package:praktikum_mobile/shared/viewmodels/passenger_shell_view_model.dart';
 import 'package:praktikum_mobile/shared/widgets/passenger_navigation.dart';
@@ -123,9 +123,9 @@ class _PassengerShellScreenState extends State<PassengerShellScreen> {
     PassengerTab.cari => HomeScreen(userName: widget.userName),
     PassengerTab.pesanan => const PesananSayaScreen(),
     PassengerTab.ongkos => const CostHistoryScreen(),
-    PassengerTab.profil => RatingHistoryScreen(
+    PassengerTab.profil => ProfileScreen(
       onLogout: _confirmLogout,
-      repository:
+      ratingRepository:
           RatingRepositoryScope.maybeOf(context) ??
           (_fallbackRatingRepository ??= LocalRatingRepository(
             LocalRatingStorage(),

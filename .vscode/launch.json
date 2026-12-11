@@ -2,10 +2,10 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Duha — Workflow Rating",
+      "name": "Duha — Preview Lokal",
       "request": "launch",
       "type": "dart",
-      "program": "lib/main_rating.dart",
+      "program": "lib/main.dart",
       "env": {
         "FLUTTER_WINDOWS": "false",
         "FLUTTER_LINUX": "false"

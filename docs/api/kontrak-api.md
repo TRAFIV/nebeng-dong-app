@@ -140,6 +140,136 @@ Untuk setiap endpoint di bagian 2, pemilik menuliskan contoh JSON dan tabel
 kolom seperti bagian 3, termasuk pesan error yang mungkin (422/409). Setelah
 disetujui, bentuk ini menjadi acuan server dan `*_json.dart` di aplikasi.
 
+### 4.3. Reputasi & Profil (Duha) — GET /me, GET /me/summary, GET /trips, POST /trips/{id}/rating
+
+Status 11 Desember 2026: diimplementasikan pada cabang `api-integrasi-duha`,
+**belum disepakati bersama dan belum di-deploy ke VPS**. Semua endpoint di
+bawah menggunakan bearer token penumpang. Server menentukan pemilik dari
+sesi; ID penumpang yang dikirim klien tidak digunakan sebagai otorisasi.
+
+`GET /me` mengikuti endpoint akun yang sudah ada. Flutter membaca `id`,
+`name`, dan `email`.
+Tombol Keluar menggunakan `POST /auth/logout` dari modul autentikasi;
+respons sukses 204 dan sesi aktif dicabut.
+
+`GET /me/summary`:
+
+```json
+{
+  "data": {
+    "completed_trips": 2,
+    "rated_trips": 1,
+    "total_trip_fare": 10000,
+    "confirmed_paid": null,
+    "cost_summary_available": false
+  }
+}
+```
+
+| Kolom | Tipe | Arti |
+|---|---|---|
+| `completed_trips` | integer ≥ 0 | Trip milik penumpang yang sudah selesai |
+| `rated_trips` | integer ≥ 0 | Trip selesai yang sudah diberi rating |
+| `total_trip_fare` | integer rupiah ≥ 0 | Total ongkos trip selesai, **bukan pelunasan** |
+| `confirmed_paid` | integer atau null | Masih null sampai tersambung modul ongkos |
+| `cost_summary_available` | boolean | Saat ini false; jangan tampilkan nilai lunas rekaan |
+
+`GET /trips?status=completed` menerima filter opsional `completed` atau
+`scheduled`. Tanpa filter mengembalikan keduanya. Daftar hanya milik akun
+aktif, diurutkan tanggal dan ID menurun; kosong mengembalikan `data: []`.
+
+```json
+{
+  "data": [{
+    "id": 12,
+    "passenger_id": 3,
+    "driver": {"id": 5, "name": "Taris Rafivdean"},
+    "origin": "Jl. Khatib Sulaiman",
+    "destination": "Kampus Unand",
+    "trip_date": "2026-12-06",
+    "status": "completed",
+    "fare": 5000,
+    "rating": {"score": 4, "comment": "Ramah dan tepat waktu"}
+  }]
+}
+```
+
+`rating` bernilai null sebelum dinilai. `score` integer 1–5, `comment` teks
+maksimal 200 karakter, `trip_date` tanggal `YYYY-MM-DD`, ID server berupa
+integer. Lokasi dan ongkos merupakan snapshot perjalanan.
+
+`POST /trips/12/rating`:
+
+**ID pada URL adalah `trip.id`, bukan `booking.id`.** Respons Booking belum
+terhubung ke trip pada cabang ini. POST rating kedua pada trip yang sama
+menghasilkan 409; bukan sukses berulang seperti deklarasi pembayaran.
+
+```json
+{"score": 4, "comment": "Ramah dan tepat waktu"}
+```
+
+Sukses **200** mengembalikan satu objek trip dalam `data` dengan rating
+tersimpan, bukan daftar. Komentar opsional; null atau kosong disimpan sebagai
+teks kosong. Tidak ada update/delete rating pada tahap ini.
+
+| Status | Kondisi |
+|---|---|
+| 401 | Belum login atau token tidak berlaku |
+| 403 | Akun bukan penumpang |
+| 404 | Trip tidak ditemukan atau bukan milik penumpang |
+| 409 | Trip belum selesai atau sudah dinilai |
+| 422 | Bintang tidak valid, komentar terlalu panjang, atau filter status salah |
+
+Contoh validasi server:
+
+```json
+{"message":"Pilih bintang dulu, ya!","errors":{"score":["Pilih bintang dulu, ya!"]}}
+```
+
+Pembuatan trip dari booking diterima belum terhubung. Usulan ke Taris:
+satu trip per kombinasi penumpang/rute/tanggal, snapshot dibuat server dalam
+transaksi penerimaan booking. Perlu keputusan tim tentang relasi booking dan
+pembatalan sebelum produksi. Admin menyelesaikan trip dari panel, tidak ada
+endpoint mobile untuk menyelesaikannya.
+
+#### 4.3.1. Registrasi perangkat — POST /devices
+
+`POST /devices` menerima token FCM, bukan installation ID:
+
+```json
+{"fcm_token":"TOKEN_FCM_DARI_PERANGKAT"}
+```
+
+Token wajib teks nonkosong maksimal 4096 karakter. Sukses **204** tanpa body;
+registrasi token yang sama memperbarui pemilik/sesi tanpa menggandakan baris.
+401 tanpa sesi mobile valid, 403 untuk nonpenumpang, 422 untuk token invalid.
+Token disimpan terkait sesi Sanctum; logout menghapus registrasi sesi itu.
+Pengirim push perlu memeriksa masa berlaku sesi sebelum mengirim.
+
+Flutter menyediakan metode registrasi di repository. Sumber token Firebase,
+izin perangkat, token refresh, dan pengiriman push masih menunggu konfigurasi
+Firebase bersama; endpoint ini sendiri belum berarti notifikasi berfungsi.
+
+#### 4.3.2. Poin yang perlu disepakati dengan modul lain
+
+1. **Taris — ID penilaian:** usulan menambah `trip_id` nullable dalam respons
+   Booking. Contoh: pesanan `id: 21` menunjuk `trip_id: 12`, sehingga tombol
+   penilaian memanggil `POST /trips/12/rating`. Relasi ini belum diimplementasikan.
+2. **Taris — pembuatan trip:** usulan membuat trip berstatus `scheduled` ketika
+   pesanan diterima. Hubungan booking, pembatalan, dan pembuatan ulang masih
+   perlu disepakati sebelum integrasi.
+3. **Taris dan Shiddiq — penyelesaian:** perlu satu alur admin yang menyelaraskan
+   status pesanan, trip, dan ongkos. Saat ini aksi admin Duha hanya menyelesaikan
+   trip; belum otomatis mengubah tabel modul lain.
+4. **Shiddiq — rekap pembayaran:** `confirmed_paid` nantinya hanya menjumlahkan
+   pembayaran `confirmed`, bukan `awaiting_confirmation`. Penyamaan arti ongkos
+   belum diatur juga diperlukan: draf ongkos memakai null, sedangkan `trips.fare`
+   saat ini wajib integer. Total ongkos perjalanan tidak berarti total sudah lunas.
+
+Keempat poin tersebut merupakan usulan koordinasi, bukan keputusan tim atau
+bukti bahwa integrasi antarmodul sudah selesai. Nomor 4.3 mengikuti draf tim:
+4.1 Ongkos (Shiddiq) dan 4.2 Pesanan (Taris); isi draf mereka tidak disalin di sini.
+
 ## 5. Notifikasi (FCM)
 
 Server mengirim notifikasi saat admin mengubah status. Isi data cukup:

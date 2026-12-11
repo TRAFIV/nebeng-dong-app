@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:praktikum_mobile/main_rating.dart';
+
+import '../../support/rating_test_app.dart';
+
 import 'package:praktikum_mobile/features/reputation/data/local_rating_repository.dart';
 
 import '../../support/app_fonts.dart';

@@ -1,3 +1,4 @@
+import 'package:praktikum_mobile/core/network/api_exception.dart';
 import 'package:praktikum_mobile/core/view_model.dart';
 
 import '../data/rating_repository.dart';
@@ -39,8 +40,10 @@ class RatingHistoryViewModel extends ViewModel {
     publish();
     try {
       await repository.load();
+    } on ApiException catch (e) {
+      _error = e.message;
     } catch (_) {
-      _error = 'Riwayat belum bisa dibaca. Coba lagi, ya.';
+      _error = 'Penilaian belum bisa dibaca. Coba lagi, ya.';
     } finally {
       _loading = false;
       publish();

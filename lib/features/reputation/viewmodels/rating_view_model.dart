@@ -1,3 +1,4 @@
+import 'package:praktikum_mobile/core/network/api_exception.dart';
 import 'package:praktikum_mobile/core/view_model.dart';
 
 import '../data/rating_repository.dart';
@@ -48,6 +49,8 @@ class RatingViewModel extends ViewModel {
         comment: comment,
       );
       return isDisposed ? null : result;
+    } on ApiException catch (e) {
+      _error = e.message;
     } on RatingException catch (e) {
       _error = e.message;
     } catch (_) {

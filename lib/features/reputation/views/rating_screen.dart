@@ -1,3 +1,8 @@
+import '../widgets/reputation_intro.dart';
+
+import 'package:praktikum_mobile/theme/app_text_styles.dart';
+import 'package:praktikum_mobile/shared/widgets/state_views.dart';
+
 import '../viewmodels/rating_view_model.dart';
 
 import 'package:praktikum_mobile/theme/app_spacing.dart';
@@ -105,31 +110,22 @@ class _RatingScreenState extends State<RatingScreen> {
                       child: ListView(
                         padding: const EdgeInsets.all(16),
                         children: [
-                          Text(
-                            'Gimana nebengnya?',
-                            style: Theme.of(context).textTheme.titleLarge,
+                          const ReputationIntro(
+                            title: 'Gimana nebengnya?',
+                            message: 'Kasih bintang, bagikan kesan. Apresiasimu berarti buat pengemudi.',
                           ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Kamu sebagai penumpang · Nilai pengemudimu.',
-                            style: const TextStyle(
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                          const SizedBox(height: 24),
-                          RatingTripCard(trip: trip, showFare: false),
+                          const SizedBox(height: 16),
+                          RatingTripCard(trip: trip),
                           const SizedBox(height: 24),
                           Container(
                             padding: const EdgeInsets.all(16),
-                            decoration: const BoxDecoration(
-                              color: AppColors.brandSubtle,
-                              borderRadius: AppRadius.mdAll,
-                            ),
+                            decoration: AppDecorations.card,
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
                                   'Kasih bintang buat ${trip.driverName.split(' ').first}',
+                                  style: AppTextStyles.title,
                                 ),
                                 const SizedBox(height: 8),
                                 Row(
@@ -145,7 +141,7 @@ class _RatingScreenState extends State<RatingScreen> {
                                           onPressed: _viewModel.saving
                                               ? null
                                               : () => _viewModel.selectScore(i),
-                                          iconSize: 32,
+                                          iconSize: 36,
                                           color: AppColors.brandStrong,
                                           icon: Icon(
                                             i <= _viewModel.score
@@ -167,6 +163,20 @@ class _RatingScreenState extends State<RatingScreen> {
                               ],
                             ),
                           ),
+                          if (_viewModel.error != null && _viewModel.score == 0)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 16),
+                              child: Semantics(
+                                liveRegion: true,
+                                child: Text(
+                                  _viewModel.error!,
+                                  key: const ValueKey('rating-error'),
+                                  style: TextStyle(
+                                    color: Theme.of(context).colorScheme.error,
+                                  ),
+                                ),
+                              ),
+                            ),
                           const SizedBox(height: 24),
                           AppTextField(
                             label: 'Cerita sedikit (opsional)',
@@ -178,7 +188,7 @@ class _RatingScreenState extends State<RatingScreen> {
                             maxLines: 4,
                             hint: 'Tepat waktu dan ramah. Makasih!',
                           ),
-                          if (_viewModel.error != null)
+                          if (_viewModel.error != null && _viewModel.score != 0)
                             Padding(
                               padding: const EdgeInsets.only(bottom: 16),
                               child: Semantics(
@@ -228,9 +238,7 @@ class _RatingScreenState extends State<RatingScreen> {
                 const Positioned.fill(
                   child: IgnorePointer(
                     child: Center(
-                      child: CircularProgressIndicator(
-                        semanticsLabel: 'Menyimpan rating',
-                      ),
+                      child: LoadingView(message: 'Menyimpan rating...'),
                     ),
                   ),
                 ),
