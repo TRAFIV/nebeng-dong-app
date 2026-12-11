@@ -3,6 +3,7 @@
 namespace Tests\Feature\Api;
 
 use App\Filament\Resources\Trips\Pages\ListTrips;
+use App\Models\CostShare;
 use App\Models\Ride;
 use App\Models\Trip;
 use App\Models\User;
@@ -63,9 +64,13 @@ class ReputationApiTest extends TestCase
             ->assertOk()->assertJsonPath('data.rating.score', 4)->assertJsonPath('data.rating.comment', 'Ramah');
         $this->postJson($url, ['score' => 5])->assertConflict();
         $this->assertDatabaseCount('trip_ratings', 1);
+        // "Sudah dibayar" hanya dari ongkos yang dikonfirmasi admin (Modul 3).
+        CostShare::factory()->for($user)->confirmed()->create(['fare_per_person' => 5000]);
+        CostShare::factory()->for($user)->awaitingConfirmation()->create(['fare_per_person' => 7000]);
+        CostShare::factory()->confirmed()->create(['fare_per_person' => 9000]);
         $this->getJson('/api/v1/me/summary')->assertOk()->assertExactJson(['data' => [
             'completed_trips' => 1, 'rated_trips' => 1, 'total_trip_fare' => 5000,
-            'confirmed_paid' => null, 'cost_summary_available' => false,
+            'confirmed_paid' => 5000, 'cost_summary_available' => true,
         ]]);
     }
 
@@ -81,14 +86,16 @@ class ReputationApiTest extends TestCase
         $this->postJson("/api/v1/trips/{$trip->id}/rating", ['score' => 5])->assertOk();
     }
 
-    public function test_admin_panel_completion_action_and_passenger_boundary(): void
+    public function test_admin_trip_list_is_read_only_and_passenger_boundary(): void
     {
         $user = User::factory()->create(['role' => User::ROLE_PASSENGER]);
         $trip = $this->trip($user, 'scheduled');
         $this->actingAs(User::factory()->create(['role' => User::ROLE_ADMIN]));
         $this->get('/admin/trips')->assertOk();
-        Livewire::test(ListTrips::class)->callTableAction('complete', $trip);
-        $this->assertSame('completed', $trip->fresh()->status);
+        // Selesai ditandai dari menu Ongkos, bukan dari sini.
+        Livewire::test(ListTrips::class)
+            ->assertCanSeeTableRecords([$trip])
+            ->assertTableActionDoesNotExist('complete');
         $this->actingAs($user)->get('/admin/trips')->assertForbidden();
     }
 

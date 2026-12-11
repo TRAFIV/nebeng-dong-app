@@ -8,9 +8,12 @@ use App\Filament\Resources\CostShares\Pages\ListCostShares;
 use App\Models\CostShare;
 use App\Models\Device;
 use App\Models\Ride;
+use App\Models\Trip;
 use App\Models\User;
+use App\Services\CompleteCostShareTrip;
 use App\Services\Push\PushSender;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
 use Livewire\Livewire;
 use Tests\Support\FakePushSender;
 use Tests\TestCase;
@@ -110,7 +113,7 @@ class CostShareAdminTest extends TestCase
         $push = new FakePushSender;
         $this->app->instance(PushSender::class, $push);
         $this->actingAs($this->admin());
-        $scheduled = CostShare::factory()->for(Ride::factory())->create();
+        $scheduled = CostShare::factory()->for(Ride::factory())->create(['trip_date' => today()]);
         $awaiting = CostShare::factory()->for(Ride::factory())->awaitingConfirmation()->create();
         Device::create(['user_id' => $scheduled->user_id, 'token' => 'hp-a']);
         Device::create(['user_id' => $awaiting->user_id, 'token' => 'hp-b']);
@@ -140,5 +143,41 @@ class CostShareAdminTest extends TestCase
             ->assertCanSeeTableRecords([$paid])
             ->assertCanNotSeeTableRecords([$awaiting]);
         $this->assertSame('1', CostShareResource::getNavigationBadge());
+    }
+
+    public function test_one_finish_button_completes_cost_and_trip_so_passenger_can_rate(): void
+    {
+        $push = new FakePushSender;
+        $this->app->instance(PushSender::class, $push);
+        $this->actingAs($this->admin());
+        $share = CostShare::factory()->for(Ride::factory())->create(['trip_date' => today(), 'fare_per_person' => 5000]);
+        Device::create(['user_id' => $share->user_id, 'token' => 'hp-a']);
+
+        Livewire::test(ListCostShares::class)->callTableAction('markCompleted', $share);
+        // Ditekan lagi (mis. dua tab admin) tidak membuat perjalanan atau notifikasi ganda.
+        app(CompleteCostShareTrip::class)->handle(auth()->user(), $share->fresh());
+
+        $trip = Trip::sole();
+        $this->assertSame(CostShare::TRIP_COMPLETED, $share->fresh()->trip_status);
+        $this->assertSame('completed', $trip->status);
+        $this->assertSame([$share->user_id, $share->ride_id, 5000], [$trip->passenger_id, $trip->ride_id, $trip->fare]);
+        $this->assertCount(1, $push->sent);
+        $this->assertSame('cost_share', $push->sent[0]['data']['type']);
+
+        Sanctum::actingAs($share->user);
+        $this->postJson("/api/v1/trips/{$trip->id}/rating", ['score' => 5])->assertOk();
+    }
+
+    public function test_future_trip_cannot_be_finished_yet(): void
+    {
+        $this->actingAs($this->admin());
+        $future = CostShare::factory()->for(Ride::factory())->create(['trip_date' => today()->addDay()]);
+
+        Livewire::test(ListCostShares::class)
+            ->callTableAction('markCompleted', $future)
+            ->assertNotified('Tanggal perjalanan belum tiba.');
+
+        $this->assertSame(CostShare::TRIP_SCHEDULED, $future->fresh()->trip_status);
+        $this->assertSame(0, Trip::count());
     }
 }

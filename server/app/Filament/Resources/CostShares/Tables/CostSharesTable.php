@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\CostShares\Tables;
 
 use App\Models\CostShare;
+use App\Services\CompleteCostShareTrip;
 use App\Services\PushNotifier;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
@@ -14,6 +15,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class CostSharesTable
 {
@@ -86,7 +88,7 @@ class CostSharesTable
                     ]),
             ])
             ->recordActions([
-                // Perjalanan selesai: ongkos baru bisa dibayar penumpang.
+                // Perjalanan selesai: ongkos bisa dibayar dan pengemudi bisa dinilai.
                 Action::make('markCompleted')
                     ->label('Tandai selesai')
                     ->icon(Heroicon::OutlinedFlag)
@@ -94,17 +96,16 @@ class CostSharesTable
                     ->visible(fn (CostShare $record) => $record->trip_status === CostShare::TRIP_SCHEDULED)
                     ->requiresConfirmation()
                     ->modalHeading('Tandai perjalanan selesai?')
-                    ->modalDescription('Penumpang akan diberi tahu bahwa ongkosnya sudah bisa dibayar.')
+                    ->modalDescription('Penumpang diberi tahu, lalu bisa membayar ongkos dan menilai pengemudi.')
                     ->modalSubmitActionLabel('Tandai selesai')
                     ->action(function (CostShare $record): void {
-                        $record->update(['trip_status' => CostShare::TRIP_COMPLETED]);
-                        self::notifyPassenger(
-                            $record,
-                            'Perjalanan selesai 🎉',
-                            $record->fare_per_person === null
-                                ? "Perjalanan bareng {$record->driver_name} selesai. Ongkosnya segera diatur."
-                                : 'Ongkos Rp'.number_format($record->fare_per_person, 0, ',', '.')." ke {$record->driver_name} sudah bisa dibayar.",
-                        );
+                        try {
+                            app(CompleteCostShareTrip::class)->handle(auth()->user(), $record);
+                        } catch (HttpException $error) {
+                            Notification::make()->title($error->getMessage())->danger()->send();
+
+                            return;
+                        }
                         Notification::make()->title('Perjalanan ditandai selesai')->success()->send();
                     }),
                 // Satu-satunya cara payment_status pindah ke confirmed; tidak

@@ -5,9 +5,7 @@ namespace App\Filament\Resources\Trips;
 use App\Filament\Resources\Trips\Pages\ListTrips;
 use App\Models\Trip;
 use App\Models\User;
-use App\Services\CompleteTrip;
 use BackedEnum;
-use Filament\Actions\Action;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -73,20 +71,9 @@ class TripResource extends Resource
         ])->defaultSort('trip_date', 'desc')
             ->emptyStateIcon(Heroicon::OutlinedStar)
             ->emptyStateHeading('Belum ada perjalanan')
-            ->emptyStateDescription('Perjalanan muncul setelah pesanan penumpang diterima.')
-            ->recordActions([
-                Action::make('complete')->label('Selesaikan')->icon(Heroicon::OutlinedFlag)->color('gray')
-                    ->requiresConfirmation()
-                    ->modalHeading('Selesaikan perjalanan?')
-                    ->modalDescription('Penumpang akan diberi tahu dan bisa menilai pengemudi.')
-                    ->modalSubmitActionLabel('Selesaikan')
-                    ->visible(fn (Trip $record): bool => $record->status === 'scheduled')
-                    ->action(function (Trip $record): void {
-                        $actor = Auth::user();
-                        abort_unless($actor instanceof User, 403);
-                        app(CompleteTrip::class)->handle($actor, $record);
-                    }),
-            ]);
+            ->emptyStateDescription('Perjalanan muncul setelah ongkosnya ditandai selesai di menu Ongkos.')
+            // Selesai ditandai dari menu Ongkos: satu tombol untuk ongkos dan penilaian.
+            ->description('Perjalanan ditandai selesai dari menu Ongkos, supaya ongkos dan penilaian ikut sinkron.');
     }
 
     public static function getPages(): array

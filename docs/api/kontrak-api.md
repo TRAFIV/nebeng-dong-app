@@ -223,8 +223,8 @@ respons sukses 204 dan sesi aktif dicabut.
     "completed_trips": 2,
     "rated_trips": 1,
     "total_trip_fare": 10000,
-    "confirmed_paid": null,
-    "cost_summary_available": false
+    "confirmed_paid": 5000,
+    "cost_summary_available": true
   }
 }
 ```
@@ -234,8 +234,8 @@ respons sukses 204 dan sesi aktif dicabut.
 | `completed_trips` | integer ≥ 0 | Trip milik penumpang yang sudah selesai |
 | `rated_trips` | integer ≥ 0 | Trip selesai yang sudah diberi rating |
 | `total_trip_fare` | integer rupiah ≥ 0 | Total ongkos trip selesai, **bukan pelunasan** |
-| `confirmed_paid` | integer atau null | Masih null sampai tersambung modul ongkos |
-| `cost_summary_available` | boolean | Saat ini false; jangan tampilkan nilai lunas rekaan |
+| `confirmed_paid` | integer rupiah ≥ 0 | Jumlah `fare_per_person` dari ongkos milik penumpang yang `payment_status = confirmed` (Modul 3) |
+| `cost_summary_available` | boolean | `true` sejak tersambung ke ongkos (11 Desember 2026); aplikasi baru menampilkan nilai lunas bila `true` |
 
 `GET /trips?status=completed` menerima filter opsional `completed` atau
 `scheduled`. Tanpa filter mengembalikan keduanya. Daftar hanya milik akun
@@ -311,13 +311,17 @@ mendaftarkan token lewat `PushRegistrationViewModel` setelah masuk.
 2. **Taris — pembuatan trip:** usulan membuat trip berstatus `scheduled` ketika
    pesanan diterima. Hubungan booking, pembatalan, dan pembuatan ulang masih
    perlu disepakati sebelum integrasi.
-3. **Taris dan Shiddiq — penyelesaian:** perlu satu alur admin yang menyelaraskan
-   status pesanan, trip, dan ongkos. Saat ini aksi admin Duha hanya menyelesaikan
-   trip; belum otomatis mengubah tabel modul lain.
-4. **Shiddiq — rekap pembayaran:** `confirmed_paid` nantinya hanya menjumlahkan
-   pembayaran `confirmed`, bukan `awaiting_confirmation`. Penyamaan arti ongkos
-   belum diatur juga diperlukan: draf ongkos memakai null, sedangkan `trips.fare`
-   saat ini wajib integer. Total ongkos perjalanan tidak berarti total sudah lunas.
+3. **Taris dan Shiddiq — penyelesaian:** *jembatan sementara sudah dipasang
+   (11 Desember 2026, Mikail).* Satu aksi admin **Ongkos → Tandai selesai**
+   (`App\Services\CompleteCostShareTrip`) menyelesaikan ongkos sekaligus membuat
+   dan menyelesaikan trip untuk penumpang/rute/tanggal yang sama, lalu mengirim
+   satu notifikasi `cost_share`. Aksi "Selesaikan" di menu Perjalanan dihapus.
+   Setelah pesanan (Taris) ada, pembuatan trip dan ongkos pindah ke "Terima
+   pesanan" dan aksi ini hanya menyelesaikan.
+4. **Shiddiq — rekap pembayaran:** *sudah tersambung.* `confirmed_paid` hanya
+   menjumlahkan ongkos `confirmed`, bukan `awaiting_confirmation`. Ongkos belum
+   diatur (null) dicatat sebagai `trips.fare = 0`. Total ongkos perjalanan tidak
+   berarti total sudah lunas.
 
 Keempat poin tersebut merupakan usulan koordinasi, bukan keputusan tim atau
 bukti bahwa integrasi antarmodul sudah selesai. Nomor 4.3 mengikuti draf tim:
