@@ -168,6 +168,7 @@ Nomor 17–19 adalah arah aktif PRD 1.1. Nomor 1–16 berikutnya mencatat pekerj
 
 ## Log perubahan
 
+- 2026-12-11: Notifikasi FCM terverifikasi ujung ke ujung: VPS diperbarui (tabel `devices`, kunci service account di `storage/app/private/firebase.json`, `FCM_CREDENTIALS`), token HP Android terdaftar, dan notifikasi uji dari `PushNotifier` sampai ke HP. Modul lain tinggal memanggil `PushNotifier::send` di aksi admin.
 - 2026-12-11: Notifikasi FCM sisi aplikasi: `PushClient` (Firebase + notifikasi lokal saat aplikasi terbuka, kanal `nebeng_dong`), `RemoteDeviceRepository` (`POST`/`DELETE /devices`), `PushRegistrationViewModel` (daftar token setelah masuk, perbarui saat token berganti, lepas sebelum Keluar), ketukan notifikasi membuka tab Pesanan/Ongkos/Profil dan memuat ulang isinya. Firebase hanya aktif bila `google-services.json` ada (tidak di repo). `compileSdk` 37, desugaring, plugin google-services 4.4.2. Tes 230 lulus; APK debug terbangun. Belum dicoba di HP dan kunci service account belum dipasang di VPS.
 - 2026-12-11 — AI — Cek repo teman (PR #2 Shiddiq lulus tes; Taris belum commit; Duha belum mulai) dan buat fondasi notifikasi server (devices + PushNotifier + FCM HTTP v1); server 25/25.
 - 2026-11-24 — AI — Login ke server + sesi tersimpan + Keluar + sesi habis (401); 219/219 tes lulus, login VPS terverifikasi.
