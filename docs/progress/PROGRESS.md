@@ -14,6 +14,89 @@
 
 ## Rencana (target aktif dan riwayat)
 
+### Pembaruan Duha — 6 Desember 2026
+
+11 Desember 2026: menyiapkan publikasi branch `api-integrasi-duha` berisi
+implementasi API dan tampilan Profil/Penilaian terbaru. Kontrak Duha dirapikan
+menjadi bagian 4.3, termasuk ID trip (bukan booking), registrasi perangkat,
+dan batas integrasi dengan pesanan/ongkos yang masih perlu kesepakatan.
+Pemeriksaan ulang: analyzer tanpa issue, 225 tes Flutter lulus, serta 25 tes
+Laravel dengan 172 assertion lulus. Tes backend dalam sandbox sempat gagal
+membaca autoload; pengulangan di luar sandbox berhasil. Panduan belajar,
+APK, dan rahasia tidak disertakan. Build Android terbaru tetap belum terverifikasi
+sesuai catatan 9 Desember; tidak ada deployment VPS.
+
+Polesan visual kedua 9 Desember: header menggunakan gradasi palet bersama,
+motif garis perjalanan dekoratif dan Si Titik; tanpa logo/wordmark. Avatar
+berbingkai, nama lebih dominan, statistik dua tile dengan angka besar dan
+ikon beralas. Kartu pengemudi memakai blok rute dan CTA oranye selebar kartu;
+hasil rating tetap hijau dan berbintang. Analyzer bersih dan 21 tes terkait
+lulus, termasuk teks 2x pada 320px dan alur rating langsung dari Profil.
+Build APK dicoba lagi dengan cache Maven sementara dari sumber resmi,
+tetapi masih gagal karena artefak Android/Kotlin lain belum tersedia offline.
+APK versi 8 Desember tetap tidak ditimpa; belum dipasang revisi ini di HP.
+
+Revisi Profil 9 Desember: logo/wordmark header dan label "Teman seperjalanan"
+dihapus. Identitas memakai avatar besar, nama dan email. Statistik dua angka
+dipadatkan dalam satu kartu. Profil memuat tiga preview trip selesai dengan
+nama pengemudi, tanggal, rute, aksi Beri penilaian atau bintang hasil rating;
+trip belum dinilai didahulukan. Lihat semua tetap membuka daftar lengkap.
+ProfileViewModel mengambil data dari RatingRepository, memisahkan error rating
+dari error profil/rekap, dan memuat ulang setelah kirim rating. Mode lokal
+menghitung statistik dari trip/rating lokal, dengan label Data latihan.
+Validasi revisi: analyzer bersih dan 225 tes Flutter lulus. Golden Profil
+diperbarui dan diperiksa; tes baru memastikan kartu nama langsung membuka
+rating dan memperbarui bintang/statistik saat kembali. APK revisi 9 Desember
+belum berhasil dibuat: build online tertahan mengambil dependensi Maven,
+sedangkan offline gagal karena kotlin-stdlib-jdk7 1.8.0 dan
+kotlinx-serialization-core-jvm 1.4.0 belum tersedia di cache. APK preview yang
+ada masih versi 8 Desember, tidak ditimpa dengan hasil build gagal. HP tidak
+terdeteksi pada pemeriksaan 9 Desember; revisi belum dipasang.
+
+Pembaruan visual 8 Desember: Profil memakai header oranye, logo resmi, Si Titik,
+kartu identitas mengambang, dan rekap dalam kartu seperti pola layar Cari
+Mikail. Penilaian dan formulir memakai ajakan apresiasi dengan maskot dan
+kartu bintang. Tetap menggunakan token warna/font/komponen bersama. Alur API,
+validasi, dan navigasi dipertahankan. Analyzer bersih; 224 tes Flutter lulus,
+termasuk scroll, logout, serta Profil pada 320px dengan teks 2x. Preview golden
+diperiksa. Build langsung dari OneDrive gagal karena Gradle membaca resource
+sebagai bukan file reguler; build debug berhasil dari salinan sementara di Temp.
+APK preview lokal disimpan di luar repo sebagai `Nebeng-Dong-Duha-Preview.apk`.
+APK memakai data lokal (tanpa API_BASE_URL), bukan bukti koneksi VPS. HP belum
+terdeteksi Windows/ADB, sehingga belum dipasang atau diuji langsung di HP.
+Nama branch terakhir sesuai koreksi pengguna: `api-integrasi-duha`.
+
+Cabang kerja `api-integrasi-duha` dari `integrasi` (`9dc2811`). Status:
+implementasi lokal, belum push atau deploy. Rincian dan langkah uji ada di
+`docs/progress/integrasi-reputasi-duha.md`; contoh JSON usulan ada di
+`docs/api/kontrak-api.md` bagian 4.1–4.2.
+
+- [x] Profil & Rekap mengambil identitas dari `/me`, rekap dari `/me/summary`,
+  menyediakan akses Penilaian dan tombol Keluar, serta pull-to-refresh.
+- [x] Remote repository rating, daftar perjalanan milik akun, kirim bintang
+  dan komentar ke server, hasil rating dan badge Sudah dinilai.
+- [x] Tabel trip/rating/perangkat, validasi dan otorisasi server, aksi admin
+  menyelesaikan trip, larangan rating duplikat dan trip belum selesai.
+- [x] Endpoint registrasi token perangkat; registrasi terikat sesi dan
+  terhapus saat logout. Sumber token Firebase dan pengiriman push belum aktif.
+- [x] Menghapus menu reset dari UI dan memindahkan `main_rating.dart` ke
+  harness tes. Kartu, lokasi, status, dan tampilan loading/error/kosong memakai
+  komponen bersama. Feedback bintang ditempatkan di bawah input bintang.
+- [ ] Sambungkan pembuatan trip dengan booking diterima dan aturan pembatalan
+  (Taris); sambungkan rekap pembayaran terkonfirmasi (Shiddiq).
+- [ ] Sepakati kontrak dengan tim, konfigurasi token Firebase bersama,
+  integrasi push, uji HP ke server, lalu PR ke `integrasi`.
+
+Kode lama dan perubahan Firebase pada checkout `uts-rating-duha` tetap
+dipertahankan. Tidak ada migrasi maupun seeding yang dijalankan pada VPS.
+
+Validasi lokal: seluruh **224 tes Flutter lulus**; **25 tes Laravel lulus**
+(172 assertion, database SQLite sementara), termasuk aksi penyelesaian trip
+di panel admin dan hapus registrasi perangkat saat logout. Analyzer bersih.
+Golden Profil/Penilaian diperbarui dan diperiksa; belum build/pasang APK baru
+atau smoke test ke VPS. Setelah penyesuaian akhir badge status, tes modul
+reputasi dijalankan ulang.
+
 Nomor 17–19 adalah arah aktif PRD 1.1. Nomor 1–16 berikutnya mencatat pekerjaan baseline lama; centang historis tidak berarti migrasi satu role atau seluruh PRD selesai.
 
 - [x] 17. Revisi PRD 1.1 dan 15 dokumen terkait menjadi aplikasi penumpang saja; target UI/backend/tim/UTS/aturan diselaraskan, baseline kode/Figma lama dibedakan.
@@ -174,6 +257,7 @@ Nomor 17–19 adalah arah aktif PRD 1.1. Nomor 1–16 berikutnya mencatat pekerj
 
 ## Log perubahan
 
+- 2026-12-11: Cabang `api-ongkos-shiddiq` (passenger_count, tampilan Ongkos baru) dan `api-integrasi-duha` (Profil & Rekap, `/me/summary`, `/trips`, rating, admin Perjalanan) digabung ke `integrasi` atas persetujuan pengguna, memakai fondasi notifikasi bersama. Perbaikan saat penggabungan: `passenger_count` dipindah ke migrasi baru `2026_12_11_000002` (tabel sudah ada di VPS; migrasi lama dikembalikan); `POST /devices` + tabel `passenger_devices` versi Duha dan `ProfileRepository.registerDevice` dilepas (token tetap lewat `devices`/`PushNotifier`); `ProfileRepositoryProvider` dibungkus bersama `PushProvider` di `main.dart`; admin Perjalanan masuk grup Perjalanan dengan label/ikon dan `CompleteTrip` mengirim notifikasi `trip`; tes tab/Keluar mengikuti judul Ongkos dan tombol Keluar di Profil & Rekap. Tes aplikasi 244, server 51. VPS perlu `git pull` + `migrate --force`.
 - 2026-12-11: Panel admin dipoles atas permintaan pengguna (audit → rencana disetujui: Ongkos Shiddiq ikut dirapikan, notifikasi saat konfirmasi, pakai peta). Tema "Garis & Titik": logo Si Titik, Plus Jakarta Sans lokal, palet oranye dengan tombol `#C73A13` (kontras 5,2:1), login berhiasan, mode terang. Beranda "Perlu ditindak" (pembayaran menunggu, perjalanan lewat tanggal, rute penuh/tanpa ongkos) + ringkasan. Menu dikelompokkan (Perjalanan/Keuangan) dengan angka di Ongkos. Rute: wizard 4 langkah saat membuat, peta Leaflet (cari Photon, klik/geser pin, isi nama/alamat/koordinat), pemilih jam, sisa kursi otomatis, ongkos kosong = belum diatur, pratinjau jalur km/menit, detail teknis dilipat, tab Kursi habis/Ongkos belum diatur. Pengemudi: bagian Profil/Kendaraan, statistik hanya-baca. Ongkos: tab Perlu dikonfirmasi/Belum selesai/Lunas, aksi Tandai selesai + Konfirmasi yang mengirim notifikasi `cost_share`. Leaflet 1.9.4 disimpan di `public/nebeng-admin` (checksum npm cocok). Tes server 44 lulus; screenshot laptop/HP diperiksa tanpa error konsol. Belum di-commit dan belum dipasang di VPS.
 - 2026-12-11: PR #2 (Modul 3 Ongkos, Shiddiq) di-merge ke `integrasi` atas persetujuan pengguna (`099f9d9`): konflik `routes/api.php` dan PROGRESS diselesaikan dengan mempertahankan kedua sisi, format `ConflictException` dirapikan. Tes aplikasi 236 dan server 37 lulus; APK baru terpasang di HP. VPS perlu `git pull` + `migrate`.
 - 2026-12-11: Notifikasi FCM terverifikasi ujung ke ujung: VPS diperbarui (tabel `devices`, kunci service account di `storage/app/private/firebase.json`, `FCM_CREDENTIALS`), token HP Android terdaftar, dan notifikasi uji dari `PushNotifier` sampai ke HP. Modul lain tinggal memanggil `PushNotifier::send` di aksi admin.
@@ -351,3 +435,6 @@ Format: `YYYY-MM-DD — [AI] — apa yang dikerjakan — file/objek yang berubah
 - 2026-11-02 — AI — Gabungkan Modul 1–4 ke branch lokal `integrasi`: selesaikan konflik route/Home/main/tes/dokumen, navigasi bawah bersama dengan empat tab aktif, kembalikan state view/SectionHeader yang dipakai rekan, sambungkan rating Duha ke tab Profil lewat `RatingRepositoryProvider`, perbarui golden rating. Format/analyzer bersih, 169/169 tes lulus; build APK terhalang file terkunci; belum push.
 - 2026-11-02 — AI — Build APK debug branch `integrasi` setelah membersihkan atribut read-only pada output build, pasang ke HP Infinix X6855, smoke test Login → Cari → Pesanan → Ongkos → Profil tanpa exception.
 - 2026-11-03 — AI — Ganti navigasi tab push menjadi shell `IndexedStack` dengan satu navbar tetap, state tab di ViewModel + provider sesi, alur lintas tab lewat `PassengerShellScope.openTab`; analyzer bersih, 171/171 tes lulus, uji interaktif di HP lulus.
+
+- 2026-12-08 — Duha: branch lokal diganti menjadi `api-integrasi-duha`; konfigurasi Run VS Code diarahkan ke `lib/main.dart` karena entry rating terpisah sudah dihapus. Preview memakai gambar hasil widget test, bukan data VPS. HP belum terdeteksi oleh ADB; belum push atau pasang aplikasi.
+- 2026-12-08 — APK preview lokal berhasil dipasang melalui ADB ke Infinix X6885; MainActivity dibuka untuk dicoba pengguna. Branch api-integrasi-duha. Uji alur manual pengguna dan koneksi VPS belum dilakukan.

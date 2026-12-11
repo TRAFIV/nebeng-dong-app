@@ -1,3 +1,8 @@
+import '../widgets/reputation_intro.dart';
+
+import 'package:praktikum_mobile/theme/app_text_styles.dart';
+import 'package:praktikum_mobile/shared/widgets/state_views.dart';
+import 'package:praktikum_mobile/shared/widgets/status_badge.dart';
 import 'package:flutter/material.dart';
 
 import '../data/rating_repository.dart';
@@ -16,13 +21,10 @@ class RatingHistoryScreen extends StatefulWidget {
     super.key,
     required this.repository,
     this.userId = ratingDemoUserId,
-    this.onLogout,
   });
   final RatingRepository repository;
   final String userId;
 
-  /// Bila ada, menu ⋮ menampilkan "Keluar" (dipasang oleh shell penumpang).
-  final VoidCallback? onLogout;
   @override
   State<RatingHistoryScreen> createState() => _RatingHistoryScreenState();
 }
@@ -65,7 +67,7 @@ class _RatingHistoryScreenState extends State<RatingHistoryScreen> {
       MaterialPageRoute(
         builder: (_) => RatingScreen(
           trip: trip,
-          userId: widget.userId,
+          userId: trip.passengerId,
           repository: widget.repository,
         ),
       ),
@@ -77,77 +79,21 @@ class _RatingHistoryScreenState extends State<RatingHistoryScreen> {
     );
   }
 
-  Future<void> _reset() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Ulangi demo rating?'),
-        content: const Text(
-          'Hanya rating contoh di perangkat ini yang akan dihapus.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Batal'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Ulangi demo'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
-    final success = await _viewModel.resetDemo();
-    if (!mounted || success) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Rating belum bisa dihapus. Coba lagi.')),
-    );
-  }
-
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _viewModel,
     builder: (context, _) => Scaffold(
-      appBar: AppBar(
-        title: const Text('Riwayat Perjalanan'),
-        actions: [
-          PopupMenuButton<String>(
-            tooltip: 'Opsi demo',
-            enabled: !_viewModel.loading,
-            onSelected: (value) =>
-                value == 'logout' ? widget.onLogout?.call() : _reset(),
-            itemBuilder: (_) => [
-              const PopupMenuItem(
-                value: 'reset',
-                child: Text('Ulangi demo rating'),
-              ),
-              if (widget.onLogout != null)
-                const PopupMenuItem(value: 'logout', child: Text('Keluar')),
-            ],
-          ),
-        ],
-      ),
+      appBar: AppBar(title: const Text('Penilaian')),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 520),
             child: _viewModel.loading
-                ? const Center(child: CircularProgressIndicator())
+                ? const LoadingView(message: 'Memuat penilaian...')
                 : _viewModel.error != null
-                ? Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(_viewModel.error!),
-                        const SizedBox(height: 16),
-                        AppButton(
-                          label: 'Coba lagi',
-                          onPressed: _viewModel.load,
-                        ),
-                      ],
-                    ),
+                ? ErrorView(
+                    message: _viewModel.error!,
+                    onRetry: _viewModel.load,
                   )
                 : _history(),
           ),
@@ -157,52 +103,47 @@ class _RatingHistoryScreenState extends State<RatingHistoryScreen> {
   );
   Widget _history() {
     final trips = _viewModel.trips;
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Text(
-          'Jejak nebeng kamu',
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
-        const SizedBox(height: 8),
-        const Text(
-          'Searah, bareng, jadi cerita.',
-          style: TextStyle(color: AppColors.textSecondary),
-        ),
-        const SizedBox(height: 16),
-        Wrap(
-          spacing: 8,
-          children: [
-            ChoiceChip(
-              label: const Text('Semua'),
-              selected: !_viewModel.onlyUnrated,
-              onSelected: (_) => _viewModel.filter(false),
+    return RefreshIndicator(
+      onRefresh: _viewModel.load,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(16),
+        children: [
+          const ReputationIntro(
+            title: 'Penilaian pengemudi',
+            message: 'Satu perjalanan, satu apresiasi. Ceritakan pengalaman nebengmu.',
+          ),
+          const SizedBox(height: 20),
+          Wrap(
+            spacing: 8,
+            children: [
+              ChoiceChip(
+                label: const Text('Semua'),
+                selected: !_viewModel.onlyUnrated,
+                onSelected: (_) => _viewModel.filter(false),
+              ),
+              ChoiceChip(
+                label: const Text('Belum dinilai'),
+                selected: _viewModel.onlyUnrated,
+                onSelected: (_) => _viewModel.filter(true),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          if (trips.isEmpty)
+            const EmptyView(
+              message: 'Tidak ada perjalanan yang perlu dinilai.',
             ),
-            ChoiceChip(
-              label: const Text('Belum dinilai'),
-              selected: _viewModel.onlyUnrated,
-              onSelected: (_) => _viewModel.filter(true),
+          for (final trip in trips) ...[
+            RatingTripCard(
+              key: ValueKey('trip-${trip.id}'),
+              trip: trip,
+              footer: _ratingFooter(trip),
             ),
+            const SizedBox(height: 24),
           ],
-        ),
-        const SizedBox(height: 16),
-        if (trips.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 48),
-            child: Text(
-              'Tidak ada perjalanan yang perlu dinilai.',
-              textAlign: TextAlign.center,
-            ),
-          ),
-        for (final trip in trips) ...[
-          RatingTripCard(
-            key: ValueKey('trip-${trip.id}'),
-            trip: trip,
-            footer: _ratingFooter(trip),
-          ),
-          const SizedBox(height: 24),
         ],
-      ],
+      ),
     );
   }
 
@@ -232,35 +173,11 @@ class _RatingHistoryScreenState extends State<RatingHistoryScreen> {
             runSpacing: 8,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              const Text(
-                'Penilaian kamu',
-                style: TextStyle(fontWeight: FontWeight.w600),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppColors.successSubtle,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.check_circle_rounded,
-                      color: AppColors.successText,
-                      size: 14,
-                    ),
-                    SizedBox(width: 4),
-                    Text(
-                      'Sudah dinilai',
-                      style: TextStyle(
-                        color: AppColors.successText,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
+              const Text('Penilaian kamu', style: AppTextStyles.title),
+              const StatusBadge(
+                label: 'Sudah dinilai',
+                tone: StatusTone.success,
+                icon: Icons.check_circle_rounded,
               ),
             ],
           ),

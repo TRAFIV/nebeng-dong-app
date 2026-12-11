@@ -19,7 +19,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Opsi demo'));
+    expect(find.text('Profil & Rekap'), findsOneWidget);
+    await tester.ensureVisible(find.text('Keluar'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Keluar'));
     await tester.pumpAndSettle();

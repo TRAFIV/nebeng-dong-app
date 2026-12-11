@@ -4,7 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:praktikum_mobile/features/reputation/data/rating_repository.dart';
 import 'package:praktikum_mobile/features/reputation/data/sample_rating_trips.dart';
-import 'package:praktikum_mobile/main_rating.dart';
+
+import '../../support/rating_test_app.dart';
+
 import 'package:praktikum_mobile/features/reputation/models/trip_rating.dart';
 import 'package:praktikum_mobile/features/reputation/views/rating_history_screen.dart';
 import 'package:praktikum_mobile/theme/app_theme.dart';
@@ -180,7 +182,7 @@ void main() {
       expect(repo.forTrip(sampleRatingTrips.last, 'duha')?.targetId, 'mikail');
       await scroll(tester, find.text('Belum dinilai'), -150);
       await tester.tap(find.text('Belum dinilai'));
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 1));
       expect(
         find.text('Tidak ada perjalanan yang perlu dinilai.'),
         findsOneWidget,
@@ -214,7 +216,7 @@ void main() {
   });
 
   testWidgets(
-    'back cancels draft; corrupt storage shows retry; reset recovers',
+    'back cancels draft; corrupt storage shows retry without reset menu',
     (tester) async {
       final store = TestStorage();
       await tester.pumpWidget(
@@ -231,13 +233,11 @@ void main() {
       await tester.pumpWidget(
         RatingDemoApp(repository: LocalRatingRepository(store)),
       );
-      await tester.pumpAndSettle();
-      expect(find.text('Coba lagi'), findsOneWidget);
-      await tester.tap(find.byTooltip('Opsi demo'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Ulangi demo rating'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Ulangi demo'));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Coba Lagi'), findsOneWidget);
+      expect(find.text('Ulangi demo rating'), findsNothing);
+      store.value = '[]';
+      await tester.tap(find.text('Coba Lagi'));
       await tester.pumpAndSettle();
       expect(find.text('Nilai Pengemudi, Yuk!'), findsWidgets);
     },
@@ -261,7 +261,11 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.scrollUntilVisible(
+      find.text('Tidak ada perjalanan yang perlu dinilai.'),
+      160,
+    );
     expect(
       find.text('Tidak ada perjalanan yang perlu dinilai.'),
       findsOneWidget,

@@ -92,7 +92,7 @@ void main() {
 
     await tester.tap(navTab('Profil'));
     await tester.pumpAndSettle();
-    expect(find.text('Riwayat Perjalanan'), findsOneWidget);
+    expect(find.text('Profil & Rekap'), findsOneWidget);
 
     await tester.tap(navTab('Cari'));
     await tester.pumpAndSettle();
@@ -133,7 +133,7 @@ void main() {
     await tester.tap(navTab('Profil'));
     await tester.pumpAndSettle();
     expect(selectedIndex(), 3);
-    expect(find.text('Riwayat Perjalanan'), findsOneWidget);
+    expect(find.text('Profil & Rekap'), findsOneWidget);
     expect(find.byType(CostHistoryScreen, skipOffstage: false), findsNothing);
   });
 
@@ -153,7 +153,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Buka profil'));
     await tester.pumpAndSettle();
-    expect(find.text('Riwayat Perjalanan'), findsOneWidget);
+    expect(find.text('Profil & Rekap'), findsOneWidget);
   });
 
   testWidgets('Detail opens over the navbar; back returns to the same tab', (

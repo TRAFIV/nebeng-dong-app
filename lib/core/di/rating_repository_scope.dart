@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+
+import 'api_client_scope.dart';
+
+import 'package:praktikum_mobile/features/reputation/data/remote_rating_repository.dart';
 import 'package:praktikum_mobile/features/reputation/data/local_rating_repository.dart';
 import 'package:praktikum_mobile/features/reputation/data/rating_repository.dart';
 
@@ -20,19 +24,33 @@ class RatingRepositoryProvider extends StatefulWidget {
 
 class _RatingRepositoryProviderState extends State<RatingRepositoryProvider> {
   late RatingRepository _repository;
+  Object? _apiIdentity;
   @override
-  void initState() {
-    super.initState();
-    _repository =
-        widget.repository ?? LocalRatingRepository(LocalRatingStorage());
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _bind();
   }
 
+  void _bind() {
+    final api = ApiClientScope.maybeOf(context);
+    if (widget.repository != null) {
+      _repository = widget.repository!;
+    } else if (_apiIdentity != api || !_bound) {
+      _repository = api == null
+          ? LocalRatingRepository(LocalRatingStorage())
+          : RemoteRatingRepository(api);
+    }
+    _apiIdentity = api;
+    _bound = true;
+  }
+
+  bool _bound = false;
   @override
   void didUpdateWidget(RatingRepositoryProvider oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.repository != widget.repository) {
-      _repository =
-          widget.repository ?? LocalRatingRepository(LocalRatingStorage());
+    if (widget.repository != oldWidget.repository) {
+      _bound = false;
+      _bind();
     }
   }
 

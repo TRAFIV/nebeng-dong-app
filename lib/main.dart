@@ -4,6 +4,7 @@ import 'package:praktikum_mobile/core/di/api_client_scope.dart';
 import 'package:praktikum_mobile/core/di/auth_repository_scope.dart';
 import 'package:praktikum_mobile/core/di/booking_repository_scope.dart';
 import 'package:praktikum_mobile/core/di/map_service_scope.dart';
+import 'package:praktikum_mobile/core/di/profile_repository_scope.dart';
 import 'package:praktikum_mobile/core/di/ride_repository_scope.dart';
 import 'package:praktikum_mobile/features/booking/data/booking_repository.dart';
 import 'package:praktikum_mobile/core/di/cost_repository_scope.dart';
@@ -86,31 +87,33 @@ class _NebengDongAppState extends State<NebengDongApp> {
     return ApiClientProvider(
       client: widget.apiClient,
       onSessionExpired: _sessionExpired,
-      child: AuthRepositoryProvider(
-        child: PushProvider(
-          client: widget.pushClient,
-          devices: widget.deviceRepository,
-          child: BookingRepositoryProvider(
-            repository: widget.bookingRepository,
-            child: RideRepositoryProvider(
-              repository: widget.rideRepository,
-              child: CostRepositoryProvider(
-                repository: widget.costRepository,
-                child: RatingRepositoryProvider(
-                  repository: widget.ratingRepository,
-                  child: MapServiceProvider(
-                    service: widget.mapService ?? parent?.service,
-                    enableTiles: parent?.enableTiles ?? widget.enableMapTiles,
-                    child: PassengerShellProvider(
-                      child: MaterialApp(
-                        navigatorKey: _navigator,
-                        scaffoldMessengerKey: _messenger,
-                        title: 'Nebeng Dong',
-                        debugShowCheckedModeBanner: false,
-                        theme: AppTheme.light,
-                        initialRoute: AppRoutes.login,
-                        onGenerateRoute: AppRoutes.onGenerateRoute,
-                        onUnknownRoute: AppRoutes.onUnknownRoute,
+      child: ProfileRepositoryProvider(
+        child: AuthRepositoryProvider(
+          child: PushProvider(
+            client: widget.pushClient,
+            devices: widget.deviceRepository,
+            child: BookingRepositoryProvider(
+              repository: widget.bookingRepository,
+              child: RideRepositoryProvider(
+                repository: widget.rideRepository,
+                child: CostRepositoryProvider(
+                  repository: widget.costRepository,
+                  child: RatingRepositoryProvider(
+                    repository: widget.ratingRepository,
+                    child: MapServiceProvider(
+                      service: widget.mapService ?? parent?.service,
+                      enableTiles: parent?.enableTiles ?? widget.enableMapTiles,
+                      child: PassengerShellProvider(
+                        child: MaterialApp(
+                          navigatorKey: _navigator,
+                          scaffoldMessengerKey: _messenger,
+                          title: 'Nebeng Dong',
+                          debugShowCheckedModeBanner: false,
+                          theme: AppTheme.light,
+                          initialRoute: AppRoutes.login,
+                          onGenerateRoute: AppRoutes.onGenerateRoute,
+                          onUnknownRoute: AppRoutes.onUnknownRoute,
+                        ),
                       ),
                     ),
                   ),

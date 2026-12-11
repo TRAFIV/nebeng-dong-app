@@ -1,5 +1,7 @@
+import 'package:praktikum_mobile/shared/maps/widgets/route_endpoints.dart';
 import 'package:praktikum_mobile/theme/app_spacing.dart';
 import 'package:praktikum_mobile/shared/widgets/user_avatar.dart';
+import 'package:praktikum_mobile/shared/widgets/status_badge.dart';
 
 import 'package:flutter/material.dart';
 
@@ -8,23 +10,13 @@ import '../models/trip_rating.dart';
 import 'package:praktikum_mobile/theme/app_colors.dart';
 
 class RatingTripCard extends StatelessWidget {
-  const RatingTripCard({
-    super.key,
-    required this.trip,
-    this.showFare = true,
-    this.footer,
-  });
+  const RatingTripCard({super.key, required this.trip, this.footer});
   final RatingTrip trip;
-  final bool showFare;
   final Widget? footer;
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(16),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: AppRadius.mdAll,
-      border: Border.all(color: AppColors.border),
-    ),
+    decoration: AppDecorations.card,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -51,31 +43,26 @@ class RatingTripCard extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        ...[
-          Text(
-            '${trip.dateLabel} · ${trip.completed ? 'Selesai' : 'Belum selesai'}',
-            style: const TextStyle(color: AppColors.textSecondary),
-          ),
-          const SizedBox(height: 8),
-        ],
-        Text('Dari: ${trip.origin}'),
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(
+              trip.dateLabel,
+              style: const TextStyle(color: AppColors.textSecondary),
+            ),
+            StatusBadge(
+              label: trip.completed ? 'Selesai' : 'Belum selesai',
+              tone: trip.completed ? StatusTone.success : StatusTone.neutral,
+            ),
+          ],
+        ),
         const SizedBox(height: 8),
-        Text('Ke: ${trip.destination}'),
-        if (showFare) ...[
-          const SizedBox(height: 12),
-          const Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  'Ongkos perjalanan',
-                  style: TextStyle(color: AppColors.textSecondary),
-                ),
-              ),
-              Text('Rp5.000', style: TextStyle(fontWeight: FontWeight.w600)),
-            ],
-          ),
-        ],
+        RouteLocationSummary(
+          origin: trip.origin,
+          destination: trip.destination,
+        ),
         if (footer != null) ...[
           const SizedBox(height: 16),
           const Divider(color: AppColors.border, height: 1),
