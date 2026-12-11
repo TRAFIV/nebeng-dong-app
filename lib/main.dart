@@ -10,6 +10,11 @@ import 'package:praktikum_mobile/core/di/cost_repository_scope.dart';
 import 'package:praktikum_mobile/core/di/rating_repository_scope.dart';
 import 'package:praktikum_mobile/features/costs/data/cost_repository.dart';
 import 'package:praktikum_mobile/core/network/api_client.dart';
+import 'package:praktikum_mobile/core/network/api_config.dart';
+import 'package:praktikum_mobile/core/di/push_scope.dart';
+import 'package:praktikum_mobile/core/push/device_repository.dart';
+import 'package:praktikum_mobile/core/push/firebase_push_client.dart';
+import 'package:praktikum_mobile/core/push/push_client.dart';
 import 'package:praktikum_mobile/features/reputation/data/rating_repository.dart';
 import 'package:praktikum_mobile/features/ride_search/data/ride_repository.dart';
 import 'package:praktikum_mobile/routes/app_routes.dart';
@@ -17,8 +22,13 @@ import 'package:praktikum_mobile/shared/widgets/passenger_shell_scope.dart';
 import 'package:praktikum_mobile/shared/maps/services/open_map_service.dart';
 import 'package:praktikum_mobile/theme/app_theme.dart';
 
-void main() {
-  runApp(const NebengDongApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Notifikasi hanya berguna bila aplikasi tersambung ke server.
+  final push = ApiConfig.isConfigured
+      ? await FirebasePushClient.tryStart()
+      : null;
+  runApp(NebengDongApp(pushClient: push));
 }
 
 class NebengDongApp extends StatefulWidget {
@@ -30,6 +40,8 @@ class NebengDongApp extends StatefulWidget {
     this.bookingRepository,
     this.costRepository,
     this.ratingRepository,
+    this.pushClient,
+    this.deviceRepository,
     this.enableMapTiles = true,
   });
 
@@ -40,6 +52,10 @@ class NebengDongApp extends StatefulWidget {
   final BookingRepository? bookingRepository;
   final CostRepository? costRepository;
   final RatingRepository? ratingRepository;
+
+  /// Saluran notifikasi; `null` = tanpa notifikasi (tes, data latihan).
+  final PushClient? pushClient;
+  final DeviceRepository? deviceRepository;
   final bool enableMapTiles;
 
   @override
@@ -71,27 +87,31 @@ class _NebengDongAppState extends State<NebengDongApp> {
       client: widget.apiClient,
       onSessionExpired: _sessionExpired,
       child: AuthRepositoryProvider(
-        child: BookingRepositoryProvider(
-          repository: widget.bookingRepository,
-          child: RideRepositoryProvider(
-            repository: widget.rideRepository,
-            child: CostRepositoryProvider(
-              repository: widget.costRepository,
-              child: RatingRepositoryProvider(
-                repository: widget.ratingRepository,
-                child: MapServiceProvider(
-                  service: widget.mapService ?? parent?.service,
-                  enableTiles: parent?.enableTiles ?? widget.enableMapTiles,
-                  child: PassengerShellProvider(
-                    child: MaterialApp(
-                      navigatorKey: _navigator,
-                      scaffoldMessengerKey: _messenger,
-                      title: 'Nebeng Dong',
-                      debugShowCheckedModeBanner: false,
-                      theme: AppTheme.light,
-                      initialRoute: AppRoutes.login,
-                      onGenerateRoute: AppRoutes.onGenerateRoute,
-                      onUnknownRoute: AppRoutes.onUnknownRoute,
+        child: PushProvider(
+          client: widget.pushClient,
+          devices: widget.deviceRepository,
+          child: BookingRepositoryProvider(
+            repository: widget.bookingRepository,
+            child: RideRepositoryProvider(
+              repository: widget.rideRepository,
+              child: CostRepositoryProvider(
+                repository: widget.costRepository,
+                child: RatingRepositoryProvider(
+                  repository: widget.ratingRepository,
+                  child: MapServiceProvider(
+                    service: widget.mapService ?? parent?.service,
+                    enableTiles: parent?.enableTiles ?? widget.enableMapTiles,
+                    child: PassengerShellProvider(
+                      child: MaterialApp(
+                        navigatorKey: _navigator,
+                        scaffoldMessengerKey: _messenger,
+                        title: 'Nebeng Dong',
+                        debugShowCheckedModeBanner: false,
+                        theme: AppTheme.light,
+                        initialRoute: AppRoutes.login,
+                        onGenerateRoute: AppRoutes.onGenerateRoute,
+                        onUnknownRoute: AppRoutes.onUnknownRoute,
+                      ),
                     ),
                   ),
                 ),

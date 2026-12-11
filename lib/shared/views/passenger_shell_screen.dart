@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:praktikum_mobile/core/di/auth_repository_scope.dart';
+import 'package:praktikum_mobile/core/di/push_scope.dart';
 import 'package:praktikum_mobile/core/di/rating_repository_scope.dart';
 import 'package:praktikum_mobile/features/auth/data/auth_repository.dart';
 import 'package:praktikum_mobile/features/auth/viewmodels/session_view_model.dart';
@@ -11,6 +12,7 @@ import 'package:praktikum_mobile/features/reputation/data/rating_repository.dart
 import 'package:praktikum_mobile/features/reputation/views/rating_history_screen.dart';
 import 'package:praktikum_mobile/features/ride_search/views/home_screen.dart';
 import 'package:praktikum_mobile/shared/viewmodels/passenger_shell_view_model.dart';
+import 'package:praktikum_mobile/shared/viewmodels/push_registration_view_model.dart';
 import 'package:praktikum_mobile/shared/widgets/passenger_navigation.dart';
 import 'package:praktikum_mobile/shared/widgets/passenger_shell_scope.dart';
 
@@ -49,12 +51,39 @@ class _PassengerShellScreenState extends State<PassengerShellScreen> {
       _viewModel = next..addListener(_syncPage);
     }
     _pages ??= PageController(initialPage: next.selectedTab.index);
+    _startPush();
+  }
+
+  PushRegistrationViewModel? _push;
+
+  /// Setelah masuk: daftarkan HP ini untuk notifikasi akun tersebut.
+  void _startPush() {
+    if (_push != null) return;
+    final scope = PushScope.maybeOf(context);
+    final client = scope?.client;
+    final devices = scope?.devices;
+    if (client == null || devices == null) return;
+    _push = PushRegistrationViewModel(client: client, devices: devices)
+      ..addListener(_openPushedTab);
+    _push!.start();
+  }
+
+  /// Notifikasi diketuk: tutup halaman lanjutan lalu buka tab tujuannya.
+  void _openPushedTab() {
+    final message = _push?.takePendingMessage();
+    if (message == null || !mounted) return;
+    if (_viewModel!.openForPush(message.type)) {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    }
   }
 
   @override
   void dispose() {
     _viewModel?.removeListener(_syncPage);
     _ownedViewModel?.dispose();
+    _push
+      ?..removeListener(_openPushedTab)
+      ..dispose();
     _session?.dispose();
     _pages?.dispose();
     super.dispose();
@@ -99,6 +128,8 @@ class _PassengerShellScreenState extends State<PassengerShellScreen> {
       repository:
           AuthRepositoryScope.maybeOf(context) ?? const LocalAuthRepository(),
     );
+    // Lepas token notifikasi selagi token login masih berlaku.
+    await _push?.stop();
     await session.logout();
     if (!mounted) return;
     // Masuk berikutnya dimulai dari tab Cari.
@@ -156,7 +187,14 @@ class _PassengerShellScreenState extends State<PassengerShellScreen> {
               return _KeepAlivePage(
                 child: TickerMode(
                   enabled: tab == selected,
-                  child: _tabPage(tab),
+                  // Kunci berganti saat notifikasi meminta data baru,
+                  // sehingga tab dibangun ulang dan memuat ulang isinya.
+                  child: KeyedSubtree(
+                    key: ValueKey(
+                      '${tab.name}-${_viewModel!.generationOf(tab)}',
+                    ),
+                    child: _tabPage(tab),
+                  ),
                 ),
               );
             },

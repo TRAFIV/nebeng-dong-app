@@ -46,7 +46,8 @@ class ApiClient {
   Future<Object?> patch(String path, {Object? body}) =>
       _send('PATCH', path, body: body);
 
-  Future<Object?> delete(String path) => _send('DELETE', path);
+  Future<Object?> delete(String path, {Object? body}) =>
+      _send('DELETE', path, body: body);
 
   void close() => _http.close();
 

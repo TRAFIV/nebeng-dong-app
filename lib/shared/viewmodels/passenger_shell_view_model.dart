@@ -19,4 +19,28 @@ class PassengerShellViewModel extends ViewModel {
     _selectedTab = tab;
     publish();
   }
+
+  final Map<PassengerTab, int> _generations = {};
+
+  /// Naik setiap kali isi tab perlu dimuat ulang dari server.
+  int generationOf(PassengerTab tab) => _generations[tab] ?? 0;
+
+  /// Tab tujuan notifikasi berdasarkan `type` FCM (kontrak API bagian 5).
+  static PassengerTab? tabForPush(String type) => switch (type) {
+    'booking' => PassengerTab.pesanan,
+    'cost_share' => PassengerTab.ongkos,
+    'trip' || 'summary' => PassengerTab.profil,
+    _ => null,
+  };
+
+  /// Notifikasi diketuk: buka tabnya dan muat ulang isinya.
+  /// Mengembalikan `false` untuk jenis notifikasi yang tidak dikenal.
+  bool openForPush(String type) {
+    final tab = tabForPush(type);
+    if (tab == null) return false;
+    _generations[tab] = generationOf(tab) + 1;
+    _selectedTab = tab;
+    publish();
+    return true;
+  }
 }

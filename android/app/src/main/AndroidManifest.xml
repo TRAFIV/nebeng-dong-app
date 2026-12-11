@@ -3,10 +3,16 @@
     <!-- Mengisi "Dari" dengan lokasi sekarang (diambil sekali, tidak dikirim ke server). -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- Notifikasi status pesanan/ongkos/perjalanan (Android 13+ minta izin). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <application
         android:label="Nebeng Dong"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <!-- Kanal bawaan notifikasi FCM saat aplikasi tertutup. -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="nebeng_dong" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

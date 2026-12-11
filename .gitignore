@@ -54,3 +54,6 @@ app.*.map.json
 /android/build/
 
 android/.kotlin/
+
+# Konfigurasi Firebase aplikasi: dibagikan lewat grup, tidak di repo publik
+/android/app/google-services.json
