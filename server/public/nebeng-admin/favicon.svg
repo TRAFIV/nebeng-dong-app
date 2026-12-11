@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Si Titik">
+  <circle cx="32" cy="34" r="21" fill="#E9461D"/>
+  <ellipse cx="24" cy="22" rx="6" ry="3.5" fill="#fff" fill-opacity=".35" transform="rotate(-25 24 22)"/>
+  <circle cx="20" cy="39" r="3.2" fill="#FFB59E" fill-opacity=".75"/>
+  <circle cx="44" cy="39" r="3.2" fill="#FFB59E" fill-opacity=".75"/>
+  <ellipse cx="25" cy="31" rx="3.2" ry="4.2" fill="#fff"/>
+  <ellipse cx="39" cy="31" rx="3.2" ry="4.2" fill="#fff"/>
+  <path d="M27 40.5Q32 44.5 37 40.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+</svg>

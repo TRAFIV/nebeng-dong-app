@@ -26,6 +26,8 @@ class DriverResource extends Resource
 
     protected static ?int $navigationSort = 2;
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Perjalanan';
+
     protected static ?string $recordTitleAttribute = 'name';
 
     public static function form(Schema $schema): Schema

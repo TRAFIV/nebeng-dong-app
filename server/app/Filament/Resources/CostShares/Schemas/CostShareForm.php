@@ -12,6 +12,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
 
 /**
  * Form ongkos admin. Sampai pesanan Modul 2 bisa memicunya otomatis, admin
@@ -26,6 +27,8 @@ class CostShareForm
         return $schema
             ->components([
                 Section::make('Penumpang dan rute')
+                    ->description('Pilih rute, detail perjalanan terisi sendiri.')
+                    ->icon(Heroicon::OutlinedUser)
                     ->columns(2)
                     ->schema([
                         Select::make('user_id')
@@ -60,13 +63,10 @@ class CostShareForm
                                     $set('fare_per_person', $ride->fare_per_person === 0 ? null : $ride->fare_per_person);
                                 }
                             }),
-                        TextInput::make('booking_id')
-                            ->label('ID Pesanan (opsional)')
-                            ->integer()
-                            ->helperText('Kosongkan sampai pesanan Modul 2 tersambung otomatis.'),
                     ]),
-                Section::make('Salinan perjalanan')
-                    ->description('Terisi dari rute yang dipilih; boleh disesuaikan.')
+                Section::make('Detail perjalanan')
+                    ->description('Terisi otomatis dari rute. Ubah kalau ada yang beda.')
+                    ->icon(Heroicon::OutlinedMap)
                     ->columns(2)
                     ->schema([
                         TextInput::make('driver_name')
@@ -87,7 +87,7 @@ class CostShareForm
                         Select::make('trip_status')
                             ->label('Status perjalanan')
                             ->options([
-                                CostShare::TRIP_SCHEDULED => 'Berjalan',
+                                CostShare::TRIP_SCHEDULED => 'Dijadwalkan',
                                 CostShare::TRIP_COMPLETED => 'Selesai',
                             ])
                             ->default(CostShare::TRIP_SCHEDULED)
@@ -97,7 +97,8 @@ class CostShareForm
                             ->prefix('Rp')
                             ->integer()
                             ->minValue(0)
-                            ->helperText('Kosongkan jika ongkos belum diatur penyedia.'),
+                            ->placeholder('Belum ditentukan')
+                            ->helperText('Kosongkan kalau ongkosnya belum ditentukan.'),
                     ]),
             ]);
     }

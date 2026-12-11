@@ -3,6 +3,8 @@
 namespace Tests\Feature\Admin;
 
 use App\Filament\Resources\Rides\Pages\CreateRide;
+use App\Filament\Resources\Rides\Pages\EditRide;
+use App\Filament\Resources\Rides\Pages\ListRides;
 use App\Models\Driver;
 use App\Models\Ride;
 use App\Models\User;
@@ -27,10 +29,9 @@ class RideAdminTest extends TestCase
         return [
             'driver_id' => $driver->id,
             'schedule_days' => ['1', '2', '3', '4', '5'],
-            'departure_time' => '07.30',
+            'departure_time' => '07:30',
             'is_active' => true,
             'seat_capacity' => 3,
-            'seats_available' => 2,
             'fare_per_person' => 5000,
             'origin_label' => 'Jl. Khatib Sulaiman',
             'origin_address' => 'Padang',
@@ -64,12 +65,15 @@ class RideAdminTest extends TestCase
 
         $ride = Ride::sole();
         $this->assertSame([[100.3548088, -0.9099249], [100.4627099, -0.9148733]], $ride->route_coordinates);
+        // Rute baru belum dipesan: sisa kursi = kapasitas; jam disimpan "07.30".
+        $this->assertSame(3, $ride->seats_available);
+        $this->assertSame('07.30', $ride->departure_time);
         $this->getJson('/api/v1/rides')
             ->assertJsonPath('data.0.driver.name', 'Taris Rafivdean')
             ->assertJsonPath('data.0.departure_time', '07.30');
     }
 
-    public function test_form_rejects_invalid_time_seats_and_route(): void
+    public function test_form_rejects_invalid_time_and_route(): void
     {
         $this->actingAs($this->admin());
         $form = $this->validForm(Driver::factory()->create());
@@ -78,13 +82,53 @@ class RideAdminTest extends TestCase
             ->fillForm([
                 ...$form,
                 'departure_time' => '7:30',
-                'seats_available' => 5,
+                'origin_lat' => null,
                 'route_coordinates' => '[[100.35, -0.90]]',
             ])
             ->call('create')
-            ->assertHasFormErrors(['departure_time', 'seats_available', 'route_coordinates']);
+            ->assertHasFormErrors(['departure_time', 'origin_lat', 'route_coordinates']);
 
         $this->assertSame(0, Ride::count());
+    }
+
+    public function test_edit_keeps_time_format_and_rejects_more_seats_than_capacity(): void
+    {
+        $this->actingAs($this->admin());
+        $ride = Ride::factory()->create(['departure_time' => '16.00', 'seat_capacity' => 3, 'fare_per_person' => 0]);
+
+        Livewire::test(EditRide::class, ['record' => $ride->getRouteKey()])
+            ->assertFormSet(['departure_time' => '16:00', 'fare_per_person' => null])
+            ->fillForm(['seats_available' => 5])
+            ->call('save')
+            ->assertHasFormErrors(['seats_available']);
+
+        Livewire::test(EditRide::class, ['record' => $ride->getRouteKey()])
+            ->fillForm(['departure_time' => '17:15', 'seats_available' => 0, 'fare_per_person' => null])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $ride->refresh();
+        $this->assertSame('17.15', $ride->departure_time);
+        $this->assertSame(0, $ride->seats_available);
+        $this->assertSame(0, $ride->fare_per_person);
+    }
+
+    public function test_list_tabs_separate_full_and_unpriced_rides(): void
+    {
+        $this->actingAs($this->admin());
+        $full = Ride::factory()->create(['seats_available' => 0]);
+        $unpriced = Ride::factory()->create(['seats_available' => 2, 'fare_per_person' => 0]);
+        $hidden = Ride::factory()->create(['seats_available' => 2, 'is_active' => false]);
+
+        Livewire::test(ListRides::class, ['activeTab' => 'penuh'])
+            ->assertCanSeeTableRecords([$full])
+            ->assertCanNotSeeTableRecords([$unpriced, $hidden]);
+        Livewire::test(ListRides::class, ['activeTab' => 'tanpa-ongkos'])
+            ->assertCanSeeTableRecords([$unpriced])
+            ->assertCanNotSeeTableRecords([$hidden]);
+        Livewire::test(ListRides::class, ['activeTab' => 'disembunyikan'])
+            ->assertCanSeeTableRecords([$hidden])
+            ->assertCanNotSeeTableRecords([$full]);
     }
 
     public function test_schedule_label_follows_checked_days_and_motor_has_one_seat(): void
@@ -100,7 +144,7 @@ class RideAdminTest extends TestCase
         $this->assertSame('Sabtu, Minggu', $ride->schedule);
 
         Livewire::test(CreateRide::class)
-            ->fillForm([...$this->validForm(Driver::factory()->motor()->create()), 'seats_available' => 1])
+            ->fillForm($this->validForm(Driver::factory()->motor()->create()))
             ->call('create')
             ->assertHasFormErrors(['seat_capacity']);
         $this->assertSame(1, Ride::count());

@@ -11,16 +11,26 @@ use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\TimePicker;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Actions;
+use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Components\View;
+use Filament\Schemas\Components\Wizard\Step;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
 use RuntimeException;
 
-/** Form "Posting Rute" admin atas nama pengemudi (Modul 1). */
+/**
+ * Form "Posting Rute" admin atas nama pengemudi (Modul 1).
+ *
+ * Bagian yang sama dipakai dua cara: wizard 4 langkah saat membuat rute
+ * ({@see steps()}) dan bagian bertumpuk saat mengubah rute ({@see configure()}).
+ */
 class RideForm
 {
     public static function configure(Schema $schema): Schema
@@ -28,116 +38,237 @@ class RideForm
         return $schema
             ->components([
                 Section::make('Pengemudi dan jadwal')
+                    ->icon(Heroicon::OutlinedCalendarDays)
                     ->columns(2)
+                    ->columnSpanFull()
+                    ->schema(self::driverAndSchedule()),
+                Grid::make(['default' => 1, 'lg' => 2])
+                    ->columnSpanFull()
                     ->schema([
-                        Select::make('driver_id')
-                            ->label('Pengemudi')
-                            ->relationship('driver', 'name')
-                            ->searchable()
-                            ->preload()
-                            ->required(),
-                        CheckboxList::make('schedule_days')
-                            ->label('Hari jalan')
-                            ->options(Schedule::DAYS)
-                            ->default([1, 2, 3, 4, 5])
-                            ->columns(4)
-                            ->columnSpanFull()
-                            ->required()
-                            ->validationMessages(['required' => 'Pilih minimal satu hari.']),
-                        TextInput::make('departure_time')
-                            ->label('Jam cabut (HH.mm)')
-                            ->placeholder('07.30')
-                            ->required()
-                            ->regex('/^([01]\d|2[0-3])\.[0-5]\d$/')
-                            ->validationMessages(['regex' => 'Tulis jam seperti 07.30.']),
-                        Toggle::make('is_active')
-                            ->label('Tampil di aplikasi')
-                            ->default(true),
+                        self::placeSection('origin'),
+                        self::placeSection('destination'),
                     ]),
                 Section::make('Kursi dan ongkos')
+                    ->icon(Heroicon::OutlinedTicket)
                     ->columns(3)
-                    ->schema([
-                        TextInput::make('seat_capacity')
-                            ->label('Kapasitas kursi')
-                            ->integer()
-                            ->minValue(1)
-                            ->maxValue(8)
-                            ->required()
-                            ->rule(fn (Get $get) => function (string $attribute, mixed $value, Closure $fail) use ($get): void {
-                                $driver = Driver::find($get('driver_id'));
-                                if ($driver?->vehicle_type === Driver::VEHICLE_MOTOR && (int) $value > 1) {
-                                    $fail('Motor hanya muat 1 penumpang.');
-                                }
-                            }),
-                        TextInput::make('seats_available')
-                            ->label('Sisa kursi')
-                            ->integer()
-                            ->minValue(0)
-                            ->required()
-                            ->lte('seat_capacity')
-                            ->validationMessages(['lte' => 'Sisa kursi tidak boleh melebihi kapasitas.']),
-                        TextInput::make('fare_per_person')
-                            ->label('Ongkos per orang')
-                            ->prefix('Rp')
-                            ->integer()
-                            ->minValue(0)
-                            ->default(0)
-                            ->helperText('0 berarti ongkos belum diatur, bukan gratis.'),
-                    ]),
-                Section::make('Asal')
-                    ->columns(2)
-                    ->schema(self::place('origin')),
-                Section::make('Tujuan')
-                    ->columns(2)
-                    ->schema(self::place('destination')),
+                    ->columnSpanFull()
+                    ->schema(self::seatsAndFare(creating: false)),
                 Section::make('Jalur jalan')
-                    ->description('Kosongkan untuk dihitung otomatis dari asal dan tujuan saat disimpan, atau tekan "Hitung jalur otomatis" untuk melihatnya dulu.')
-                    ->columns(2)
-                    ->schema([
-                        Actions::make([
-                            Action::make('hitungJalur')
-                                ->label('Hitung jalur otomatis')
-                                ->icon('heroicon-o-map')
-                                ->action(function (Get $get, Set $set): void {
-                                    try {
-                                        $route = self::routeFrom($get);
-                                    } catch (RuntimeException $error) {
-                                        Notification::make()->title($error->getMessage())->danger()->send();
-
-                                        return;
-                                    }
-                                    $set('route_coordinates', json_encode($route['coordinates']));
-                                    $set('route_distance_m', $route['distance_m']);
-                                    $set('route_duration_s', $route['duration_s']);
-                                    Notification::make()
-                                        ->title('Jalur dihitung: '.number_format($route['distance_m'] / 1000, 1, ',', '.').' km')
-                                        ->success()
-                                        ->send();
-                                }),
-                        ])->columnSpanFull(),
-                        Textarea::make('route_coordinates')
-                            ->label('Koordinat jalur (GeoJSON [lng, lat])')
-                            ->helperText('Terisi otomatis. Isi manual hanya bila perlu: contoh [[100.3548, -0.9099], [100.4627, -0.9148]].')
-                            ->rows(4)
-                            ->columnSpanFull()
-                            // Kolom disimpan sebagai array; form menampilkannya sebagai teks JSON.
-                            ->formatStateUsing(fn ($state) => is_array($state) ? json_encode($state) : $state)
-                            ->dehydrateStateUsing(fn (?string $state) => json_decode((string) $state, true))
-                            ->rule(fn () => function (string $attribute, mixed $value, Closure $fail): void {
-                                if (filled($value) && ! self::validCoordinates($value)) {
-                                    $fail('Isi daftar minimal 2 titik [lng, lat] dalam format JSON.');
-                                }
-                            }),
-                        TextInput::make('route_distance_m')
-                            ->label('Jarak (meter)')
-                            ->integer()
-                            ->minValue(1),
-                        TextInput::make('route_duration_s')
-                            ->label('Durasi (detik)')
-                            ->integer()
-                            ->minValue(0),
-                    ]),
+                    ->icon(Heroicon::OutlinedMap)
+                    ->columnSpanFull()
+                    ->schema(self::route()),
             ]);
+    }
+
+    /** Langkah wizard halaman "Buat rute". */
+    public static function steps(): array
+    {
+        return [
+            Step::make('Pengemudi dan jadwal')
+                ->icon(Heroicon::OutlinedCalendarDays)
+                ->columns(2)
+                ->schema(self::driverAndSchedule()),
+            Step::make('Asal dan tujuan')
+                ->icon(Heroicon::OutlinedMapPin)
+                ->schema([
+                    Grid::make(['default' => 1, 'lg' => 2])->schema([
+                        self::placeSection('origin'),
+                        self::placeSection('destination'),
+                    ]),
+                ]),
+            Step::make('Kursi dan ongkos')
+                ->icon(Heroicon::OutlinedTicket)
+                ->columns(2)
+                ->schema(self::seatsAndFare(creating: true)),
+            Step::make('Cek jalur')
+                ->icon(Heroicon::OutlinedMap)
+                ->schema(self::route()),
+        ];
+    }
+
+    private static function driverAndSchedule(): array
+    {
+        return [
+            Select::make('driver_id')
+                ->label('Pengemudi')
+                ->relationship('driver', 'name')
+                ->getOptionLabelFromRecordUsing(
+                    fn (Driver $record) => ($record->vehicle_type === Driver::VEHICLE_MOTOR ? '🏍️ ' : '🚗 ').$record->name,
+                )
+                ->searchable()
+                ->preload()
+                ->live()
+                ->required()
+                ->helperText('Belum ada pengemudinya? Tambahkan dulu di menu Pengemudi.'),
+            TimePicker::make('departure_time')
+                ->label('Jam cabut')
+                ->seconds(false)
+                ->required()
+                // Disimpan sebagai "07.30" (format kontrak API); form memakai "07:30"
+                // (diubah di EditRide::mutateFormDataBeforeFill sebelum TimePicker membacanya).
+                ->dehydrateStateUsing(fn (?string $state) => $state === null ? null : str_replace(':', '.', substr($state, 0, 5)))
+                ->regex('/^([01]\d|2[0-3]):[0-5]\d(:00)?$/')
+                ->validationMessages(['regex' => 'Pilih jam seperti 07:30.']),
+            CheckboxList::make('schedule_days')
+                ->label('Hari jalan')
+                ->options(Schedule::DAYS)
+                ->default([1, 2, 3, 4, 5])
+                ->columns(['default' => 2, 'sm' => 4, 'lg' => 7])
+                ->columnSpanFull()
+                ->bulkToggleable()
+                ->required()
+                ->validationMessages(['required' => 'Pilih minimal satu hari.']),
+            Toggle::make('is_active')
+                ->label('Tampilkan di aplikasi')
+                ->helperText('Matikan untuk menyembunyikan rute tanpa menghapusnya.')
+                ->default(true)
+                ->columnSpanFull(),
+        ];
+    }
+
+    /** Asal atau tujuan: cari/klik di peta, lalu nama dan koordinat terisi sendiri. */
+    private static function placeSection(string $prefix): Section
+    {
+        $isOrigin = $prefix === 'origin';
+
+        return Section::make($isOrigin ? 'Asal' : 'Tujuan')
+            ->icon(Heroicon::OutlinedMapPin)
+            ->iconColor($isOrigin ? 'primary' : 'success')
+            ->description($isOrigin ? 'Tempat pengemudi mulai jalan.' : 'Tempat pengemudi berhenti.')
+            ->columns(2)
+            ->schema([
+                View::make('filament.admin.location-picker')
+                    ->viewData([
+                        'prefix' => $prefix,
+                        'title' => $isOrigin ? 'asal' : 'tujuan',
+                        'color' => $isOrigin ? '#E9461D' : '#1E8A5A',
+                        'placeholder' => $isOrigin ? 'Cari tempat asal, mis. Jl. Khatib Sulaiman' : 'Cari tujuan, mis. Kampus Unand',
+                    ])
+                    ->columnSpanFull(),
+                TextInput::make("{$prefix}_label")
+                    ->label('Nama tempat')
+                    ->helperText('Nama yang dilihat penumpang.')
+                    ->required()
+                    ->maxLength(255),
+                TextInput::make("{$prefix}_address")
+                    ->label('Alamat')
+                    ->maxLength(255),
+                TextInput::make("{$prefix}_lat")
+                    ->label('Lintang')
+                    ->numeric()
+                    ->minValue(-90)
+                    ->maxValue(90)
+                    ->required()
+                    ->validationMessages(['required' => 'Pilih titik di peta dulu.']),
+                TextInput::make("{$prefix}_lng")
+                    ->label('Bujur')
+                    ->numeric()
+                    ->minValue(-180)
+                    ->maxValue(180)
+                    ->required()
+                    ->validationMessages(['required' => 'Pilih titik di peta dulu.']),
+            ]);
+    }
+
+    private static function seatsAndFare(bool $creating): array
+    {
+        return [
+            TextInput::make('seat_capacity')
+                ->label('Kapasitas kursi')
+                ->helperText('Jumlah penumpang yang bisa ikut, tanpa pengemudi.')
+                ->integer()
+                ->minValue(1)
+                ->maxValue(8)
+                ->required()
+                ->suffix('kursi')
+                ->rule(fn (Get $get) => function (string $attribute, mixed $value, Closure $fail) use ($get): void {
+                    $driver = Driver::find($get('driver_id'));
+                    if ($driver?->vehicle_type === Driver::VEHICLE_MOTOR && (int) $value > 1) {
+                        $fail('Motor hanya muat 1 penumpang.');
+                    }
+                }),
+            // Rute baru: sisa kursi = kapasitas (diisi saat disimpan).
+            TextInput::make('seats_available')
+                ->label('Sisa kursi')
+                ->helperText('Kursi yang masih bisa dipesan.')
+                ->integer()
+                ->minValue(0)
+                ->required()
+                ->suffix('kursi')
+                ->lte('seat_capacity')
+                ->validationMessages(['lte' => 'Sisa kursi tidak boleh melebihi kapasitas.'])
+                ->hidden($creating),
+            TextInput::make('fare_per_person')
+                ->label('Ongkos per orang')
+                ->prefix('Rp')
+                ->integer()
+                ->minValue(0)
+                ->placeholder('Belum ditentukan')
+                ->helperText('Kosongkan kalau ongkosnya belum ditentukan.')
+                // Kolom memakai 0 untuk "belum diatur"; form menampilkannya kosong.
+                ->formatStateUsing(fn ($state) => (int) $state === 0 ? null : $state)
+                ->dehydrateStateUsing(fn ($state) => blank($state) ? 0 : (int) $state),
+        ];
+    }
+
+    private static function route(): array
+    {
+        return [
+            View::make('filament.admin.route-preview'),
+            Actions::make([
+                Action::make('hitungJalur')
+                    ->label('Hitung jalur')
+                    ->icon(Heroicon::OutlinedArrowPath)
+                    ->color('gray')
+                    ->action(function (Get $get, Set $set): void {
+                        try {
+                            $route = self::routeFrom($get);
+                        } catch (RuntimeException $error) {
+                            Notification::make()->title($error->getMessage())->danger()->send();
+
+                            return;
+                        }
+                        $set('route_coordinates', json_encode($route['coordinates']));
+                        $set('route_distance_m', $route['distance_m']);
+                        $set('route_duration_s', $route['duration_s']);
+                        Notification::make()
+                            ->title('Jalur dihitung: '.number_format($route['distance_m'] / 1000, 1, ',', '.').' km')
+                            ->success()
+                            ->send();
+                    }),
+            ]),
+            Section::make('Detail teknis')
+                ->description('Terisi otomatis. Ubah hanya kalau perlu.')
+                ->collapsible()
+                ->collapsed()
+                ->compact()
+                ->columns(2)
+                ->schema([
+                    Textarea::make('route_coordinates')
+                        ->label('Koordinat jalur (GeoJSON [lng, lat])')
+                        ->helperText('Kosongkan supaya dihitung ulang dari asal dan tujuan saat disimpan.')
+                        ->rows(3)
+                        ->columnSpanFull()
+                        // Kolom disimpan sebagai array; form menampilkannya sebagai teks JSON.
+                        ->formatStateUsing(fn ($state) => is_array($state) ? json_encode($state) : $state)
+                        ->dehydrateStateUsing(fn (?string $state) => json_decode((string) $state, true))
+                        ->rule(fn () => function (string $attribute, mixed $value, Closure $fail): void {
+                            if (filled($value) && ! self::validCoordinates($value)) {
+                                $fail('Isi daftar minimal 2 titik [lng, lat] dalam format JSON.');
+                            }
+                        }),
+                    TextInput::make('route_distance_m')
+                        ->label('Jarak')
+                        ->suffix('meter')
+                        ->integer()
+                        ->minValue(1),
+                    TextInput::make('route_duration_s')
+                        ->label('Durasi')
+                        ->suffix('detik')
+                        ->integer()
+                        ->minValue(0),
+                ]),
+        ];
     }
 
     /**
@@ -192,32 +323,6 @@ class RideForm
             'route_coordinates' => $route['coordinates'],
             'route_distance_m' => $route['distance_m'],
             'route_duration_s' => $route['duration_s'],
-        ];
-    }
-
-    /** Kolom label, alamat dan koordinat untuk asal atau tujuan. */
-    private static function place(string $prefix): array
-    {
-        return [
-            TextInput::make("{$prefix}_label")
-                ->label('Nama tempat')
-                ->required()
-                ->maxLength(255),
-            TextInput::make("{$prefix}_address")
-                ->label('Alamat')
-                ->maxLength(255),
-            TextInput::make("{$prefix}_lat")
-                ->label('Lintang (lat)')
-                ->numeric()
-                ->minValue(-90)
-                ->maxValue(90)
-                ->required(),
-            TextInput::make("{$prefix}_lng")
-                ->label('Bujur (lng)')
-                ->numeric()
-                ->minValue(-180)
-                ->maxValue(180)
-                ->required(),
         ];
     }
 

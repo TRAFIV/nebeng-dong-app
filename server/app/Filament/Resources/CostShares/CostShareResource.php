@@ -26,6 +26,26 @@ class CostShareResource extends Resource
 
     protected static ?int $navigationSort = 3;
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Keuangan';
+
+    /** Angka di menu: pembayaran yang menunggu konfirmasi admin. */
+    public static function getNavigationBadge(): ?string
+    {
+        $count = CostShare::where('payment_status', CostShare::PAYMENT_AWAITING_CONFIRMATION)->count();
+
+        return $count > 0 ? (string) $count : null;
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'warning';
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return 'Pembayaran menunggu konfirmasi';
+    }
+
     public static function form(Schema $schema): Schema
     {
         return CostShareForm::configure($schema);

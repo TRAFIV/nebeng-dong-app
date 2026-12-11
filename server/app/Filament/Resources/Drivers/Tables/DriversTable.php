@@ -4,9 +4,12 @@ namespace App\Filament\Resources\Drivers\Tables;
 
 use App\Models\Driver;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class DriversTable
@@ -17,47 +20,58 @@ class DriversTable
             ->columns([
                 TextColumn::make('name')
                     ->label('Nama')
-                    ->searchable(),
-                TextColumn::make('phone')
-                    ->label('No. HP')
+                    ->description(fn (Driver $record) => $record->vehicle ?: null)
+                    ->weight('semibold')
                     ->searchable(),
                 TextColumn::make('vehicle_type')
-                    ->label('Jenis')
-                    ->badge()
-                    ->formatStateUsing(fn (?string $state) => Driver::VEHICLE_TYPES[$state] ?? '-'),
-                TextColumn::make('vehicle')
                     ->label('Kendaraan')
-                    ->searchable(),
+                    ->badge()
+                    ->formatStateUsing(fn (?string $state) => $state === Driver::VEHICLE_MOTOR ? '🏍️ Motor' : '🚗 Mobil')
+                    ->color('gray'),
                 TextColumn::make('rating')
                     ->label('Rating')
-                    ->numeric(1)
-                    ->sortable(),
-                TextColumn::make('trip_count')
-                    ->label('Perjalanan')
-                    ->numeric()
+                    ->formatStateUsing(fn ($state) => (float) $state > 0
+                        ? '⭐ '.number_format((float) $state, 1, ',', '.')
+                        : 'Belum ada')
                     ->sortable(),
                 TextColumn::make('rides_count')
                     ->label('Rute')
-                    ->counts('rides'),
-                TextColumn::make('created_at')
-                    ->dateTime()
+                    ->counts('rides')
+                    ->badge()
+                    ->color(fn (int $state) => $state === 0 ? 'gray' : 'primary')
+                    ->sortable(),
+                TextColumn::make('trip_count')
+                    ->label('Perjalanan')
+                    ->suffix('x')
                     ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                    ->visibleFrom('md'),
+                TextColumn::make('phone')
+                    ->label('No. HP')
+                    ->icon(Heroicon::OutlinedPhone)
+                    ->copyable()
+                    ->copyMessage('Nomor disalin')
+                    ->placeholder('-')
+                    ->visibleFrom('lg'),
             ])
+            ->defaultSort('name')
             ->filters([
-                //
+                SelectFilter::make('vehicle_type')
+                    ->label('Jenis kendaraan')
+                    ->options(Driver::VEHICLE_TYPES),
             ])
             ->recordActions([
-                EditAction::make(),
+                EditAction::make()->label('Ubah'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
                 ]),
+            ])
+            ->emptyStateIcon(Heroicon::OutlinedUserGroup)
+            ->emptyStateHeading('Belum ada pengemudi')
+            ->emptyStateDescription('Tambahkan pengemudi dulu, lalu buatkan rutenya.')
+            ->emptyStateActions([
+                CreateAction::make()->label('Tambah pengemudi')->icon(Heroicon::OutlinedPlus),
             ]);
     }
 }

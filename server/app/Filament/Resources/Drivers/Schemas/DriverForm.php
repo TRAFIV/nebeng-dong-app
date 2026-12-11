@@ -3,48 +3,72 @@
 namespace App\Filament\Resources\Drivers\Schemas;
 
 use App\Models\Driver;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\ToggleButtons;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
 
 class DriverForm
 {
     public static function configure(Schema $schema): Schema
     {
         return $schema
-            ->columns(2)
+            ->columns(['default' => 1, 'lg' => 2])
             ->components([
-                TextInput::make('name')
-                    ->label('Nama')
-                    ->required()
-                    ->maxLength(255),
-                TextInput::make('phone')
-                    ->label('No. HP (hanya untuk admin)')
-                    ->tel()
-                    ->maxLength(30),
-                Select::make('vehicle_type')
-                    ->label('Jenis kendaraan')
-                    ->options(Driver::VEHICLE_TYPES)
-                    ->default(Driver::VEHICLE_CAR)
-                    ->required()
-                    ->helperText('Motor hanya muat 1 penumpang.'),
-                TextInput::make('vehicle')
-                    ->label('Detail kendaraan (hanya untuk admin)')
-                    ->placeholder('Plat nomor, warna')
-                    ->maxLength(255),
-                TextInput::make('rating')
-                    ->label('Rating')
-                    ->numeric()
-                    ->minValue(0)
-                    ->maxValue(5)
-                    ->step(0.1)
-                    ->default(0)
-                    ->helperText('Nanti diperbarui otomatis oleh modul Rating.'),
-                TextInput::make('trip_count')
-                    ->label('Jumlah perjalanan')
-                    ->integer()
-                    ->minValue(0)
-                    ->default(0),
+                Section::make('Profil')
+                    ->icon(Heroicon::OutlinedUser)
+                    ->schema([
+                        TextInput::make('name')
+                            ->label('Nama')
+                            ->helperText('Nama ini yang dilihat penumpang.')
+                            ->required()
+                            ->maxLength(255),
+                        TextInput::make('phone')
+                            ->label('No. HP')
+                            ->helperText('Hanya terlihat oleh admin, tidak dikirim ke aplikasi.')
+                            ->tel()
+                            ->prefixIcon(Heroicon::OutlinedPhone)
+                            ->maxLength(30),
+                    ]),
+                Section::make('Kendaraan')
+                    ->icon(Heroicon::OutlinedTruck)
+                    ->schema([
+                        ToggleButtons::make('vehicle_type')
+                            ->label('Jenis kendaraan')
+                            ->options([
+                                Driver::VEHICLE_CAR => '🚗 Mobil',
+                                Driver::VEHICLE_MOTOR => '🏍️ Motor',
+                            ])
+                            ->default(Driver::VEHICLE_CAR)
+                            ->inline()
+                            ->required()
+                            ->helperText('Motor hanya muat 1 penumpang.'),
+                        TextInput::make('vehicle')
+                            ->label('Detail kendaraan')
+                            ->placeholder('Plat nomor dan warna, mis. BA 1234 XY, hitam')
+                            ->helperText('Hanya terlihat oleh admin.')
+                            ->maxLength(255),
+                    ]),
+                Section::make('Statistik')
+                    ->icon(Heroicon::OutlinedStar)
+                    ->description('Dihitung otomatis dari perjalanan dan penilaian penumpang.')
+                    ->columns(2)
+                    ->columnSpanFull()
+                    ->hiddenOn('create')
+                    ->schema([
+                        TextInput::make('rating')
+                            ->label('Rating')
+                            ->prefix('⭐')
+                            ->formatStateUsing(fn ($state) => (float) $state > 0 ? number_format((float) $state, 1, ',', '.') : 'Belum ada')
+                            ->disabled()
+                            ->dehydrated(false),
+                        TextInput::make('trip_count')
+                            ->label('Jumlah perjalanan')
+                            ->suffix('kali')
+                            ->disabled()
+                            ->dehydrated(false),
+                    ]),
             ]);
     }
 }

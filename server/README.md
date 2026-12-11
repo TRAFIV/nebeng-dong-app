@@ -90,6 +90,28 @@ Aturan bersama:
 - Setiap endpoint punya tes: satu jawaban benar, satu isian salah, satu tanpa
   login/bukan pemilik.
 
+### Gaya panel admin
+
+Panel admin memakai tema "Garis & Titik" yang sama dengan aplikasi. Supaya
+halaman modulmu seragam:
+
+- **Menu:** isi `$navigationGroup` (`'Perjalanan'`, `'Keuangan'`, atau grup baru
+  seperti `'Pesanan'`) dan ikon Heroicon outline.
+- **Bahasa:** label tombol berupa kata kerja yang jelas ("Buat rute",
+  "Konfirmasi"), status ditulis untuk admin ("Perlu dikonfirmasi", "Lunas"),
+  bukan nama kolom/konstanta. Jangan tampilkan istilah sistem ("Modul 2", ID).
+- **Tabel:** status pakai `badge()` + ikon + warna (`warning` = perlu tindakan,
+  `success` = beres, `gray` = netral); tambahkan `emptyState…` yang mengarahkan
+  admin; kolom kurang penting pakai `visibleFrom('md')` supaya rapi di HP.
+- **Aksi:** tindakan admin (terima/tolak, selesaikan) dibuat sebagai aksi baris
+  dengan `requiresConfirmation()`, lalu kabari HP penumpang lewat
+  `PushNotifier` (contoh: `CostSharesTable`).
+- **Perlu ditindak:** pekerjaan yang menunggu admin ditambahkan ke
+  `app/Filament/Widgets/ActionQueueWidget.php` dan, bila perlu, angka di menu
+  (`getNavigationBadge()`, contoh: `CostShareResource`).
+- Aset tema ada di `public/nebeng-admin/` (CSS, font, Leaflet, Si Titik); tidak
+  perlu `npm run build`.
+
 ## 4. Memasang di VPS
 
 Butuh: VPS Linux dengan Docker + Docker Compose, Git, dan **domain/subdomain**

@@ -13,6 +13,8 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Database\Eloquent\Model;
 
 class RideResource extends Resource
 {
@@ -25,6 +27,19 @@ class RideResource extends Resource
     protected static ?string $pluralModelLabel = 'Rute';
 
     protected static ?int $navigationSort = 1;
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Perjalanan';
+
+    public static function hasRecordTitle(): bool
+    {
+        return true;
+    }
+
+    /** Judul halaman ubah dan breadcrumb: "Asal → Tujuan". */
+    public static function getRecordTitle(?Model $record): string|Htmlable|null
+    {
+        return $record === null ? 'Rute' : "{$record->origin_label} → {$record->destination_label}";
+    }
 
     public static function form(Schema $schema): Schema
     {

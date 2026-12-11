@@ -2,13 +2,17 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Filament\Resources\CostShares\CostShareResource;
 use App\Filament\Resources\CostShares\Pages\CreateCostShare;
 use App\Filament\Resources\CostShares\Pages\ListCostShares;
 use App\Models\CostShare;
+use App\Models\Device;
 use App\Models\Ride;
 use App\Models\User;
+use App\Services\Push\PushSender;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
+use Tests\Support\FakePushSender;
 use Tests\TestCase;
 
 /** Admin membuat ongkos dan mengonfirmasi pembayaran (pemicu Modul 3). */
@@ -99,5 +103,42 @@ class CostShareAdminTest extends TestCase
         $fresh = $awaiting->fresh();
         $this->assertSame(CostShare::PAYMENT_CONFIRMED, $fresh->payment_status);
         $this->assertNotNull($fresh->confirmed_at);
+    }
+
+    public function test_confirming_and_finishing_notify_the_passengers_phone(): void
+    {
+        $push = new FakePushSender;
+        $this->app->instance(PushSender::class, $push);
+        $this->actingAs($this->admin());
+        $scheduled = CostShare::factory()->for(Ride::factory())->create();
+        $awaiting = CostShare::factory()->for(Ride::factory())->awaitingConfirmation()->create();
+        Device::create(['user_id' => $scheduled->user_id, 'token' => 'hp-a']);
+        Device::create(['user_id' => $awaiting->user_id, 'token' => 'hp-b']);
+
+        Livewire::test(ListCostShares::class)
+            ->assertTableActionVisible('markCompleted', $scheduled)
+            ->assertTableActionHidden('markCompleted', $awaiting)
+            ->callTableAction('markCompleted', $scheduled)
+            ->callTableAction('confirmPayment', $awaiting);
+
+        $this->assertSame(CostShare::TRIP_COMPLETED, $scheduled->fresh()->trip_status);
+        $this->assertSame(['hp-a', 'hp-b'], array_column($push->sent, 'token'));
+        $this->assertSame(['type' => 'cost_share', 'id' => (string) $scheduled->id], $push->sent[0]['data']);
+        $this->assertSame('Pembayaran lunas ✅', $push->sent[1]['title']);
+    }
+
+    public function test_tabs_and_menu_badge_point_to_payments_waiting_for_the_admin(): void
+    {
+        $this->actingAs($this->admin());
+        $awaiting = CostShare::factory()->for(Ride::factory())->awaitingConfirmation()->create();
+        $paid = CostShare::factory()->for(Ride::factory())->confirmed()->create();
+
+        Livewire::test(ListCostShares::class, ['activeTab' => 'menunggu'])
+            ->assertCanSeeTableRecords([$awaiting])
+            ->assertCanNotSeeTableRecords([$paid]);
+        Livewire::test(ListCostShares::class, ['activeTab' => 'lunas'])
+            ->assertCanSeeTableRecords([$paid])
+            ->assertCanNotSeeTableRecords([$awaiting]);
+        $this->assertSame('1', CostShareResource::getNavigationBadge());
     }
 }
