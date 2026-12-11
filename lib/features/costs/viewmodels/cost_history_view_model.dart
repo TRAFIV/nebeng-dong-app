@@ -31,6 +31,13 @@ class CostHistoryViewModel extends ViewModel {
 
   bool get isEmpty => _history.isEmpty && _upcoming.isEmpty;
 
+  /// Perjalanan selesai yang pembayarannya sudah dikonfirmasi penyedia/admin.
+  int get confirmedCount =>
+      _history.where((s) => s.paymentStatus == PaymentStatus.confirmed).length;
+
+  /// Perjalanan selesai yang pembayarannya belum dikonfirmasi.
+  int get unconfirmedCount => _history.length - confirmedCount;
+
   Future<void> load() async {
     if (isDisposed) return;
     final generation = ++_loadGeneration;

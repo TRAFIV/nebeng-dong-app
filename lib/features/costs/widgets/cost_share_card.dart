@@ -12,6 +12,13 @@ import 'package:praktikum_mobile/theme/app_text_styles.dart';
 String fareText(CostShare share) =>
     share.isFareSet ? formatRupiah(share.farePerPerson!) : 'Belum diatur';
 
+/// Teks total ongkos perjalanan (bagian × jumlah penumpang); "Belum diatur"
+/// kalau ongkos atau jumlah penumpangnya belum diatur admin.
+String totalFareText(CostShare share) {
+  final total = share.totalFare;
+  return total == null ? 'Belum diatur' : formatRupiah(total);
+}
+
 /// Kartu satu perjalanan pada layar Ongkos.
 class CostShareCard extends StatelessWidget {
   const CostShareCard({super.key, required this.share, required this.onTap});

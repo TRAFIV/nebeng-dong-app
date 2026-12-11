@@ -22,6 +22,7 @@ class CostShareFactory extends Factory
             'trip_date' => now()->addDay()->toDateString(),
             'trip_status' => CostShare::TRIP_SCHEDULED,
             'fare_per_person' => 5000,
+            'passenger_count' => fake()->numberBetween(2, 4),
             'payment_status' => CostShare::PAYMENT_UNREPORTED,
             'declared_at' => null,
             'confirmed_at' => null,

@@ -25,6 +25,7 @@ const costShareJson = {
   'trip_date': '2026-11-20',
   'trip_status': 'completed',
   'fare_per_person': 5000,
+  'passenger_count': 3,
   'payment_status': 'awaiting_confirmation',
   'declared_at': '2026-11-20T09:10:00+07:00',
   'confirmed_at': null,
@@ -69,6 +70,8 @@ void main() {
     expect(share.destination, 'Kampus Unand Limau Manis');
     expect(share.tripCompleted, isTrue);
     expect(share.farePerPerson, 5000);
+    expect(share.passengerCount, 3);
+    expect(share.totalFare, 15000);
     expect(share.paymentStatus, PaymentStatus.pendingConfirmation);
     expect(share.declaredAt, isNotNull);
   });

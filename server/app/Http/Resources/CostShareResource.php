@@ -27,6 +27,7 @@ class CostShareResource extends JsonResource
             // scheduled | completed
             'trip_status' => $this->trip_status,
             'fare_per_person' => $this->fare_per_person,
+            'passenger_count' => $this->passenger_count,
             // unreported | awaiting_confirmation | confirmed
             'payment_status' => $this->payment_status,
             'declared_at' => $this->declared_at?->toIso8601String(),

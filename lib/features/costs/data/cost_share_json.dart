@@ -19,6 +19,7 @@ CostShare costShareFromJson(Object? value) {
     tripDate: DateTime.parse(json.read<String>('trip_date')),
     tripCompleted: json.read<String>('trip_status') == 'completed',
     farePerPerson: json.readOrNull<int>('fare_per_person'),
+    passengerCount: json.readOrNull<int>('passenger_count'),
     paymentStatus: _paymentStatusFromJson(json.read<String>('payment_status')),
     declaredAt: _dateTimeOrNull(json.readOrNull<String>('declared_at')),
   );

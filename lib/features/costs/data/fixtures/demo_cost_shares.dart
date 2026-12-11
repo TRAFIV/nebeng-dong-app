@@ -18,6 +18,7 @@ final demoCostShares = List<CostShare>.unmodifiable([
     tripDate: DateTime(2026, 10, 16, 7, 30),
     tripCompleted: true,
     farePerPerson: 5000,
+    passengerCount: 3,
   ),
   // Selesai, sudah dilaporkan, menunggu backend/admin.
   CostShare(
@@ -30,6 +31,7 @@ final demoCostShares = List<CostShare>.unmodifiable([
     tripDate: DateTime(2026, 10, 15, 7, 45),
     tripCompleted: true,
     farePerPerson: 4000,
+    passengerCount: 2,
     paymentStatus: PaymentStatus.pendingConfirmation,
     declaredAt: DateTime(2026, 10, 15, 9, 10),
   ),
@@ -44,6 +46,7 @@ final demoCostShares = List<CostShare>.unmodifiable([
     tripDate: DateTime(2026, 10, 13, 7, 30),
     tripCompleted: true,
     farePerPerson: 5000,
+    passengerCount: 3,
     paymentStatus: PaymentStatus.confirmed,
     declaredAt: DateTime(2026, 10, 13, 8, 5),
   ),
@@ -69,5 +72,6 @@ final demoCostShares = List<CostShare>.unmodifiable([
     tripDate: DateTime(2026, 10, 19, 7, 30),
     tripCompleted: false,
     farePerPerson: 5000,
+    passengerCount: 3,
   ),
 ]);

@@ -10,6 +10,7 @@ CostShare share({
   String id = 'c',
   bool tripCompleted = true,
   int? fare = 5000,
+  int? passengerCount,
   PaymentStatus status = PaymentStatus.unreported,
 }) => CostShare(
   id: id,
@@ -21,6 +22,7 @@ CostShare share({
   tripDate: DateTime(2026, 10, 16, 7, 30),
   tripCompleted: tripCompleted,
   farePerPerson: fare,
+  passengerCount: passengerCount,
   paymentStatus: status,
 );
 
@@ -34,6 +36,16 @@ void main() {
       expect(share(fare: null).fareStage, FareStage.unset);
       expect(share(fare: 0).fareStage, FareStage.unset);
       expect(share(fare: null, tripCompleted: false).isFareSet, isFalse);
+    });
+  });
+
+  group('CostShare.totalFare', () {
+    test('mengalikan tarif dengan jumlah penumpang', () {
+      expect(share(fare: 5000, passengerCount: 3).totalFare, 15000);
+    });
+    test('null kalau tarif atau jumlah penumpang belum diatur', () {
+      expect(share(fare: null, passengerCount: 3).totalFare, isNull);
+      expect(share(fare: 5000, passengerCount: null).totalFare, isNull);
     });
   });
 

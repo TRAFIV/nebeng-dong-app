@@ -98,6 +98,11 @@ class CostShareForm
                             ->integer()
                             ->minValue(0)
                             ->helperText('Kosongkan jika ongkos belum diatur penyedia.'),
+                        TextInput::make('passenger_count')
+                            ->label('Jumlah penumpang')
+                            ->integer()
+                            ->minValue(1)
+                            ->helperText('Dipakai untuk menghitung total ongkos perjalanan ini.'),
                     ]),
             ]);
     }

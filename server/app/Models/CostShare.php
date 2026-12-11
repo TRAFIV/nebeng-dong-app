@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable([
     'user_id', 'ride_id', 'booking_id',
     'driver_name', 'origin', 'destination',
-    'trip_date', 'trip_status', 'fare_per_person',
+    'trip_date', 'trip_status', 'fare_per_person', 'passenger_count',
     'payment_status', 'declared_at', 'confirmed_at',
 ])]
 class CostShare extends Model
@@ -54,6 +54,7 @@ class CostShare extends Model
         return [
             'trip_date' => 'date',
             'fare_per_person' => 'integer',
+            'passenger_count' => 'integer',
             'declared_at' => 'datetime',
             'confirmed_at' => 'datetime',
         ];

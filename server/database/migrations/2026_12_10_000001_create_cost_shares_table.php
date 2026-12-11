@@ -30,6 +30,9 @@ return new class extends Migration
             $table->string('trip_status', 20)->default('scheduled');
             // Null berarti ongkos belum diatur, bukan gratis.
             $table->unsignedInteger('fare_per_person')->nullable();
+            // Jumlah penumpang perjalanan ini; null = belum diatur admin.
+            // Dipakai untuk menghitung "Total ongkos" = fare_per_person × ini.
+            $table->unsignedTinyInteger('passenger_count')->nullable();
 
             // unreported | awaiting_confirmation | confirmed.
             $table->string('payment_status', 24)->default('unreported');

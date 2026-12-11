@@ -29,6 +29,7 @@ class CostShareApiTest extends TestCase
         $other = $this->passenger();
         CostShare::factory()->for($owner)->for(Ride::factory())->completed()->create([
             'fare_per_person' => 5000,
+            'passenger_count' => 3,
         ]);
         CostShare::factory()->for($other)->for(Ride::factory())->create();
 
@@ -38,11 +39,12 @@ class CostShareApiTest extends TestCase
             ->assertJsonCount(1, 'data')
             ->assertJsonStructure(['data' => [[
                 'id', 'booking_id', 'ride_id', 'driver_name', 'origin', 'destination',
-                'trip_date', 'trip_status', 'fare_per_person', 'payment_status',
-                'declared_at', 'confirmed_at',
+                'trip_date', 'trip_status', 'fare_per_person', 'passenger_count',
+                'payment_status', 'declared_at', 'confirmed_at',
             ]]])
             ->assertJsonPath('data.0.trip_status', 'completed')
             ->assertJsonPath('data.0.fare_per_person', 5000)
+            ->assertJsonPath('data.0.passenger_count', 3)
             ->assertJsonPath('data.0.payment_status', 'unreported')
             ->assertJsonPath('data.0.booking_id', null);
     }
