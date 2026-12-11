@@ -40,6 +40,7 @@ void main() {
   ) async {
     await pumpCosts(tester);
 
+    expect(find.text('Ongkos'), findsOneWidget);
     expect(find.text('Perjalanan berikutnya'), findsOneWidget);
     expect(find.text('Riwayat Ongkos'), findsOneWidget);
     expect(find.text('Data latihan · bukan pembayaran nyata'), findsOneWidget);
@@ -58,7 +59,7 @@ void main() {
   });
 
   testWidgets(
-    'Workflow: Riwayat → Rincian → Status → Sudah Bayar → menunggu konfirmasi',
+    'Workflow: Riwayat → Rincian Ongkos (gabung status) → Sudah Bayar → menunggu konfirmasi',
     (tester) async {
       final repository = await pumpCosts(tester);
       expect(find.text('Belum dilaporkan'), findsNWidgets(2));
@@ -67,15 +68,13 @@ void main() {
       await tester.tap(find.text('Belum dilaporkan').first);
       await tester.pumpAndSettle();
 
-      // Rincian Ongkos: tarif tetap per penumpang, sudah final.
+      // Rincian Ongkos: rute, ongkos final dan status pembayaran satu layar.
       expect(find.text('Rincian Ongkos'), findsOneWidget);
       expect(find.text('Rp5.000'), findsOneWidget);
       expect(find.text('Final'), findsOneWidget);
-      await tester.tap(find.text('Lihat Status Pembayaran'));
-      await tester.pumpAndSettle();
+      expect(find.text('Status pembayaran'), findsOneWidget);
 
-      // Status Pembayaran: batal di dialog tidak mengubah apa pun.
-      expect(find.text('Status Pembayaran'), findsOneWidget);
+      // Batal di dialog tidak mengubah apa pun.
       await tester.tap(find.text('Sudah Bayar'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Belum'));
@@ -102,10 +101,7 @@ void main() {
         PaymentStatus.pendingConfirmation,
       );
 
-      // Kembali: Rincian dan Riwayat ikut diperbarui dari repository sesi.
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-      expect(find.text('Menunggu konfirmasi'), findsOneWidget);
+      // Kembali: Riwayat ikut diperbarui dari repository sesi.
       await tester.pageBack();
       await tester.pumpAndSettle();
       // Tersisa perjalanan yang ongkosnya belum diatur.
@@ -122,9 +118,6 @@ void main() {
     await tester.tap(find.text('Estimasi'));
     await tester.pumpAndSettle();
     expect(find.text('Estimasi'), findsOneWidget);
-    await tester.tap(find.text('Lihat Status Pembayaran'));
-    await tester.pumpAndSettle();
-
     expect(
       find.text('Lapor bayar bisa setelah perjalanan selesai, ya.'),
       findsOneWidget,
@@ -135,20 +128,16 @@ void main() {
     expect(button.onPressed, isNull);
   });
 
-  testWidgets('Cost routes reject missing ids', (tester) async {
-    for (final route in [AppRoutes.costDetail, AppRoutes.paymentStatus]) {
-      expect(
-        AppRoutes.onGenerateRoute(RouteSettings(name: route)),
-        isNull,
-        reason: route,
-      );
-      expect(
-        AppRoutes.onGenerateRoute(
-          RouteSettings(name: route, arguments: 'cost-1'),
-        ),
-        isNotNull,
-        reason: route,
-      );
-    }
+  testWidgets('Cost detail route rejects missing id', (tester) async {
+    expect(
+      AppRoutes.onGenerateRoute(RouteSettings(name: AppRoutes.costDetail)),
+      isNull,
+    );
+    expect(
+      AppRoutes.onGenerateRoute(
+        RouteSettings(name: AppRoutes.costDetail, arguments: 'cost-1'),
+      ),
+      isNotNull,
+    );
   });
 }

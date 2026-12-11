@@ -64,7 +64,7 @@ class _CostHistoryScreenState extends State<CostHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Ongkos')),
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: ListenableBuilder(
           listenable: _viewModel,
@@ -76,7 +76,10 @@ class _CostHistoryScreenState extends State<CostHistoryScreen> {
               message: _viewModel.errorMessage,
               onRetry: _viewModel.load,
             ),
-            CostViewStatus.success => _buildContent(),
+            CostViewStatus.success => RefreshIndicator(
+              onRefresh: _viewModel.load,
+              child: _buildContent(),
+            ),
           },
         ),
       ),
@@ -85,17 +88,37 @@ class _CostHistoryScreenState extends State<CostHistoryScreen> {
 
   Widget _buildContent() {
     if (_viewModel.isEmpty) {
-      return const EmptyView(
-        message: 'Belum ada ongkos. Nebeng dulu, yuk!',
-        icon: Icons.payments_outlined,
+      // AlwaysScrollable supaya tarik untuk muat ulang tetap jalan saat
+      // kontennya sendiri tidak memenuhi tinggi layar.
+      return ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: [
+          SizedBox(
+            height: MediaQuery.sizeOf(context).height * 0.7,
+            child: const EmptyView(
+              message: 'Belum ada ongkos. Nebeng dulu, yuk!',
+              icon: Icons.payments_outlined,
+            ),
+          ),
+        ],
       );
     }
     return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
         vertical: AppSpacing.lg,
       ),
       children: [
+        Text('Ongkos', style: AppTextStyles.headingLarge),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          'Pantau ongkos dan status pembayaranmu di sini.',
+          style: AppTextStyles.bodyMedium.copyWith(
+            color: AppColors.textSecondary,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.lg),
         if (_viewModel.isSimulation) ...[
           Text(
             'Data latihan · bukan pembayaran nyata',

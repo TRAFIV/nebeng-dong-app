@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CostShareController;
 use App\Http\Controllers\Api\DeviceController;
 use App\Http\Controllers\Api\RideController;
 use Illuminate\Support\Facades\Route;
@@ -29,7 +30,11 @@ Route::prefix('v1')->group(function () {
         Route::delete('devices', [DeviceController::class, 'destroy']);
 
         // Pesanan — Modul 2 (Taris): /bookings
-        // Ongkos  — Modul 3 (Shiddiq): /cost-shares
+
+        // Ongkos — Modul 3 (Shiddiq)
+        Route::get('cost-shares', [CostShareController::class, 'index']);
+        Route::post('cost-shares/{costShare}/declare-payment', [CostShareController::class, 'declarePayment']);
+
         // Rating  — Modul 4 (Duha): /trips
     });
 });

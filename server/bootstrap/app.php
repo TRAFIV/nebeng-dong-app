@@ -1,5 +1,6 @@
 <?php
 
+use App\Exceptions\ConflictException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
@@ -53,5 +54,11 @@ return Application::configure(basePath: dirname(__DIR__))
                 'message' => collect($e->errors())->flatten()->first() ?? 'Periksa kembali isianmu.',
                 'errors' => $e->errors(),
             ], $e->status)
+            : null);
+
+        // 409: permintaan bentrok dengan keadaan data (kursi penuh, rating
+        // ganda, ongkos sudah terkonfirmasi, dst). Dipakai modul lain juga.
+        $exceptions->render(fn (ConflictException $e, Request $request) => $isApi($request)
+            ? response()->json(['message' => $e->getMessage()], 409)
             : null);
     })->create();
