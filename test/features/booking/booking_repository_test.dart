@@ -11,6 +11,10 @@ void main() {
       repo = LocalBookingRepository(delay: Duration.zero);
     });
 
+    tearDown(() {
+      repo.dispose();
+    });
+
     test('memiliki data awal fixture yang membedakan aktif dan riwayat', () {
       expect(repo.isSimulation, isTrue);
       expect(repo.bookings.length, greaterThanOrEqualTo(4));
@@ -37,7 +41,7 @@ void main() {
         driverTripCount: 32,
         origin: 'Jl. Khatib Sulaiman',
         destination: 'Kampus Unand',
-        schedule: 'Sen, 12 Okt',
+        schedule: 'Senin–Jumat',
         departureTime: '07.30',
         seatCapacity: 3,
         seatsAvailable: 2,
@@ -46,15 +50,21 @@ void main() {
 
       final newBooking = await repo.createBooking(
         ride: ride,
+        tripDate: DateTime(2026, 12, 12),
         pickupLocation: 'Depan Gerbang Utama',
+        pickupLat: -0.91487,
+        pickupLng: 100.46271,
         note: 'Bawa tas ransel',
       );
 
       expect(newBooking.status, BookingStatus.menunggu);
       expect(newBooking.driverName, 'Taris Rafivdean');
       expect(newBooking.pickupLocation, 'Depan Gerbang Utama');
+      expect(newBooking.pickupLat, -0.91487);
+      expect(newBooking.pickupLng, 100.46271);
       expect(newBooking.note, 'Bawa tas ransel');
       expect(newBooking.timeline.requestSentTime.isNotEmpty, isTrue);
+      expect(newBooking.timeline.decisionTime, isNull);
       expect(newBooking.isActive, isTrue);
       expect(repo.activeBookings.contains(newBooking), isTrue);
       expect(notifications, 1);
@@ -107,8 +117,6 @@ void main() {
     test(
       'createBooking melempar Exception bila simulateSendError = true',
       () async {
-        // Untuk memicu jalur ini: LocalBookingRepository(simulateSendError: true).
-        // Balik ke false untuk kembali ke alur normal.
         final repoGagal = LocalBookingRepository(
           delay: Duration.zero,
           simulateSendError: true,
@@ -132,11 +140,11 @@ void main() {
         expect(
           () => repoGagal.createBooking(
             ride: ride,
+            tripDate: DateTime(2026, 12, 12),
             pickupLocation: 'Gerbang Utama',
           ),
           throwsA(isA<Exception>()),
         );
-        // Daftar pesanan tidak bertambah ketika gagal.
         expect(repoGagal.bookings.length, jumlahSebelum);
 
         repoGagal.dispose();

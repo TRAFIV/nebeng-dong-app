@@ -1,7 +1,7 @@
+import 'package:praktikum_mobile/core/network/api_exception.dart';
 import 'package:praktikum_mobile/core/view_model.dart';
 import 'package:praktikum_mobile/features/booking/data/booking_repository.dart';
 import 'package:praktikum_mobile/features/booking/models/booking.dart';
-import 'package:praktikum_mobile/shared/models/ride.dart';
 
 /// ViewModel untuk layar Pesanan Saya (FR-05, FR-07).
 class PesananSayaViewModel extends ViewModel {
@@ -19,15 +19,13 @@ class PesananSayaViewModel extends ViewModel {
 
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
+  bool get isSimulation => repository.isSimulation;
 
   List<Booking> get activeBookings => repository.activeBookings;
   List<Booking> get pastBookings => repository.pastBookings;
   bool get hasActiveBookings => activeBookings.isNotEmpty;
   bool get hasPastBookings => pastBookings.isNotEmpty;
   bool get isEmpty => activeBookings.isEmpty && pastBookings.isEmpty;
-
-  /// Tebengan contoh untuk simulasi/demo alur pengajuan tebengan.
-  Ride get sampleRideForSimulation => repository.sampleRideForSimulation;
 
   /// Kembalikan true jika [bookingId] adalah pesanan yang baru saja dikirim.
   bool isNew(String bookingId) => bookingId == _newBookingId;
@@ -52,12 +50,27 @@ class PesananSayaViewModel extends ViewModel {
     try {
       await repository.fetchBookings(simulateError: simulateError);
       _errorMessage = null;
+    } on ApiException catch (e) {
+      _errorMessage = e.message;
     } catch (e) {
       _errorMessage = e.toString().replaceFirst('Exception: ', '');
     } finally {
       _isLoading = false;
       publish();
     }
+  }
+
+  /// Muat ulang lewat tarik layar tanpa mengganti isi dengan loading penuh.
+  Future<void> refresh() async {
+    try {
+      await repository.fetchBookings();
+      _errorMessage = null;
+    } on ApiException catch (e) {
+      _errorMessage = e.message;
+    } catch (e) {
+      _errorMessage = e.toString().replaceFirst('Exception: ', '');
+    }
+    publish();
   }
 
   @override

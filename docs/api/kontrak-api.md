@@ -202,6 +202,128 @@ Gagal:
 | 404 | `id` tidak ada |
 | 409 | perjalanan belum selesai, ongkos belum diatur, atau sudah `confirmed` — `message` menjelaskan alasannya dalam Bahasa Indonesia |
 
+### 4.2 Pesanan (Taris) — `GET /bookings`, `GET /bookings/{id}`, `POST /bookings`, `POST /bookings/{id}/cancel`
+
+Permintaan dan pemantauan pemesanan tebengan sisi penumpang (FR-05–FR-08).
+Semua endpoint wajib login (`auth:sanctum`) dan hanya mengakses pesanan milik
+penumpang yang sedang masuk (`$request->user()`). Keputusan terima/tolak
+dilakukan admin di panel `/admin`, bukan dari aplikasi mobile.
+
+Aturan kuota kursi per tanggal (FR-04):
+
+- Pesanan baru selalu berstatus `waiting` dan **tidak mengurangi kuota**.
+- Sisa kursi untuk satu rute pada `trip_date` tertentu dihitung lewat
+  `Ride::seatsLeftOn($date)` = `seat_capacity - jumlah seats pesanan accepted`
+  pada `(ride_id, trip_date)`. Pesanan pada tanggal berbeda tidak saling
+  mengurangi kuota.
+- Saat admin menerima pesanan di panel, server memeriksa kuota lewat
+  `Ride::seatsLeftOn($date)` di dalam transaksi; bila kursi habis, penerimaan
+  ditolak. Jika pesanan `accepted` dibatalkan penumpang, kuota pada tanggal
+  itu otomatis kembali tersedia.
+- `cost_share_id` dan `trip_id` disiapkan nullable tanpa FK dulu sampai tabel
+  antarmodul disambungkan di integrasi lanjutan. Tombol "Lihat ongkos" tampil
+  bila `trip_status = completed` dan `cost_share_id != null`; tombol "Nilai
+  pengemudi" tampil bila `trip_status = completed` dan `trip_id != null`
+  (memakai `trip_id` ke `POST /trips/{id}/rating`).
+
+#### Bentuk objek `Booking`
+
+```json
+{
+  "id": 21,
+  "ride_id": 7,
+  "cost_share_id": null,
+  "trip_id": null,
+  "driver": {
+    "name": "Taris Rafivdean",
+    "rating": 4.8,
+    "trip_count": 32,
+    "vehicle_type": "car"
+  },
+  "origin": "Jl. Khatib Sulaiman",
+  "destination": "Kampus Unand Limau Manis",
+  "trip_date": "2026-12-12",
+  "departure_time": "07.30",
+  "seats": 1,
+  "fare_per_person": 5000,
+  "pickup_location": "Halte Trans Padang Ulak Karang",
+  "pickup_lat": -0.910215,
+  "pickup_lng": 100.35512,
+  "note": "Pakai jaket hijau",
+  "status": "accepted",
+  "trip_status": "scheduled",
+  "created_at": "2026-12-10T07:12:00+07:00",
+  "decided_at": "2026-12-10T07:15:00+07:00",
+  "cancelled_at": null,
+  "updated_at": "2026-12-10T07:15:00+07:00"
+}
+```
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | int | ya | |
+| `ride_id` | int | ya | referensi ke rute (`rides.id`) |
+| `cost_share_id` | int atau `null` | ya | ID baris ongkos Modul 3; `null` sampai tersambung |
+| `trip_id` | int atau `null` | ya | ID perjalanan Modul 4 (`trips.id`); `null` sampai tersambung |
+| `driver.name`, `driver.rating`, `driver.trip_count`, `driver.vehicle_type` | teks, angka, bulat, `car`\|`motor` | ya | profil publik pengemudi (tanpa nomor HP/email) |
+| `origin`, `destination` | teks | ya | salinan label asal/tujuan saat pesanan dibuat |
+| `trip_date` | teks `YYYY-MM-DD` | ya | tanggal berangkat pilihan penumpang |
+| `departure_time` | teks `HH.mm` | ya | jam cabut rute |
+| `seats` | int | ya | jumlah kursi yang dipesan (bawaan `1`) |
+| `fare_per_person` | int | ya | salinan ongkos saat pesanan dibuat (`0` = belum diatur) |
+| `pickup_location` | teks | ya | alamat/patokan titik jemput penumpang |
+| `pickup_lat`, `pickup_lng` | angka atau `null` | ya | koordinat pin titik jemput; `null` bila ketik manual |
+| `note` | teks atau `null` | ya | catatan opsional untuk pengemudi |
+| `status` | teks | ya | `waiting` \| `accepted` \| `rejected` \| `cancelled` |
+| `trip_status` | teks | ya | `scheduled` \| `completed` |
+| `created_at` | teks ISO 8601 | ya | waktu permintaan dikirim (linimasa) |
+| `decided_at` | teks ISO 8601 atau `null` | ya | waktu admin terima/tolak; UI tampilkan `-` bila `null` |
+| `cancelled_at` | teks ISO 8601 atau `null` | ya | waktu penumpang membatalkan; UI tampilkan `-` bila `null` |
+| `updated_at` | teks ISO 8601 | ya | waktu pembaruan terakhir |
+
+Pembaca JSON-nya: `lib/features/booking/data/booking_json.dart`.
+
+`GET /bookings` (wajib login): daftar pesanan milik penumpang yang masuk,
+terbaru dulu (`created_at DESC`, `id DESC`).
+
+`GET /bookings/{id}` (wajib login, pemilik saja): detail satu pesanan.
+Gagal: `403` bukan pemilik, `404` tidak ditemukan.
+
+`POST /bookings` (wajib login): mengajukan permintaan tebengan baru dengan
+status awal `waiting` dan `trip_status` awal `scheduled`.
+
+```json
+{
+  "ride_id": 7,
+  "trip_date": "2026-12-12",
+  "seats": 1,
+  "pickup_location": "Halte Trans Padang Ulak Karang",
+  "pickup_lat": -0.910215,
+  "pickup_lng": 100.35512,
+  "note": "Pakai jaket hijau"
+}
+```
+
+Sukses **201** mengembalikan satu objek `Booking` di dalam `{"data": ...}`.
+Gagal:
+
+| Kode | Kapan |
+|---|---|
+| 422 | `ride_id` tidak valid/nonaktif, `trip_date` bukan `YYYY-MM-DD`/di masa lalu/> 7 hari ke depan/bukan hari jalan rute (`schedule_days`), `seats` < 1, `pickup_location` kosong/< 3 karakter, `pickup_lat`/`pickup_lng` tidak berpasangan/di luar rentang, atau `note` diisi < 3 / > 200 karakter |
+| 409 | kursi rute pada `trip_date` tersebut sudah penuh (`Ride::seatsLeftOn($date) < seats`) atau penumpang sudah punya pesanan aktif (`waiting`/`accepted`) untuk `ride_id` dan `trip_date` yang sama |
+
+`POST /bookings/{id}/cancel` (wajib login, pemilik saja, tanpa body): membatalkan
+pesanan milik sendiri. Sukses **200** mengembalikan satu objek `Booking` dengan
+`status = "cancelled"` dan `cancelled_at` terisi.
+
+Gagal:
+
+| Kode | Kapan |
+|---|---|
+| 403 | bukan pemilik pesanan |
+| 404 | `id` tidak ada |
+| 409 | pesanan sudah `rejected`, sudah `cancelled`, atau `trip_status` sudah `completed` |
+
 ## 5. Notifikasi (FCM)
 
 Server mengirim notifikasi saat admin mengubah status, lewat satu pintu bersama

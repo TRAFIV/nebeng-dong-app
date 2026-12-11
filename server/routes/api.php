@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\BookingController;
 use App\Http\Controllers\Api\CostShareController;
 use App\Http\Controllers\Api\DeviceController;
 use App\Http\Controllers\Api\RideController;
@@ -29,7 +30,11 @@ Route::prefix('v1')->group(function () {
         Route::post('devices', [DeviceController::class, 'store']);
         Route::delete('devices', [DeviceController::class, 'destroy']);
 
-        // Pesanan — Modul 2 (Taris): /bookings
+        // Pesanan — Modul 2 (Taris)
+        Route::get('bookings', [BookingController::class, 'index']);
+        Route::get('bookings/{booking}', [BookingController::class, 'show']);
+        Route::post('bookings', [BookingController::class, 'store']);
+        Route::post('bookings/{booking}/cancel', [BookingController::class, 'cancel']);
 
         // Ongkos — Modul 3 (Shiddiq)
         Route::get('cost-shares', [CostShareController::class, 'index']);

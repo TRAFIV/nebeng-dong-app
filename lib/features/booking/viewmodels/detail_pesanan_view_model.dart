@@ -1,3 +1,4 @@
+import 'package:praktikum_mobile/core/network/api_exception.dart';
 import 'package:praktikum_mobile/core/view_model.dart';
 import 'package:praktikum_mobile/features/booking/data/booking_repository.dart';
 import 'package:praktikum_mobile/features/booking/models/booking.dart';
@@ -39,6 +40,9 @@ class DetailPesananViewModel extends ViewModel {
         if (updated != null) booking = updated;
       }
       return success;
+    } on ApiException catch (e) {
+      _errorMessage = e.message;
+      return false;
     } catch (e) {
       _errorMessage = e.toString().replaceFirst('Exception: ', '');
       return false;

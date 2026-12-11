@@ -10,14 +10,15 @@ abstract class BookingRepository extends ChangeNotifier {
   List<Booking> get activeBookings;
   List<Booking> get pastBookings;
 
-  /// Tebengan contoh untuk simulasi alur pengajuan tebengan.
-  Ride get sampleRideForSimulation;
-
   Future<List<Booking>> fetchBookings({bool simulateError = false});
 
   Future<Booking> createBooking({
     required Ride ride,
+    required DateTime tripDate,
     required String pickupLocation,
+    int seats = 1,
+    double? pickupLat,
+    double? pickupLng,
     String? note,
   });
 

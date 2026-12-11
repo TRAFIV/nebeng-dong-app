@@ -1,92 +1,99 @@
-import 'package:praktikum_mobile/shared/models/ride.dart';
 import 'package:praktikum_mobile/features/booking/models/booking.dart';
+import 'package:praktikum_mobile/shared/models/vehicle_kind.dart';
 
-/// Data tebengan contoh untuk simulasi/demo alur pengajuan tebengan (FR-05, FR-06).
-const demoSimulationRide = Ride(
-  id: 'ride-simulasi',
-  driverName: 'Taris Rafivdean (Simulasi)',
-  driverRating: 4.9,
-  driverTripCount: 45,
-  origin: 'Jl. Khatib Sulaiman',
-  destination: 'Kampus Unand Limau Manis',
-  schedule: 'Hari ini · Cabut 08.00',
-  departureTime: '08.00',
-  seatCapacity: 4,
-  seatsAvailable: 3,
-  farePerPerson: 10000,
-);
-
-/// Data fixture untuk simulasi latihan modul 2 (bukan data server nyata).
+/// Data fixture untuk simulasi latihan Modul 2 (bukan data server nyata).
 final List<Booking> demoBookings = [
   // 1. Pesanan Aktif (Diterima) - Taris Rafivdean
-  const Booking(
+  Booking(
     id: 'booking-1',
     rideId: 'ride-1',
     driverName: 'Taris Rafivdean',
     driverRating: 4.8,
     driverTripCount: 32,
-    schedule: 'Sen, 12 Okt · 07.30',
+    vehicleType: VehicleKind.car,
+    tripDate: DateTime(2026, 12, 12),
+    departureTime: '07.30',
+    schedule: 'Sab, 12 Des · 07.30',
+    farePerPerson: 5000,
     origin: 'Jl. Khatib Sulaiman',
     destination: 'Kampus Unand',
-    pickupLocation: 'Gerbang Kompleks Veteran, Padang',
+    pickupLocation: 'Halte Trans Padang Ulak Karang',
     note: 'depan pagar biru',
     status: BookingStatus.diterima,
-    timeline: BookingTimeline(
+    tripStatus: BookingTripStatus.scheduled,
+    timeline: const BookingTimeline(
       requestSentTime: '07.12',
       decisionTime: '07.15',
-      pickupTime: '07.30',
     ),
-    updatedAtLabel: 'Baru saja',
+    updatedAtLabel: 'Diperbarui 07.15',
   ),
 
   // 2. Pesanan Aktif (Menunggu) - Duha Alul Bariq
-  const Booking(
+  Booking(
     id: 'booking-2',
     rideId: 'ride-2',
     driverName: 'Duha Alul Bariq',
     driverRating: 4.9,
     driverTripCount: 18,
-    schedule: 'Sel, 13 Okt · 07.45',
+    vehicleType: VehicleKind.motor,
+    tripDate: DateTime(2026, 12, 13),
+    departureTime: '07.45',
+    schedule: 'Min, 13 Des · 07.45',
+    farePerPerson: 5000,
     origin: 'Kos Isan, Air Tawar',
     destination: 'Kampus Unand',
     pickupLocation: 'Depan Kos Isan',
     note: 'bawa ransel 1',
     status: BookingStatus.menunggu,
-    timeline: BookingTimeline(requestSentTime: '07.20'),
-    updatedAtLabel: 'Baru saja',
+    tripStatus: BookingTripStatus.scheduled,
+    timeline: const BookingTimeline(requestSentTime: '07.20'),
+    updatedAtLabel: 'Diperbarui 07.20',
   ),
 
   // 3. Riwayat Pesanan (Ditolak) - M Shiddiq
-  const Booking(
+  Booking(
     id: 'booking-3',
     rideId: 'ride-3',
     driverName: 'M Shiddiq',
     driverRating: 4.7,
     driverTripCount: 10,
-    schedule: 'Kam, 8 Okt · 07.30',
+    vehicleType: VehicleKind.car,
+    tripDate: DateTime(2026, 12, 8),
+    departureTime: '07.30',
+    schedule: 'Sel, 8 Des · 07.30',
+    farePerPerson: 5000,
     origin: 'Jl. Khatib Sulaiman',
     destination: 'Kampus Unand',
-    pickupLocation: 'Gerbang Kompleks Veteran',
+    pickupLocation: 'Halte Trans Padang Ulak Karang',
     note: 'depan pagar biru',
     status: BookingStatus.ditolak,
-    timeline: BookingTimeline(requestSentTime: '07.12', decisionTime: '07.20'),
+    tripStatus: BookingTripStatus.scheduled,
+    timeline: const BookingTimeline(
+      requestSentTime: '07.12',
+      decisionTime: '07.20',
+    ),
     updatedAtLabel: 'Diperbarui 07.20',
   ),
 
   // 4. Riwayat Pesanan (Dibatalkan) - Taris Rafivdean
-  const Booking(
+  Booking(
     id: 'booking-4',
     rideId: 'ride-1',
     driverName: 'Taris Rafivdean',
     driverRating: 4.8,
     driverTripCount: 32,
-    schedule: 'Rab, 7 Okt · 07.30',
+    vehicleType: VehicleKind.car,
+    tripDate: DateTime(2026, 12, 7),
+    departureTime: '07.30',
+    schedule: 'Sen, 7 Des · 07.30',
+    farePerPerson: 5000,
     origin: 'Jl. Khatib Sulaiman',
     destination: 'Kampus Unand',
-    pickupLocation: 'Gerbang Kompleks Veteran',
+    pickupLocation: 'Halte Trans Padang Ulak Karang',
     note: 'depan pagar biru',
     status: BookingStatus.dibatalkan,
-    timeline: BookingTimeline(
+    tripStatus: BookingTripStatus.scheduled,
+    timeline: const BookingTimeline(
       requestSentTime: '07.12',
       decisionTime: '07.15',
       cancelledTime: '08.40',

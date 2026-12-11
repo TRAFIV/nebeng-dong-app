@@ -6,18 +6,20 @@ import 'package:praktikum_mobile/features/booking/data/local_booking_repository.
 import 'package:praktikum_mobile/features/booking/models/booking.dart';
 import 'package:praktikum_mobile/features/booking/viewmodels/pesanan_saya_view_model.dart';
 import 'package:praktikum_mobile/routes/app_routes.dart';
+import 'package:praktikum_mobile/shared/maps/widgets/route_endpoints.dart';
 import 'package:praktikum_mobile/shared/models/ride.dart';
-import 'package:praktikum_mobile/theme/app_colors.dart';
-import 'package:praktikum_mobile/theme/app_spacing.dart';
-import 'package:praktikum_mobile/theme/app_text_styles.dart';
+import 'package:praktikum_mobile/shared/widgets/section_header.dart';
 import 'package:praktikum_mobile/shared/widgets/state_views.dart';
 import 'package:praktikum_mobile/shared/widgets/status_badge.dart';
 import 'package:praktikum_mobile/shared/widgets/user_avatar.dart';
+import 'package:praktikum_mobile/theme/app_colors.dart';
+import 'package:praktikum_mobile/theme/app_spacing.dart';
+import 'package:praktikum_mobile/theme/app_text_styles.dart';
 
 /// Layar Pesanan Saya: daftar pesanan aktif dan riwayat pesanan (FR-05, FR-07).
 ///
-/// Dapat menerima [ride] sebagai argumen (dikirim dari RideDetailScreen)
-/// untuk langsung membuka form Ajukan Tebengan di layar pertama kali.
+/// Dapat menerima [initialRide] sebagai argumen untuk langsung membuka form
+/// Ajukan Tebengan setelah frame pertama dirender.
 class PesananSayaScreen extends StatefulWidget {
   const PesananSayaScreen({super.key, this.repository, this.initialRide});
 
@@ -55,7 +57,6 @@ class _PesananSayaScreenState extends State<PesananSayaScreen> {
   @override
   void initState() {
     super.initState();
-    // Buka AjukanTebengan setelah frame pertama jika ada ride dari argumen.
     if (widget.initialRide != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _ajukanTebengan(widget.initialRide!);
@@ -72,8 +73,6 @@ class _PesananSayaScreenState extends State<PesananSayaScreen> {
     super.dispose();
   }
 
-  /// Buka layar Ajukan Tebengan untuk [ride] tertentu.
-  /// Menunggu hasil pop() — jika berhasil, tandai di ViewModel dan tampilkan SnackBar.
   Future<void> _ajukanTebengan(Ride ride) async {
     if (_isNavigating) return;
     _isNavigating = true;
@@ -87,7 +86,6 @@ class _PesananSayaScreenState extends State<PesananSayaScreen> {
       if (!mounted) return;
 
       if (result != null) {
-        // Tandai di ViewModel — VM publish agar ListenableBuilder rebuild tanpa setState.
         _viewModel.markNewBooking(result.id);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -113,18 +111,6 @@ class _PesananSayaScreenState extends State<PesananSayaScreen> {
       builder: (context, _) => Scaffold(
         backgroundColor: AppColors.background,
         body: SafeArea(child: _buildBody()),
-        floatingActionButton: FloatingActionButton.extended(
-          backgroundColor: AppColors.brand,
-          foregroundColor: AppColors.onBrand,
-          elevation: 3,
-          shape: const RoundedRectangleBorder(borderRadius: AppRadius.pill),
-          onPressed: () => _ajukanTebengan(_viewModel.sampleRideForSimulation),
-          icon: const Icon(Icons.add_rounded),
-          label: const Text(
-            '+ Ajukan Tebengan',
-            style: TextStyle(fontWeight: FontWeight.w600),
-          ),
-        ),
       ),
     );
   }
@@ -134,77 +120,121 @@ class _PesananSayaScreenState extends State<PesananSayaScreen> {
       return const LoadingView(message: 'Memuat pesanan...');
     }
 
-    if (_viewModel.errorMessage != null) {
+    if (_viewModel.errorMessage != null && _viewModel.isEmpty) {
       return ErrorView(
         message: _viewModel.errorMessage!,
         onRetry: _viewModel.load,
       );
     }
 
-    return ListView(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.lg,
-      ),
-      children: [
-        Text('Pesanan Saya', style: AppTextStyles.headingLarge),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          'Pantau permintaan nebengmu di sini.',
-          style: AppTextStyles.bodyMedium.copyWith(
-            color: AppColors.textSecondary,
+    if (_viewModel.isEmpty) {
+      return RefreshIndicator(
+        onRefresh: _viewModel.refresh,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.lg,
           ),
+          children: [
+            Text('Pesanan Saya', style: AppTextStyles.headingLarge),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              'Pantau permintaan nebengmu di sini.',
+              style: AppTextStyles.bodyMedium.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+            SizedBox(
+              height: MediaQuery.sizeOf(context).height * 0.55,
+              child: const EmptyView(
+                message: 'Belum ada pesanan. Cari tebengan dulu, yuk!',
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: AppSpacing.lg),
+      );
+    }
 
-        // Section 1: Pesanan Aktif
-        Text('Pesanan Aktif', style: AppTextStyles.headingMedium),
-        const SizedBox(height: AppSpacing.md),
-        if (!_viewModel.hasActiveBookings)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-            child: Text(
-              'Belum ada pesanan aktif.',
-              style: AppTextStyles.bodyMedium.copyWith(
-                color: AppColors.textSecondary,
-              ),
+    return RefreshIndicator(
+      onRefresh: _viewModel.refresh,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.lg,
+        ),
+        children: [
+          Text('Pesanan Saya', style: AppTextStyles.headingLarge),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            'Pantau permintaan nebengmu di sini.',
+            style: AppTextStyles.bodyMedium.copyWith(
+              color: AppColors.textSecondary,
             ),
-          )
-        else
-          for (final booking in _viewModel.activeBookings) ...[
-            _BookingCard(
-              booking: booking,
-              isNew: _viewModel.isNew(booking.id),
-              onTap: () => _openDetail(booking),
+          ),
+          if (_viewModel.isSimulation) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              'Data latihan · bukan pesanan nyata',
+              style: AppTextStyles.caption,
             ),
-            const SizedBox(height: AppSpacing.md),
           ],
-
-        const SizedBox(height: AppSpacing.lg),
-
-        // Section 2: Riwayat Pesanan
-        Text('Riwayat Pesanan', style: AppTextStyles.headingMedium),
-        const SizedBox(height: AppSpacing.md),
-        if (!_viewModel.hasPastBookings)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-            child: Text(
-              'Belum ada riwayat pesanan.',
-              style: AppTextStyles.bodyMedium.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            ),
-          )
-        else
-          for (final booking in _viewModel.pastBookings) ...[
-            _BookingCard(
-              booking: booking,
-              isNew: false,
-              onTap: () => _openDetail(booking),
-            ),
+          if (_viewModel.errorMessage != null) ...[
             const SizedBox(height: AppSpacing.md),
+            ErrorBanner(message: _viewModel.errorMessage!),
           ],
-      ],
+          const SizedBox(height: AppSpacing.lg),
+
+          // Section 1: Pesanan Aktif
+          const SectionHeader(title: 'Pesanan Aktif'),
+          const SizedBox(height: AppSpacing.sm),
+          if (!_viewModel.hasActiveBookings)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+              child: Text(
+                'Belum ada pesanan aktif.',
+                style: AppTextStyles.bodyMedium.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            )
+          else
+            for (final booking in _viewModel.activeBookings) ...[
+              _BookingCard(
+                booking: booking,
+                isNew: _viewModel.isNew(booking.id),
+                onTap: () => _openDetail(booking),
+              ),
+              const SizedBox(height: AppSpacing.ms),
+            ],
+
+          const SizedBox(height: AppSpacing.md),
+
+          // Section 2: Riwayat Pesanan
+          const SectionHeader(title: 'Riwayat Pesanan'),
+          const SizedBox(height: AppSpacing.sm),
+          if (!_viewModel.hasPastBookings)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+              child: Text(
+                'Belum ada riwayat pesanan.',
+                style: AppTextStyles.bodyMedium.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            )
+          else
+            for (final booking in _viewModel.pastBookings) ...[
+              _BookingCard(
+                booking: booking,
+                isNew: false,
+                onTap: () => _openDetail(booking),
+              ),
+              const SizedBox(height: AppSpacing.ms),
+            ],
+        ],
+      ),
     );
   }
 }
@@ -218,8 +248,6 @@ class _BookingCard extends StatelessWidget {
 
   final Booking booking;
   final VoidCallback onTap;
-
-  /// Jika true, tampilkan penanda "Baru" pada kartu ini.
   final bool isNew;
 
   @override
@@ -238,58 +266,71 @@ class _BookingCard extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  UserAvatar(name: booking.driverName, size: 44),
-                  const SizedBox(width: AppSpacing.md),
+                  UserAvatar(name: booking.driverName, size: 40),
+                  const SizedBox(width: AppSpacing.ms),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           booking.driverName,
-                          style: AppTextStyles.labelLarge,
+                          style: AppTextStyles.title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        const SizedBox(height: AppSpacing.xs),
+                        const SizedBox(height: 2),
                         Text(
                           booking.schedule,
-                          style: AppTextStyles.bodyMedium.copyWith(
-                            color: AppColors.textSecondary,
-                          ),
+                          style: AppTextStyles.caption,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ],
                     ),
                   ),
                   const SizedBox(width: AppSpacing.sm),
-                  // Tampilkan penanda "Baru" jika pesanan baru saja dikirim.
-                  if (isNew) ...[
-                    StatusBadge(label: 'Baru', tone: StatusTone.brand),
-                    const SizedBox(width: AppSpacing.xs),
-                  ],
-                  StatusBadge(
-                    label: booking.status.label,
-                    tone: booking.status.tone,
+                  Wrap(
+                    spacing: AppSpacing.xs,
+                    children: [
+                      if (isNew)
+                        const StatusBadge(
+                          label: 'Baru',
+                          tone: StatusTone.brand,
+                        ),
+                      StatusBadge(
+                        label: booking.isTripCompleted
+                            ? booking.tripStatus.label
+                            : booking.status.label,
+                        tone: booking.isTripCompleted
+                            ? StatusTone.success
+                            : booking.status.tone,
+                      ),
+                    ],
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.ms),
+              RouteLocationSummary(
+                origin: booking.origin,
+                destination: booking.destination,
+              ),
+              const SizedBox(height: AppSpacing.sm),
               Row(
                 children: [
                   const Icon(
-                    Icons.alt_route_rounded,
-                    size: 18,
-                    color: AppColors.brandStrong,
+                    Icons.my_location_rounded,
+                    size: 16,
+                    color: AppColors.textSecondary,
                   ),
-                  const SizedBox(width: AppSpacing.sm),
+                  const SizedBox(width: AppSpacing.xs),
                   Expanded(
                     child: Text(
-                      '${booking.origin} → ${booking.destination}',
-                      style: AppTextStyles.bodyMedium,
+                      booking.pickupLocation,
+                      style: AppTextStyles.caption,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.xs),
                   const Icon(
                     Icons.chevron_right_rounded,
                     size: 20,

@@ -1,20 +1,68 @@
+import 'package:praktikum_mobile/core/app_clock.dart';
+import 'package:praktikum_mobile/core/network/api_exception.dart';
 import 'package:praktikum_mobile/core/view_model.dart';
 import 'package:praktikum_mobile/features/booking/data/booking_repository.dart';
 import 'package:praktikum_mobile/features/booking/models/booking.dart';
+import 'package:praktikum_mobile/shared/maps/models/map_location.dart';
 import 'package:praktikum_mobile/shared/models/ride.dart';
 
 /// ViewModel untuk layar Ajukan Tebengan (FR-05, FR-06).
 class AjukanTebenganViewModel extends ViewModel {
-  AjukanTebenganViewModel({required this.ride, required this.repository});
+  AjukanTebenganViewModel({
+    required this.ride,
+    required this.repository,
+    DateTime? initialTripDate,
+    DateTime? today,
+  }) {
+    final base = _dateOnly(today ?? AppClock.today());
+    availableDates = _buildAvailableDates(ride, base);
+    final preferred = initialTripDate == null
+        ? null
+        : _dateOnly(initialTripDate);
+    if (preferred != null &&
+        availableDates.any((d) => _sameDay(d, preferred))) {
+      _selectedDate = preferred;
+    } else {
+      _selectedDate = availableDates.first;
+    }
+  }
 
   final Ride ride;
   final BookingRepository repository;
+  late final List<DateTime> availableDates;
 
+  late DateTime _selectedDate;
+  MapLocation? _pickupPin;
   bool _isSubmitting = false;
   String? _errorMessage;
+  Map<String, String> _fieldErrors = const {};
 
+  DateTime get selectedDate => _selectedDate;
+  MapLocation? get pickupPin => _pickupPin;
+  bool get hasPickupPin => _pickupPin != null;
   bool get isSubmitting => _isSubmitting;
   String? get errorMessage => _errorMessage;
+  Map<String, String> get fieldErrors => _fieldErrors;
+
+  void selectDate(DateTime date) {
+    final normalized = _dateOnly(date);
+    if (_sameDay(_selectedDate, normalized)) return;
+    _selectedDate = normalized;
+    _errorMessage = null;
+    if (_fieldErrors.containsKey('trip_date')) {
+      _fieldErrors = Map.of(_fieldErrors)..remove('trip_date');
+    }
+    publish();
+  }
+
+  void setPickupPin(MapLocation? pin) {
+    _pickupPin = pin;
+    _errorMessage = null;
+    if (_fieldErrors.containsKey('pickup_location')) {
+      _fieldErrors = Map.of(_fieldErrors)..remove('pickup_location');
+    }
+    publish();
+  }
 
   String? validatePickup(String? value) {
     if (value == null || value.trim().isEmpty) {
@@ -27,9 +75,12 @@ class AjukanTebenganViewModel extends ViewModel {
   }
 
   String? validateNote(String? value) {
-    // Catatan bersifat opsional, tetapi jika diisi minimal 3 karakter
-    if (value != null && value.trim().isNotEmpty && value.trim().length < 3) {
+    if (value == null || value.trim().isEmpty) return null;
+    if (value.trim().length < 3) {
       return 'Catatan minimal 3 karakter bila diisi';
+    }
+    if (value.trim().length > 200) {
+      return 'Catatan maksimal 200 karakter';
     }
     return null;
   }
@@ -51,16 +102,25 @@ class AjukanTebenganViewModel extends ViewModel {
 
     _isSubmitting = true;
     _errorMessage = null;
+    _fieldErrors = const {};
     publish();
 
     try {
       final booking = await repository.createBooking(
         ride: ride,
+        tripDate: _selectedDate,
         pickupLocation: pickup.trim(),
+        pickupLat: _pickupPin?.point.latitude,
+        pickupLng: _pickupPin?.point.longitude,
         note: note,
       );
       _errorMessage = null;
+      _fieldErrors = const {};
       return booking;
+    } on ApiException catch (e) {
+      _errorMessage = e.message;
+      _fieldErrors = e.fieldErrors;
+      return null;
     } catch (e) {
       _errorMessage = e.toString().replaceFirst('Exception: ', '');
       return null;
@@ -69,4 +129,21 @@ class AjukanTebenganViewModel extends ViewModel {
       publish();
     }
   }
+
+  static List<DateTime> _buildAvailableDates(Ride ride, DateTime today) {
+    final days = ride.scheduleDays;
+    final candidates = <DateTime>[];
+    for (var offset = 0; offset <= 7; offset++) {
+      final day = today.add(Duration(days: offset));
+      if (days == null || days.isEmpty || days.contains(day.weekday)) {
+        candidates.add(day);
+      }
+    }
+    return List.unmodifiable(candidates.isEmpty ? [today] : candidates);
+  }
+
+  static DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
+
+  static bool _sameDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
 }

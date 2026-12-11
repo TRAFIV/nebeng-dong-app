@@ -4,6 +4,7 @@ import 'package:praktikum_mobile/features/booking/models/booking.dart';
 import 'package:praktikum_mobile/features/booking/viewmodels/ajukan_tebengan_view_model.dart';
 import 'package:praktikum_mobile/features/booking/viewmodels/detail_pesanan_view_model.dart';
 import 'package:praktikum_mobile/features/booking/viewmodels/pesanan_saya_view_model.dart';
+import 'package:praktikum_mobile/shared/maps/models/map_location.dart';
 import 'package:praktikum_mobile/shared/models/ride.dart';
 
 void main() {
@@ -56,7 +57,8 @@ void main() {
       driverTripCount: 32,
       origin: 'Jl. Khatib Sulaiman',
       destination: 'Kampus Unand',
-      schedule: 'Sen, 12 Okt',
+      schedule: 'Senin–Jumat',
+      scheduleDays: {1, 2, 3, 4, 5},
       departureTime: '07.30',
       seatCapacity: 3,
       seatsAvailable: 2,
@@ -65,7 +67,11 @@ void main() {
 
     setUp(() {
       repo = LocalBookingRepository(delay: Duration.zero);
-      vm = AjukanTebenganViewModel(ride: testRide, repository: repo);
+      vm = AjukanTebenganViewModel(
+        ride: testRide,
+        repository: repo,
+        today: DateTime(2026, 12, 11), // Jumat
+      );
     });
 
     tearDown(() {
@@ -73,11 +79,21 @@ void main() {
       repo.dispose();
     });
 
+    test('menyaring tanggal tersedia maks 7 hari sesuai scheduleDays', () {
+      expect(vm.availableDates, isNotEmpty);
+      for (final d in vm.availableDates) {
+        expect(testRide.scheduleDays!.contains(d.weekday), isTrue);
+      }
+      expect(vm.selectedDate, DateTime(2026, 12, 11));
+      vm.selectDate(DateTime(2026, 12, 14));
+      expect(vm.selectedDate, DateTime(2026, 12, 14));
+    });
+
     test('validasi pickup dan note', () {
       expect(vm.validatePickup(null), 'Titik jemput wajib diisi');
       expect(vm.validatePickup(''), 'Titik jemput wajib diisi');
       expect(vm.validatePickup('ab'), 'Titik jemput minimal 3 karakter');
-      expect(vm.validatePickup('Gerbang Veteran'), isNull);
+      expect(vm.validatePickup('Halte Ulak Karang'), isNull);
 
       expect(vm.validateNote(null), isNull);
       expect(vm.validateNote(''), isNull);
@@ -85,14 +101,25 @@ void main() {
       expect(vm.validateNote('depan pagar biru'), isNull);
     });
 
-    test('submitBooking berhasil membuat booking baru', () async {
+    test('submitBooking menyimpan pin peta dan membuat booking baru', () async {
+      vm.setPickupPin(
+        const MapLocation(
+          label: 'Halte Ulak Karang',
+          address: 'Jalan Khatib Sulaiman, Padang',
+          point: GeoPoint(-0.910215, 100.35512),
+        ),
+      );
+
       final booking = await vm.submitBooking(
-        pickup: 'Gerbang Kompleks Veteran, Padang',
+        pickup: 'Halte Ulak Karang',
         note: 'depan pagar biru',
       );
 
       expect(booking, isNotNull);
-      expect(booking?.pickupLocation, 'Gerbang Kompleks Veteran, Padang');
+      expect(booking?.pickupLocation, 'Halte Ulak Karang');
+      expect(booking?.pickupLat, -0.910215);
+      expect(booking?.pickupLng, 100.35512);
+      expect(booking?.tripDate, DateTime(2026, 12, 11));
       expect(booking?.note, 'depan pagar biru');
       expect(booking?.status, BookingStatus.menunggu);
       expect(booking?.driverName, 'Taris Rafivdean');
@@ -108,7 +135,6 @@ void main() {
     test(
       'submitBooking gagal bila repo melempar Exception (simulateSendError)',
       () async {
-        // Buat repo yang disimulasikan selalu gagal kirim.
         final repoGagal = LocalBookingRepository(
           delay: Duration.zero,
           simulateSendError: true,
@@ -116,11 +142,10 @@ void main() {
         final vmGagal = AjukanTebenganViewModel(
           ride: testRide,
           repository: repoGagal,
+          today: DateTime(2026, 12, 11),
         );
 
-        final result = await vmGagal.submitBooking(
-          pickup: 'Gerbang Kompleks Veteran, Padang',
-        );
+        final result = await vmGagal.submitBooking(pickup: 'Halte Ulak Karang');
 
         expect(result, isNull);
         expect(vmGagal.errorMessage, isNotNull);
@@ -173,12 +198,10 @@ void main() {
     });
 
     test('markNewBooking mengisi isNew tanpa setState di View', () {
-      // Sebelum mark, semua booking bukan "baru".
       for (final b in repo.bookings) {
         expect(vm.isNew(b.id), isFalse);
       }
 
-      // Setelah markNewBooking, hanya id yang ditandai.
       const targetId = 'booking-1';
       int notifications = 0;
       vm.addListener(() => notifications++);
@@ -187,7 +210,6 @@ void main() {
 
       expect(vm.isNew(targetId), isTrue);
       expect(vm.isNew('booking-2'), isFalse);
-      // VM publish sekali agar View rebuild melalui ListenableBuilder.
       expect(notifications, 1);
     });
   });

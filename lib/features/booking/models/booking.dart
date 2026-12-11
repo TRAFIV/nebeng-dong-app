@@ -1,4 +1,5 @@
 import 'package:praktikum_mobile/shared/models/ride.dart';
+import 'package:praktikum_mobile/shared/models/vehicle_kind.dart';
 import 'package:praktikum_mobile/shared/widgets/status_badge.dart';
 
 /// Status pemesanan tebengan oleh penumpang (FR-05, FR-08).
@@ -17,36 +18,44 @@ enum BookingStatus {
 
   StatusTone get tone => switch (this) {
     BookingStatus.diterima => StatusTone.success,
-    BookingStatus.menunggu => StatusTone.brand,
+    BookingStatus.menunggu => StatusTone.warning,
     BookingStatus.ditolak => StatusTone.neutral,
     BookingStatus.dibatalkan => StatusTone.neutral,
   };
 }
 
+/// Status perjalanan terkait pesanan (keputusan #15).
+enum BookingTripStatus {
+  scheduled,
+  completed;
+
+  String get label => switch (this) {
+    BookingTripStatus.scheduled => 'Dijadwalkan',
+    BookingTripStatus.completed => 'Selesai',
+  };
+}
+
 /// Riwayat linimasa status pesanan (FR-07).
+/// Waktu yang belum terjadi bernilai `null` dan ditampilkan `-` di UI.
 class BookingTimeline {
   const BookingTimeline({
     required this.requestSentTime,
     this.decisionTime,
-    this.pickupTime,
     this.cancelledTime,
   });
 
   final String requestSentTime;
   final String? decisionTime;
-  final String? pickupTime;
   final String? cancelledTime;
 
   BookingTimeline copyWith({
     String? requestSentTime,
     String? decisionTime,
-    String? pickupTime,
     String? cancelledTime,
   }) {
     return BookingTimeline(
       requestSentTime: requestSentTime ?? this.requestSentTime,
       decisionTime: decisionTime ?? this.decisionTime,
-      pickupTime: pickupTime ?? this.pickupTime,
       cancelledTime: cancelledTime ?? this.cancelledTime,
     );
   }
@@ -68,6 +77,16 @@ class Booking {
     required this.status,
     required this.timeline,
     required this.updatedAtLabel,
+    this.tripDate,
+    this.departureTime = '',
+    this.seats = 1,
+    this.farePerPerson = 0,
+    this.vehicleType,
+    this.pickupLat,
+    this.pickupLng,
+    this.tripStatus = BookingTripStatus.scheduled,
+    this.costShareId,
+    this.tripId,
     this.ride,
   });
 
@@ -84,16 +103,39 @@ class Booking {
   final BookingStatus status;
   final BookingTimeline timeline;
   final String updatedAtLabel;
+  final DateTime? tripDate;
+  final String departureTime;
+  final int seats;
+  final int farePerPerson;
+  final VehicleKind? vehicleType;
+  final double? pickupLat;
+  final double? pickupLng;
+  final BookingTripStatus tripStatus;
+
+  /// ID baris ongkos Modul 3 (keputusan #15); `null` bila belum terbentuk.
+  final String? costShareId;
+
+  /// ID perjalanan Modul 4 (`trips.id`); `null` bila belum terbentuk.
+  final String? tripId;
   final Ride? ride;
 
-  bool get isActive =>
-      status == BookingStatus.menunggu || status == BookingStatus.diterima;
+  bool get isTripCompleted => tripStatus == BookingTripStatus.completed;
 
-  bool get isPast =>
-      status == BookingStatus.ditolak || status == BookingStatus.dibatalkan;
+  bool get isActive =>
+      (status == BookingStatus.menunggu || status == BookingStatus.diterima) &&
+      !isTripCompleted;
+
+  bool get isPast => !isActive;
 
   bool get canCancel =>
-      status == BookingStatus.menunggu || status == BookingStatus.diterima;
+      (status == BookingStatus.menunggu || status == BookingStatus.diterima) &&
+      !isTripCompleted;
+
+  bool get canViewCost =>
+      isTripCompleted && costShareId != null && costShareId!.isNotEmpty;
+
+  bool get canRateDriver =>
+      isTripCompleted && tripId != null && tripId!.isNotEmpty;
 
   Booking copyWith({
     String? id,
@@ -109,6 +151,16 @@ class Booking {
     BookingStatus? status,
     BookingTimeline? timeline,
     String? updatedAtLabel,
+    DateTime? tripDate,
+    String? departureTime,
+    int? seats,
+    int? farePerPerson,
+    VehicleKind? vehicleType,
+    double? pickupLat,
+    double? pickupLng,
+    BookingTripStatus? tripStatus,
+    String? costShareId,
+    String? tripId,
     Ride? ride,
   }) {
     return Booking(
@@ -125,6 +177,16 @@ class Booking {
       status: status ?? this.status,
       timeline: timeline ?? this.timeline,
       updatedAtLabel: updatedAtLabel ?? this.updatedAtLabel,
+      tripDate: tripDate ?? this.tripDate,
+      departureTime: departureTime ?? this.departureTime,
+      seats: seats ?? this.seats,
+      farePerPerson: farePerPerson ?? this.farePerPerson,
+      vehicleType: vehicleType ?? this.vehicleType,
+      pickupLat: pickupLat ?? this.pickupLat,
+      pickupLng: pickupLng ?? this.pickupLng,
+      tripStatus: tripStatus ?? this.tripStatus,
+      costShareId: costShareId ?? this.costShareId,
+      tripId: tripId ?? this.tripId,
       ride: ride ?? this.ride,
     );
   }
