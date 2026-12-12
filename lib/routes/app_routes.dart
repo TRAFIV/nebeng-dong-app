@@ -7,7 +7,6 @@ import 'package:praktikum_mobile/features/ride_search/views/ride_results_screen.
 
 import 'package:praktikum_mobile/features/booking/models/booking.dart';
 import 'package:praktikum_mobile/features/booking/views/ajukan_tebengan_screen.dart';
-import 'package:praktikum_mobile/features/booking/views/catatan_form_screen.dart';
 import 'package:praktikum_mobile/features/booking/views/detail_pesanan_screen.dart';
 import 'package:praktikum_mobile/features/booking/views/pesanan_saya_screen.dart';
 import 'package:praktikum_mobile/features/ride_search/models/ride_filter.dart';
@@ -23,7 +22,6 @@ abstract final class AppRoutes {
   static const String login = '/login';
   static const String home = '/home';
   static const String detail = '/detail';
-  static const String catatanForm = '/catatan-form';
   static const String rideResults = '/ride-results';
   static const String pesananSaya = '/pesanan-saya';
   static const String ajukanTebengan = '/ajukan-tebengan';
@@ -69,11 +67,6 @@ abstract final class AppRoutes {
           );
         }
         return null;
-      case catatanForm:
-        return MaterialPageRoute<String>(
-          builder: (_) => const CatatanFormScreen(),
-          settings: settings,
-        );
       case pesananSaya:
         // Argumen opsional: Ride untuk langsung membuka AjukanTebengan.
         final args = settings.arguments;

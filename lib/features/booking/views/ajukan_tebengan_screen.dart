@@ -1,33 +1,40 @@
 import 'package:flutter/material.dart';
 
+import 'package:praktikum_mobile/core/app_clock.dart';
 import 'package:praktikum_mobile/core/di/booking_repository_scope.dart';
+import 'package:praktikum_mobile/core/di/map_service_scope.dart';
 import 'package:praktikum_mobile/features/booking/data/booking_repository.dart';
 import 'package:praktikum_mobile/features/booking/data/local_booking_repository.dart';
 import 'package:praktikum_mobile/features/booking/viewmodels/ajukan_tebengan_view_model.dart';
-import 'package:praktikum_mobile/shared/maps/widgets/open_street_map_view.dart';
+import 'package:praktikum_mobile/shared/maps/models/map_location.dart';
+import 'package:praktikum_mobile/shared/maps/services/open_map_service.dart';
+import 'package:praktikum_mobile/shared/maps/views/location_picker_screen.dart';
 import 'package:praktikum_mobile/shared/models/ride.dart';
+import 'package:praktikum_mobile/shared/utils/rupiah_format.dart';
 import 'package:praktikum_mobile/shared/widgets/app_button.dart';
 import 'package:praktikum_mobile/shared/widgets/app_text_field.dart';
+import 'package:praktikum_mobile/shared/widgets/state_views.dart';
 import 'package:praktikum_mobile/shared/widgets/status_badge.dart';
 import 'package:praktikum_mobile/shared/widgets/user_avatar.dart';
 import 'package:praktikum_mobile/theme/app_colors.dart';
 import 'package:praktikum_mobile/theme/app_spacing.dart';
 import 'package:praktikum_mobile/theme/app_text_styles.dart';
 
-/// Layar Ajukan Tebengan: verifikasi titik jemput & kirim permintaan (FR-05, FR-06).
+/// Layar Ajukan Tebengan: pilih tanggal berangkat, tentukan titik jemput
+/// (manual atau pin peta), tulis catatan, lalu kirim permintaan (FR-05, FR-06).
 class AjukanTebenganScreen extends StatefulWidget {
   const AjukanTebenganScreen({
     super.key,
     required this.ride,
     this.repository,
-    this.initialPickup,
-    this.initialNote,
+    this.initialPickup = '',
+    this.initialTripDate,
   });
 
   final Ride ride;
   final BookingRepository? repository;
-  final String? initialPickup;
-  final String? initialNote;
+  final String initialPickup;
+  final DateTime? initialTripDate;
 
   @override
   State<AjukanTebenganScreen> createState() => _AjukanTebenganScreenState();
@@ -37,6 +44,7 @@ class _AjukanTebenganScreenState extends State<AjukanTebenganScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _pickupController;
   late final TextEditingController _noteController;
+
   late BookingRepository _repository;
   late AjukanTebenganViewModel _viewModel;
   bool _initialized = false;
@@ -45,12 +53,8 @@ class _AjukanTebenganScreenState extends State<AjukanTebenganScreen> {
   @override
   void initState() {
     super.initState();
-    final defaultPickup =
-        widget.initialPickup ??
-        widget.ride.geography?.origin.address ??
-        'Gerbang Kompleks Veteran, Padang';
-    _pickupController = TextEditingController(text: defaultPickup);
-    _noteController = TextEditingController(text: widget.initialNote ?? '');
+    _pickupController = TextEditingController(text: widget.initialPickup);
+    _noteController = TextEditingController();
   }
 
   @override
@@ -65,6 +69,7 @@ class _AjukanTebenganScreenState extends State<AjukanTebenganScreen> {
     _viewModel = AjukanTebenganViewModel(
       ride: widget.ride,
       repository: _repository,
+      initialTripDate: widget.initialTripDate,
     );
     _initialized = true;
   }
@@ -80,6 +85,35 @@ class _AjukanTebenganScreenState extends State<AjukanTebenganScreen> {
     super.dispose();
   }
 
+  Future<void> _pickOnMap() async {
+    final scopedMap = MapServiceScope.maybeOf(context);
+    final ownedService = scopedMap == null ? OpenMapService() : null;
+    final service = scopedMap?.service ?? ownedService!;
+    try {
+      final picked = await Navigator.push<MapLocation>(
+        context,
+        MaterialPageRoute(
+          builder: (_) => LocationPickerScreen(
+            title: 'Pilih Titik Jemput',
+            service: service,
+            initialLocation:
+                _viewModel.pickupPin ?? widget.ride.geography?.origin,
+          ),
+        ),
+      );
+      if (!mounted || picked == null) return;
+      _viewModel.setPickupPin(picked);
+      final text = picked.address.trim().isNotEmpty
+          ? picked.address.trim()
+          : picked.label.trim();
+      if (text.isNotEmpty) {
+        _pickupController.text = text;
+      }
+    } finally {
+      ownedService?.close();
+    }
+  }
+
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
@@ -91,79 +125,112 @@ class _AjukanTebenganScreenState extends State<AjukanTebenganScreen> {
     if (!mounted) return;
 
     if (booking != null) {
-      // Tutup layar ini dan kembalikan objek booking ke pemanggil (FR-05).
-      // PesananSaya atau RideDetail akan menampilkan SnackBar sukses.
       Navigator.pop(context, booking);
-    } else {
-      // Tetap di form, tampilkan pesan gagal (FR-06).
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            _viewModel.errorMessage ?? 'Gagal mengirim. Coba lagi ya.',
-          ),
-        ),
-      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final ride = widget.ride;
+    final today = AppClock.today();
 
     return ListenableBuilder(
       listenable: _viewModel,
       builder: (context, _) => Scaffold(
         backgroundColor: AppColors.background,
         appBar: AppBar(
+          backgroundColor: AppColors.surface,
           title: const Text('Ajukan Tebengan'),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_rounded),
             onPressed: () => Navigator.pop(context),
           ),
+          shape: const Border(bottom: BorderSide(color: AppColors.border)),
         ),
         body: SafeArea(
           child: Form(
             key: _formKey,
-            child: ListView(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.all(AppSpacing.md),
-              children: [
-                // 1. Driver summary card
-                _DriverSummaryCard(ride: ride),
-                const SizedBox(height: AppSpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // 1. Ringkasan kecil (tidak mengulang kartu pengemudi + peta besar Info Tebengan)
+                  _CompactRideSummary(ride: ride),
+                  const SizedBox(height: AppSpacing.md),
 
-                // 2. Map preview
-                _MapPreviewBox(ride: ride),
-                const SizedBox(height: AppSpacing.md),
-
-                // 3. Field Alamat Lengkap
-                AppTextField(
-                  label: 'Titik Jemput',
-                  controller: _pickupController,
-                  hint: 'Masukkan lokasi titik jemput',
-                  textInputAction: TextInputAction.next,
-                  validator: _viewModel.validatePickup,
-                ),
-                const SizedBox(height: AppSpacing.md),
-
-                // 4. Field Catatan buat driver
-                AppTextField(
-                  label: 'Catatan buat ${ride.driverName}',
-                  hint: 'Contoh: depan pagar biru',
-                  controller: _noteController,
-                  textInputAction: TextInputAction.done,
-                  validator: _viewModel.validateNote,
-                  onFieldSubmitted: (_) => _submit(),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-
-                // 5. Helper text
-                Text(
-                  'Pin harus dekat jalur tebengan ${ride.driverName}.',
-                  style: AppTextStyles.bodyMedium.copyWith(
-                    color: AppColors.textSecondary,
+                  // 2. Pilih tanggal berangkat (maks. 7 hari ke depan sesuai hari jalan)
+                  Text('Tanggal berangkat', style: AppTextStyles.labelLarge),
+                  const SizedBox(height: AppSpacing.sm),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        for (final date in _viewModel.availableDates) ...[
+                          ChoiceChip(
+                            label: Text(_formatChipDate(date, today)),
+                            selected: _isSameDay(date, _viewModel.selectedDate),
+                            onSelected: _viewModel.isSubmitting
+                                ? null
+                                : (_) => _viewModel.selectDate(date),
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                        ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                  if (_viewModel.fieldErrors['trip_date'] != null) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      _viewModel.fieldErrors['trip_date']!,
+                      style: AppTextStyles.caption.copyWith(
+                        color: AppColors.brandStrong,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: AppSpacing.md),
+
+                  // 3. Pemilih pin titik jemput di peta
+                  _PickupPinRow(
+                    pin: _viewModel.pickupPin,
+                    enabled: !_viewModel.isSubmitting,
+                    onPick: _pickOnMap,
+                    onClear: () => _viewModel.setPickupPin(null),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+
+                  // 4. Field Titik Jemput (bisa diisi dari pin atau ketik manual)
+                  AppTextField(
+                    label: 'Titik Jemput',
+                    controller: _pickupController,
+                    hint: 'Tulis patokan atau pilih pin di peta',
+                    enabled: !_viewModel.isSubmitting,
+                    textInputAction: TextInputAction.next,
+                    validator: _viewModel.validatePickup,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+
+                  // 5. Field Catatan buat pengemudi
+                  AppTextField(
+                    label: 'Catatan buat ${ride.driverName}',
+                    hint: 'Contoh: pakai jaket hijau, tunggu di halte',
+                    controller: _noteController,
+                    enabled: !_viewModel.isSubmitting,
+                    textInputAction: TextInputAction.done,
+                    validator: _viewModel.validateNote,
+                    onFieldSubmitted: (_) => _submit(),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    'Titik jemput sebaiknya dekat jalur tebengan ${ride.driverName}.',
+                    style: AppTextStyles.caption,
+                  ),
+                  if (_viewModel.errorMessage != null) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    ErrorBanner(message: _viewModel.errorMessage!),
+                  ],
+                ],
+              ),
             ),
           ),
         ),
@@ -187,46 +254,78 @@ class _AjukanTebenganScreenState extends State<AjukanTebenganScreen> {
       ),
     );
   }
+
+  static bool _isSameDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
+
+  static String _formatChipDate(DateTime date, DateTime today) {
+    final day = DateTime(date.year, date.month, date.day);
+    final base = DateTime(today.year, today.month, today.day);
+    final diff = day.difference(base).inDays;
+    if (diff == 0) return 'Hari ini';
+    if (diff == 1) return 'Besok';
+    const days = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'Mei',
+      'Jun',
+      'Jul',
+      'Agu',
+      'Sep',
+      'Okt',
+      'Nov',
+      'Des',
+    ];
+    return '${days[day.weekday - 1]}, ${day.day} ${months[day.month - 1]}';
+  }
 }
 
-class _DriverSummaryCard extends StatelessWidget {
-  const _DriverSummaryCard({required this.ride});
+class _CompactRideSummary extends StatelessWidget {
+  const _CompactRideSummary({required this.ride});
 
   final Ride ride;
 
   @override
   Widget build(BuildContext context) {
+    final fareLabel = ride.farePerPerson > 0
+        ? formatRupiah(ride.farePerPerson)
+        : 'Ongkos belum diatur';
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.all(AppSpacing.ms),
       decoration: AppDecorations.card,
       child: Row(
         children: [
-          UserAvatar(name: ride.driverName, size: 48),
-          const SizedBox(width: AppSpacing.md),
+          UserAvatar(name: ride.driverName, size: 40),
+          const SizedBox(width: AppSpacing.ms),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  ride.driverName,
-                  style: AppTextStyles.labelLarge,
+                  '${ride.driverName} · ${ride.departureTime}',
+                  style: AppTextStyles.title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: AppSpacing.xs),
+                const SizedBox(height: 2),
                 Text(
-                  '${ride.schedule} · ${ride.departureTime}',
-                  style: AppTextStyles.bodyMedium.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
+                  '${ride.origin} → ${ride.destination}',
+                  style: AppTextStyles.caption,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
           StatusBadge(
-            label: 'Sisa ${ride.seatsAvailable} kursi',
-            tone: StatusTone.success,
+            label: fareLabel,
+            tone: ride.farePerPerson > 0
+                ? StatusTone.brand
+                : StatusTone.neutral,
           ),
         ],
       ),
@@ -234,108 +333,64 @@ class _DriverSummaryCard extends StatelessWidget {
   }
 }
 
-class _MapPreviewBox extends StatelessWidget {
-  const _MapPreviewBox({required this.ride});
+class _PickupPinRow extends StatelessWidget {
+  const _PickupPinRow({
+    required this.pin,
+    required this.enabled,
+    required this.onPick,
+    required this.onClear,
+  });
 
-  final Ride ride;
+  final MapLocation? pin;
+  final bool enabled;
+  final VoidCallback onPick;
+  final VoidCallback onClear;
 
   @override
   Widget build(BuildContext context) {
-    final geography = ride.geography;
-
     return Container(
-      height: 200,
-      decoration: BoxDecoration(
-        color: const Color(0xFFE5F1E8),
-        borderRadius: AppRadius.mdAll,
-        border: Border.all(color: AppColors.border),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Stack(
+      padding: const EdgeInsets.all(AppSpacing.ms),
+      decoration: AppDecorations.card,
+      child: Row(
         children: [
-          if (geography != null)
-            Positioned.fill(
-              child: IgnorePointer(
-                child: OpenStreetMapView(geography: geography),
-              ),
-            )
-          else
-            const Center(
-              child: Icon(
-                Icons.map_rounded,
-                size: 64,
-                color: Color(0xFFB4D2B8),
-              ),
-            ),
-
-          // Stylized Callout Pin Overlay
-          Center(
+          Icon(
+            pin == null ? Icons.add_location_alt_outlined : Icons.place_rounded,
+            color: pin == null ? AppColors.textSecondary : AppColors.brand,
+          ),
+          const SizedBox(width: AppSpacing.ms),
+          Expanded(
             child: Column(
-              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                    vertical: AppSpacing.xs,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: AppRadius.pill,
-                    boxShadow: const [
-                      BoxShadow(
-                        color: AppColors.cardShadow,
-                        blurRadius: 8,
-                        offset: Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: Text(
-                    'Gerbang Kompleks Veteran',
-                    style: AppTextStyles.labelLarge.copyWith(fontSize: 12),
-                  ),
+                Text(
+                  pin == null ? 'Pin titik jemput (opsional)' : pin!.label,
+                  style: AppTextStyles.labelLarge,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 2),
-                const Icon(
-                  Icons.location_on,
-                  color: AppColors.brandStrong,
-                  size: 28,
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface.withValues(alpha: 0.85),
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: Text(
-                    ride.origin,
-                    style: AppTextStyles.bodyMedium.copyWith(
-                      fontSize: 11,
-                      color: AppColors.textPrimary,
-                    ),
+                Text(
+                  pin == null
+                      ? 'Pilih di peta agar lokasi jemput lebih akurat'
+                      : 'Pin peta tersimpan',
+                  style: AppTextStyles.caption.copyWith(
+                    color: pin == null
+                        ? AppColors.textSecondary
+                        : AppColors.successText,
                   ),
                 ),
               ],
             ),
           ),
-
-          // OSM Attribution
-          Positioned(
-            bottom: 4,
-            left: 8,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.7),
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: const Text(
-                '© OpenStreetMap contributors',
-                style: TextStyle(fontSize: 9, color: AppColors.textSecondary),
-              ),
+          if (pin != null)
+            IconButton(
+              tooltip: 'Hapus pin',
+              onPressed: enabled ? onClear : null,
+              icon: const Icon(Icons.close_rounded, size: 18),
             ),
+          TextButton(
+            onPressed: enabled ? onPick : null,
+            child: Text(pin == null ? 'Pilih di peta' : 'Ubah'),
           ),
         ],
       ),

@@ -1,16 +1,15 @@
-import 'package:praktikum_mobile/shared/models/ride.dart';
+import 'package:praktikum_mobile/features/booking/data/booking_json.dart';
+import 'package:praktikum_mobile/features/booking/data/booking_repository.dart';
+import 'package:praktikum_mobile/features/booking/data/fixtures/demo_bookings.dart';
 import 'package:praktikum_mobile/features/booking/models/booking.dart';
+import 'package:praktikum_mobile/shared/models/ride.dart';
 
-import 'booking_repository.dart';
-import 'fixtures/demo_bookings.dart';
-
-/// Implementasi lokal in-memory untuk simulasi latihan modul 2.
+/// Implementasi lokal in-memory untuk data latihan Modul 2 (bukan server nyata).
 class LocalBookingRepository extends BookingRepository {
   LocalBookingRepository({
     List<Booking>? initialBookings,
     this.delay = const Duration(milliseconds: 300),
     // Simulasi, bukan backend: ubah ke true untuk memicu jalur gagal kirim.
-    // Berguna saat demo: pastikan SnackBar 'Gagal mengirim. Coba lagi ya.' muncul.
     this.simulateSendError = false,
   }) : _bookings = List<Booking>.from(initialBookings ?? demoBookings);
 
@@ -18,7 +17,6 @@ class LocalBookingRepository extends BookingRepository {
   final Duration delay;
 
   /// Jika true, createBooking akan melempar Exception (simulasi latihan).
-  /// Balik ke false untuk kembali ke alur normal.
   final bool simulateSendError;
 
   @override
@@ -36,9 +34,6 @@ class LocalBookingRepository extends BookingRepository {
       List.unmodifiable(_bookings.where((b) => b.isPast));
 
   @override
-  Ride get sampleRideForSimulation => demoSimulationRide;
-
-  @override
   Future<List<Booking>> fetchBookings({bool simulateError = false}) async {
     if (delay > Duration.zero) {
       await Future<void>.delayed(delay);
@@ -52,13 +47,16 @@ class LocalBookingRepository extends BookingRepository {
   @override
   Future<Booking> createBooking({
     required Ride ride,
+    required DateTime tripDate,
     required String pickupLocation,
+    int seats = 1,
+    double? pickupLat,
+    double? pickupLng,
     String? note,
   }) async {
     if (delay > Duration.zero) {
       await Future<void>.delayed(delay);
     }
-    // Simulasi, bukan backend: lempar Exception jika simulateSendError == true.
     if (simulateSendError) {
       throw Exception('Gagal mengirim permintaan. Periksa koneksi internet.');
     }
@@ -73,14 +71,22 @@ class LocalBookingRepository extends BookingRepository {
       driverName: ride.driverName,
       driverRating: ride.driverRating,
       driverTripCount: ride.driverTripCount,
-      schedule: '${ride.schedule} · Cabut ${ride.departureTime}',
+      vehicleType: ride.vehicle,
+      tripDate: tripDate,
+      departureTime: ride.departureTime,
+      schedule: formatBookingSchedule(tripDate, ride.departureTime),
+      seats: seats,
+      farePerPerson: ride.farePerPerson,
       origin: ride.origin,
       destination: ride.destination,
-      pickupLocation: pickupLocation,
+      pickupLocation: pickupLocation.trim(),
+      pickupLat: pickupLat,
+      pickupLng: pickupLng,
       note: note?.trim().isEmpty ?? true ? null : note!.trim(),
       status: BookingStatus.menunggu,
+      tripStatus: BookingTripStatus.scheduled,
       timeline: BookingTimeline(requestSentTime: timeStr),
-      updatedAtLabel: 'Baru saja',
+      updatedAtLabel: 'Diperbarui $timeStr',
       ride: ride,
     );
 
@@ -118,11 +124,10 @@ class LocalBookingRepository extends BookingRepository {
 
   @override
   Booking? getBookingById(String id) {
-    try {
-      return _bookings.firstWhere((b) => b.id == id);
-    } catch (_) {
-      return null;
+    for (final booking in _bookings) {
+      if (booking.id == id) return booking;
     }
+    return null;
   }
 
   /// Hook simulasi latihan: mengubah status pesanan dari luar (mewakili respon backend/admin).

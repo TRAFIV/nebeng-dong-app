@@ -10,7 +10,6 @@ import 'package:praktikum_mobile/features/ride_search/data/ride_repository.dart'
 import 'package:praktikum_mobile/shared/maps/models/map_location.dart';
 import 'package:praktikum_mobile/shared/models/ride.dart';
 import 'package:praktikum_mobile/features/ride_search/models/ride_filter.dart';
-import 'package:praktikum_mobile/features/booking/viewmodels/catatan_form_view_model.dart';
 import 'package:praktikum_mobile/features/ride_search/viewmodels/home_view_model.dart';
 import 'package:praktikum_mobile/shared/maps/viewmodels/location_picker_view_model.dart';
 import 'package:praktikum_mobile/shared/maps/viewmodels/location_search_view_model.dart';
@@ -88,13 +87,6 @@ void main() {
       );
       expect(user!.firstName, 'Mikail');
       expect((await vm.devLogin())?.name, kDebugMode ? 'Mikail' : null);
-    });
-    test('Note validation and result stay outside Navigator', () {
-      final vm = CatatanFormViewModel();
-      addTearDown(vm.dispose);
-      expect(vm.save(' '), isNull);
-      expect(vm.save('abcd'), isNull);
-      expect(vm.save('  Gerbang depan  '), 'Gerbang depan');
     });
   });
 

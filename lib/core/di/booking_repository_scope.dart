@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:praktikum_mobile/core/di/api_client_scope.dart';
 import 'package:praktikum_mobile/features/booking/data/booking_repository.dart';
 import 'package:praktikum_mobile/features/booking/data/local_booking_repository.dart';
+import 'package:praktikum_mobile/features/booking/data/remote_booking_repository.dart';
 
 /// Provider siklus hidup BookingRepository di level root aplikasi.
+///
+/// Tanpa repository suntikan: memakai [RemoteBookingRepository] bila
+/// [ApiClientScope] berisi klien (`API_BASE_URL` diisi), selain itu memakai
+/// [LocalBookingRepository] (data latihan).
 class BookingRepositoryProvider extends StatefulWidget {
   const BookingRepositoryProvider({
     super.key,
@@ -19,32 +25,45 @@ class BookingRepositoryProvider extends StatefulWidget {
 }
 
 class _BookingRepositoryProviderState extends State<BookingRepositoryProvider> {
-  late BookingRepository _repository;
+  BookingRepository? _owned;
 
   @override
-  void initState() {
-    super.initState();
-    _repository = widget.repository ?? LocalBookingRepository();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (widget.repository == null) _owned ??= _createDefault();
+  }
+
+  BookingRepository _createDefault() {
+    final api = ApiClientScope.maybeOf(context);
+    return api == null
+        ? LocalBookingRepository()
+        : RemoteBookingRepository(api);
   }
 
   @override
   void didUpdateWidget(BookingRepositoryProvider oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.repository != widget.repository) {
-      if (oldWidget.repository == null) _repository.dispose();
-      _repository = widget.repository ?? LocalBookingRepository();
+      if (widget.repository != null) {
+        _owned?.dispose();
+        _owned = null;
+      } else {
+        _owned ??= _createDefault();
+      }
     }
   }
 
   @override
   void dispose() {
-    if (widget.repository == null) _repository.dispose();
+    _owned?.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) =>
-      BookingRepositoryScope(repository: _repository, child: widget.child);
+  Widget build(BuildContext context) => BookingRepositoryScope(
+    repository: widget.repository ?? _owned!,
+    child: widget.child,
+  );
 }
 
 class BookingRepositoryScope extends InheritedWidget {

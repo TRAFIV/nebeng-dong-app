@@ -1,5 +1,12 @@
-# Modul 2 — Pemesanan & Koordinasi
+# Modul 2 — Pemesanan & Koordinasi (Taris)
 
-Pemilik: Taris, FR-05–08. Saat ini hanya workflow catatan praktikum dipindahkan tanpa perubahan fungsi. Detail Tebengan/VM tetap shared. Pesanan/status/cancel/sinkronisasi backend dan validasi koridor jemput belum diintegrasikan; tidak dianggap tersedia. Jangan mengubah pending menjadi diterima atau mengalokasikan kursi di mobile.
+Pemilik: Taris Rafivdean (`FR-05`–`FR-08`).
 
-Usulan layar penumpang: Pesanan Saya/Status Permintaan, Titik Jemput, Detail Pesanan. Pengajuan/status, pin beralamat dan catatan, sinkronisasi serta pembatalan tetap Modul 2; ACC/Tolak dilakukan backend/admin, bukan penumpang. Alur dan batas shared Detail perlu persetujuan Taris/tim; rincian di `docs/progress/pembagian-tugas.md`.
+## Cakupan
+- **Kontrak API:** `docs/api/kontrak-api.md` bagian `4.2 Pesanan (Taris)`.
+- **Layar:**
+  - `PesananSayaScreen`: daftar pesanan aktif & riwayat, tarik untuk muat ulang (`RefreshIndicator`), state loading/kosong/error (Si Titik).
+  - `AjukanTebenganScreen`: ringkasan tebengan ringkas, pilih tanggal berangkat (maks. 7 hari ke depan sesuai `schedule_days`), pemilih pin titik jemput (`LocationPickerScreen`), form titik jemput & catatan.
+  - `DetailPesananScreen`: status terkini, rute `RouteLocationSummary`, rincian titik jemput/ongkos/catatan, linimasa (`-` bila belum terjadi), aksi pembatalan (bottom sheet), serta tombol "Lihat ongkos" (`cost_share_id`) dan "Nilai pengemudi" (`trip_id`) saat perjalanan selesai.
+- **Data & DI:** `BookingRepository`, `LocalBookingRepository` (data latihan), `RemoteBookingRepository` + `booking_json.dart` (`GET/POST /bookings`, `POST /bookings/{id}/cancel`), otomatis dipilih di `BookingRepositoryProvider` berdasarkan `ApiClientScope`.
+- **Server (`server/`):** migrasi `bookings`, model `Booking`, `Ride::seatsLeftOn($date)`, `Api/BookingController`, `BookingResource`, panel admin Filament `BookingResource` (Terima/Tolak dengan cek kuota atomik & `PushNotifier`).

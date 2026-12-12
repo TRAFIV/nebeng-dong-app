@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /** Rute tebengan yang diposting admin atas nama pengemudi (Modul 1). */
 #[Fillable([
@@ -28,6 +30,39 @@ class Ride extends Model
     public function driver(): BelongsTo
     {
         return $this->belongsTo(Driver::class);
+    }
+
+    /** @return HasMany<Booking, $this> */
+    public function bookings(): HasMany
+    {
+        return $this->hasMany(Booking::class);
+    }
+
+    /**
+     * Sisa kursi rute pada tanggal [$date]: kapasitas dikurangi total kursi
+     * pesanan berstatus `accepted` di tanggal itu. Pesanan `waiting`, `rejected`,
+     * dan `cancelled` tidak mengurangi kuota.
+     */
+    public function seatsLeftOn(CarbonInterface|string $date): int
+    {
+        $dateString = $date instanceof CarbonInterface
+            ? $date->toDateString()
+            : Carbon::parse($date)->toDateString();
+
+        $taken = (int) $this->bookings()
+            ->where('status', Booking::STATUS_ACCEPTED)
+            ->whereDate('trip_date', $dateString)
+            ->sum('seats');
+
+        return max(0, $this->seat_capacity - $taken);
+    }
+
+    /** Apakah rute beroperasi pada [$date] berdasarkan `schedule_days`. */
+    public function runsOnDate(CarbonInterface $date): bool
+    {
+        return $this->schedule_days === null
+            || $this->schedule_days === []
+            || in_array($date->dayOfWeekIso, $this->schedule_days, true);
     }
 
     /** Label jadwal selalu mengikuti hari yang dicentang admin. */
