@@ -132,6 +132,9 @@ class _DetailPesananScreenState extends State<DetailPesananScreen> {
     if (!mounted) return;
 
     if (success) {
+      // Ongkos dan perjalanan dari pesanan ini ikut hilang di server.
+      PassengerShellScope.maybeOf(context)
+          ?.refresh(const [PassengerTab.ongkos, PassengerTab.profil]);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Pesanan berhasil dibatalkan.')),
       );
@@ -146,7 +149,13 @@ class _DetailPesananScreenState extends State<DetailPesananScreen> {
   }
 
   void _openRating() {
-    if (PassengerShellScope.openTab(context, PassengerTab.profil)) return;
+    if (PassengerShellScope.openTab(
+      context,
+      PassengerTab.profil,
+      refresh: true,
+    )) {
+      return;
+    }
     Navigator.pushNamed(context, AppRoutes.profil);
   }
 

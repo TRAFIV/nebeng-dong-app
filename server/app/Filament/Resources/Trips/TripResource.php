@@ -71,7 +71,7 @@ class TripResource extends Resource
         ])->defaultSort('trip_date', 'desc')
             ->emptyStateIcon(Heroicon::OutlinedStar)
             ->emptyStateHeading('Belum ada perjalanan')
-            ->emptyStateDescription('Perjalanan muncul setelah ongkosnya ditandai selesai di menu Ongkos.')
+            ->emptyStateDescription('Perjalanan muncul sendiri setelah pesanan diterima di menu Pesanan.')
             // Selesai ditandai dari menu Ongkos: satu tombol untuk ongkos dan penilaian.
             ->description('Perjalanan ditandai selesai dari menu Ongkos, supaya ongkos dan penilaian ikut sinkron.');
     }

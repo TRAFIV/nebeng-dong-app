@@ -30,7 +30,10 @@ class _RetryRepository extends RideRepository {
   @override
   List<Ride> get rides => demoRides;
   @override
-  Future<List<Ride>> fetchRides({bool simulateError = false}) async {
+  Future<List<Ride>> fetchRides({
+    DateTime? date,
+    bool simulateError = false,
+  }) async {
     calls++;
     if (pending != null) return pending!.future;
     if (calls == 1) throw StateError('Private transport details');

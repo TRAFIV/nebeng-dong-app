@@ -3,9 +3,7 @@
 namespace App\Filament\Resources\Drivers\Tables;
 
 use App\Models\Driver;
-use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
-use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -61,11 +59,6 @@ class DriversTable
             ])
             ->recordActions([
                 EditAction::make()->label('Ubah'),
-            ])
-            ->toolbarActions([
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                ]),
             ])
             ->emptyStateIcon(Heroicon::OutlinedUserGroup)
             ->emptyStateHeading('Belum ada pengemudi')

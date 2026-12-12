@@ -19,7 +19,7 @@ class CreateRide extends CreateRecord
         return RideForm::steps();
     }
 
-    /** Rute baru belum dipesan siapa pun; jalur kosong dihitung otomatis. */
+    /** Kolom lama `seats_available` wajib terisi; jalur kosong dihitung otomatis. */
     protected function mutateFormDataBeforeCreate(array $data): array
     {
         $data['seats_available'] ??= $data['seat_capacity'];

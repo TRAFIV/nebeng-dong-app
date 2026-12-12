@@ -92,6 +92,28 @@ void main() {
     expect(geography.route.distanceMeters, 13400);
   });
 
+  test('Tanggal pencarian dikirim agar sisa kursi dihitung per hari', () async {
+    final queries = <Map<String, String>>[];
+    final api = ApiClient(
+      baseUrl: Uri.parse('https://server.test/api/v1'),
+      tokenStore: MemoryTokenStore(),
+      client: MockClient((request) async {
+        queries.add(request.url.queryParameters);
+        return jsonOk({'data': <Object>[]});
+      }),
+    );
+    addTearDown(api.close);
+    final repository = RemoteRideRepository(api);
+
+    await repository.fetchRides(date: DateTime(2026, 12, 5, 9, 30));
+    await repository.fetchRides();
+
+    expect(queries, [
+      {'date': '2026-12-05'},
+      <String, String>{},
+    ]);
+  });
+
   test('Kolom wajib hilang menjadi invalidResponse, bukan crash', () async {
     final broken = Map<String, Object?>.of(rideJson)..remove('driver');
     final repository = RemoteRideRepository(

@@ -2,18 +2,19 @@
 
 namespace App\Services;
 
+use App\Models\Booking;
 use App\Models\CostShare;
 use App\Models\Trip;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Satu tombol "Tandai selesai" untuk admin (jembatan sementara, keputusan 15).
+ * Satu tombol "Tandai selesai" untuk admin (keputusan 15).
  *
- * Menandai ongkos selesai sekaligus membuat dan menyelesaikan catatan
- * Perjalanan (Modul 4) untuk penumpang, rute, dan tanggal yang sama, supaya
- * penumpang bisa membayar dan menilai pengemudi dari satu kejadian. Setelah
- * pesanan (Modul 2) ada, pemicunya pindah ke "Terima pesanan".
+ * Menyelesaikan ongkos, perjalanan (Modul 4), dan pesanannya (Modul 2)
+ * sekaligus, supaya penumpang bisa membayar dan menilai pengemudi dari satu
+ * kejadian. Perjalanan biasanya sudah dibuat saat pesanan diterima; untuk
+ * ongkos yang dicatat manual tanpa pesanan, perjalanannya dibuat di sini.
  */
 class CompleteCostShareTrip
 {
@@ -48,7 +49,19 @@ class CompleteCostShareTrip
                     'status' => 'scheduled',
                 ]);
             if ($trip->status !== 'completed') {
-                $trip->update(['status' => 'completed', 'completed_at' => now()]);
+                $trip->update([
+                    'status' => 'completed',
+                    'completed_at' => now(),
+                    // Ongkos bisa baru diatur admin setelah pesanan diterima.
+                    'fare' => $record->fare_per_person ?? 0,
+                ]);
+            }
+            if ($record->booking_id !== null) {
+                Booking::whereKey($record->booking_id)->update([
+                    'trip_status' => Booking::TRIP_COMPLETED,
+                    'cost_share_id' => $record->id,
+                    'trip_id' => $trip->id,
+                ]);
             }
 
             return $wasScheduled;

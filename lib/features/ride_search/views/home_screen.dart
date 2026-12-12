@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:praktikum_mobile/shared/models/ride_trip.dart';
 import 'package:praktikum_mobile/core/app_clock.dart';
 import 'package:praktikum_mobile/core/di/map_service_scope.dart';
 import 'package:praktikum_mobile/core/di/ride_repository_scope.dart';
@@ -310,8 +311,11 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  void _openRide(Ride ride) =>
-      Navigator.pushNamed(context, AppRoutes.detail, arguments: ride);
+  void _openRide(Ride ride) => Navigator.pushNamed(
+    context,
+    AppRoutes.detail,
+    arguments: RideTrip(ride: ride, date: AppClock.today()),
+  );
 
   @override
   Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(

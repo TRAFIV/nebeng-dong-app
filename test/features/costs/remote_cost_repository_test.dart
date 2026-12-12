@@ -13,6 +13,7 @@ import 'package:praktikum_mobile/features/costs/data/cost_repository.dart';
 import 'package:praktikum_mobile/features/costs/data/local_cost_repository.dart';
 import 'package:praktikum_mobile/features/costs/data/remote_cost_repository.dart';
 import 'package:praktikum_mobile/features/costs/models/cost_share.dart';
+import 'package:praktikum_mobile/features/costs/viewmodels/cost_share_view_model.dart';
 
 /// Contoh satu ongkos sesuai `docs/api/kontrak-api.md` bagian Ongkos.
 const costShareJson = {
@@ -184,5 +185,44 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     // Tanpa API_BASE_URL (seperti saat tes), aplikasi tetap memakai data latihan.
     expect(await resolve(null), isA<LocalCostRepository>());
+  });
+
+  group('Rincian dibuka langsung dari pesanan', () {
+    test('memuat data sendiri walau tab Ongkos belum pernah dibuka', () async {
+      final viewModel = CostShareViewModel(
+        repository: RemoteCostRepository(
+          apiReturning(
+            jsonOk({
+              'data': [costShareJson],
+            }),
+          ),
+        ),
+        costShareId: '12',
+      );
+      addTearDown(viewModel.dispose);
+      expect(viewModel.share, isNull);
+
+      final loading = viewModel.load();
+      expect(viewModel.isLoading, isTrue);
+      await loading;
+
+      expect(viewModel.isLoading, isFalse);
+      expect(viewModel.share?.driverName, 'Taris Rafivdean');
+      expect(viewModel.loadError, isNull);
+    });
+
+    test('gagal memuat memberi pesan, bukan "nggak ketemu"', () async {
+      final viewModel = CostShareViewModel(
+        repository: RemoteCostRepository(
+          apiReturning(http.Response('{"message":"rusak"}', 500)),
+        ),
+        costShareId: '12',
+      );
+      addTearDown(viewModel.dispose);
+
+      await viewModel.load();
+
+      expect(viewModel.loadError, isNotEmpty);
+    });
   });
 }

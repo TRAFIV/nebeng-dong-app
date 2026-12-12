@@ -22,17 +22,15 @@ class ListCostShares extends ListRecords
 
     public function getTabs(): array
     {
-        $awaiting = CostShare::where('payment_status', CostShare::PAYMENT_AWAITING_CONFIRMATION)->count();
-        $unfinished = CostShare::where('trip_status', CostShare::TRIP_SCHEDULED)->count();
-
+        // Angka dihitung saat tampil, supaya ikut berubah setelah aksi baris.
         return [
             'semua' => Tab::make('Semua'),
             'menunggu' => Tab::make('Perlu dikonfirmasi')
-                ->badge($awaiting ?: null)
+                ->badge(fn () => CostShare::where('payment_status', CostShare::PAYMENT_AWAITING_CONFIRMATION)->count() ?: null)
                 ->badgeColor('warning')
                 ->modifyQueryUsing(fn (Builder $query) => $query->where('payment_status', CostShare::PAYMENT_AWAITING_CONFIRMATION)),
             'belum-selesai' => Tab::make('Belum selesai')
-                ->badge($unfinished ?: null)
+                ->badge(fn () => CostShare::where('trip_status', CostShare::TRIP_SCHEDULED)->count() ?: null)
                 ->badgeColor('gray')
                 ->modifyQueryUsing(fn (Builder $query) => $query->where('trip_status', CostShare::TRIP_SCHEDULED)),
             'lunas' => Tab::make('Lunas')

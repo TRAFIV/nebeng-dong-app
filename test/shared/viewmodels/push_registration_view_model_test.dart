@@ -83,6 +83,10 @@ void main() {
     expect(shell.openForPush('booking'), isTrue);
     expect(shell.selectedTab, PassengerTab.pesanan);
     expect(shell.generationOf(PassengerTab.pesanan), 1);
+    // Satu kejadian di server bisa mengubah tiga modul, jadi semua dimuat ulang.
+    expect(shell.generationOf(PassengerTab.ongkos), 1);
+    expect(shell.generationOf(PassengerTab.profil), 1);
+    expect(shell.generationOf(PassengerTab.cari), 0);
     expect(shell.openForPush('cost_share'), isTrue);
     expect(shell.selectedTab, PassengerTab.ongkos);
     expect(PassengerShellViewModel.tabForPush('trip'), PassengerTab.profil);

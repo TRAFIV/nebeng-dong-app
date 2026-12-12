@@ -22,6 +22,7 @@ class ListRides extends ListRecords
 
     public function getTabs(): array
     {
+        $full = Ride::fullOnNextRunIds();
         $count = fn (callable $scope) => $scope(Ride::query())->count();
 
         return [
@@ -29,9 +30,9 @@ class ListRides extends ListRecords
             'tampil' => Tab::make('Tampil')
                 ->modifyQueryUsing(fn (Builder $query) => $query->where('is_active', true)),
             'penuh' => Tab::make('Kursi habis')
-                ->badge($count(fn ($q) => $q->where('is_active', true)->where('seats_available', 0)) ?: null)
+                ->badge(count($full) ?: null)
                 ->badgeColor('danger')
-                ->modifyQueryUsing(fn (Builder $query) => $query->where('seats_available', 0)),
+                ->modifyQueryUsing(fn (Builder $query) => $query->whereKey($full)),
             'tanpa-ongkos' => Tab::make('Ongkos belum diatur')
                 ->badge($count(fn ($q) => $q->where('is_active', true)->where('fare_per_person', 0)) ?: null)
                 ->badgeColor('warning')

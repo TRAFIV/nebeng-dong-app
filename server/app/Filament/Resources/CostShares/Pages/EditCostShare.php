@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\CostShares\Pages;
 
 use App\Filament\Resources\CostShares\CostShareResource;
+use App\Models\CostShare;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 
@@ -13,7 +14,8 @@ class EditCostShare extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            DeleteAction::make(),
+            // Ongkos dari pesanan hilang sendiri kalau pesanannya dibatalkan.
+            DeleteAction::make()->visible(fn (CostShare $record) => $record->booking_id === null),
         ];
     }
 }

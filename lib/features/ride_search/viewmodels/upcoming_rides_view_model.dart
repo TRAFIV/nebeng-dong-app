@@ -18,8 +18,7 @@ class UpcomingRide {
 /// "Berangkat sebentar lagi" di Cari: tebengan hari ini yang belum cabut.
 ///
 /// Terpisah dari HomeViewModel agar form Cari tidak pernah menunggu data
-/// rute. Jadwal harian belum dibedakan per tanggal (menunggu server), jadi
-/// yang dihitung hanya jam cabut hari ini.
+/// rute. Sisa kursinya dihitung server untuk hari ini.
 class UpcomingRidesViewModel extends ViewModel {
   UpcomingRidesViewModel({
     required this.repository,
@@ -52,7 +51,7 @@ class UpcomingRidesViewModel extends ViewModel {
       publish();
     }
     try {
-      final rides = await repository.fetchRides();
+      final rides = await repository.fetchRides(date: _now());
       if (isDisposed || generation != _generation) return;
       _rides = upcomingFrom(rides, _now(), limit: limit);
       _status = UpcomingStatus.success;

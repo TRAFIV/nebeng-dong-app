@@ -5,6 +5,7 @@ namespace Tests\Feature\Admin;
 use App\Filament\Resources\Rides\Pages\CreateRide;
 use App\Filament\Resources\Rides\Pages\EditRide;
 use App\Filament\Resources\Rides\Pages\ListRides;
+use App\Models\Booking;
 use App\Models\Driver;
 use App\Models\Ride;
 use App\Models\User;
@@ -66,7 +67,7 @@ class RideAdminTest extends TestCase
         $ride = Ride::sole();
         $this->assertSame([[100.3548088, -0.9099249], [100.4627099, -0.9148733]], $ride->route_coordinates);
         // Rute baru belum dipesan: sisa kursi = kapasitas; jam disimpan "07.30".
-        $this->assertSame(3, $ride->seats_available);
+        $this->assertSame(3, $ride->seatsLeftOn($ride->nextRunDate()));
         $this->assertSame('07.30', $ride->departure_time);
         $this->getJson('/api/v1/rides')
             ->assertJsonPath('data.0.driver.name', 'Taris Rafivdean')
@@ -91,34 +92,47 @@ class RideAdminTest extends TestCase
         $this->assertSame(0, Ride::count());
     }
 
-    public function test_edit_keeps_time_format_and_rejects_more_seats_than_capacity(): void
+    public function test_edit_keeps_time_format_and_seats_follow_bookings(): void
     {
         $this->actingAs($this->admin());
         $ride = Ride::factory()->create(['departure_time' => '16.00', 'seat_capacity' => 3, 'fare_per_person' => 0]);
 
         Livewire::test(EditRide::class, ['record' => $ride->getRouteKey()])
             ->assertFormSet(['departure_time' => '16:00', 'fare_per_person' => null])
-            ->fillForm(['seats_available' => 5])
-            ->call('save')
-            ->assertHasFormErrors(['seats_available']);
-
-        Livewire::test(EditRide::class, ['record' => $ride->getRouteKey()])
-            ->fillForm(['departure_time' => '17:15', 'seats_available' => 0, 'fare_per_person' => null])
+            // Sisa kursi tidak diketik admin lagi; dihitung dari pesanan.
+            ->assertFormFieldDoesNotExist('seats_available')
+            ->fillForm(['departure_time' => '17:15', 'seat_capacity' => 2, 'fare_per_person' => null])
             ->call('save')
             ->assertHasNoFormErrors();
 
         $ride->refresh();
         $this->assertSame('17.15', $ride->departure_time);
-        $this->assertSame(0, $ride->seats_available);
+        $this->assertSame(2, $ride->seatsLeftOn($ride->nextRunDate()));
         $this->assertSame(0, $ride->fare_per_person);
+    }
+
+    public function test_ride_with_trips_cannot_be_deleted(): void
+    {
+        $this->actingAs($this->admin());
+        $used = Ride::factory()->create();
+        Booking::factory()->for($used)->create()->accept();
+        $unused = Ride::factory()->create();
+
+        Livewire::test(EditRide::class, ['record' => $used->getRouteKey()])
+            ->callAction('delete')
+            ->assertNotified('Rute ini sudah punya perjalanan');
+        Livewire::test(EditRide::class, ['record' => $unused->getRouteKey()])->callAction('delete');
+
+        $this->assertModelExists($used);
+        $this->assertModelMissing($unused);
     }
 
     public function test_list_tabs_separate_full_and_unpriced_rides(): void
     {
         $this->actingAs($this->admin());
-        $full = Ride::factory()->create(['seats_available' => 0]);
-        $unpriced = Ride::factory()->create(['seats_available' => 2, 'fare_per_person' => 0]);
-        $hidden = Ride::factory()->create(['seats_available' => 2, 'is_active' => false]);
+        $full = Ride::factory()->full()->create();
+        $unpriced = Ride::factory()->create(['fare_per_person' => 0]);
+        $hidden = Ride::factory()->create(['is_active' => false]);
 
         Livewire::test(ListRides::class, ['activeTab' => 'penuh'])
             ->assertCanSeeTableRecords([$full])

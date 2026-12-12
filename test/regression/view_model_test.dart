@@ -59,7 +59,7 @@ class ControlledRepository extends RideRepository {
   }
 
   @override
-  Future<List<Ride>> fetchRides({bool simulateError = false}) {
+  Future<List<Ride>> fetchRides({DateTime? date, bool simulateError = false}) {
     final request = Completer<List<Ride>>();
     requests.add(request);
     return request.future;

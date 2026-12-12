@@ -154,20 +154,7 @@ class BookingController extends Controller
     {
         abort_if($booking->user_id !== $request->user()->id, 403);
 
-        if ($booking->trip_status === Booking::TRIP_COMPLETED) {
-            throw new ConflictException('Perjalanan sudah selesai, pesanan tidak bisa dibatalkan.');
-        }
-        if ($booking->status === Booking::STATUS_REJECTED) {
-            throw new ConflictException('Pesanan yang ditolak tidak bisa dibatalkan.');
-        }
-        if ($booking->status === Booking::STATUS_CANCELLED) {
-            throw new ConflictException('Pesanan ini sudah dibatalkan.');
-        }
-
-        $booking->update([
-            'status' => Booking::STATUS_CANCELLED,
-            'cancelled_at' => now(),
-        ]);
+        $booking->cancel();
 
         return new BookingResource($booking);
     }

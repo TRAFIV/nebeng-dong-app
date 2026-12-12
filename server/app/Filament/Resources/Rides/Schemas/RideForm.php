@@ -50,9 +50,9 @@ class RideForm
                     ]),
                 Section::make('Kursi dan ongkos')
                     ->icon(Heroicon::OutlinedTicket)
-                    ->columns(3)
+                    ->columns(2)
                     ->columnSpanFull()
-                    ->schema(self::seatsAndFare(creating: false)),
+                    ->schema(self::seatsAndFare()),
                 Section::make('Jalur jalan')
                     ->icon(Heroicon::OutlinedMap)
                     ->columnSpanFull()
@@ -79,7 +79,7 @@ class RideForm
             Step::make('Kursi dan ongkos')
                 ->icon(Heroicon::OutlinedTicket)
                 ->columns(2)
-                ->schema(self::seatsAndFare(creating: true)),
+                ->schema(self::seatsAndFare()),
             Step::make('Cek jalur')
                 ->icon(Heroicon::OutlinedMap)
                 ->schema(self::route()),
@@ -170,12 +170,12 @@ class RideForm
             ]);
     }
 
-    private static function seatsAndFare(bool $creating): array
+    private static function seatsAndFare(): array
     {
         return [
             TextInput::make('seat_capacity')
                 ->label('Kapasitas kursi')
-                ->helperText('Jumlah penumpang yang bisa ikut, tanpa pengemudi.')
+                ->helperText('Tanpa pengemudi. Sisa kursi dihitung otomatis per tanggal dari pesanan yang diterima.')
                 ->integer()
                 ->minValue(1)
                 ->maxValue(8)
@@ -187,17 +187,6 @@ class RideForm
                         $fail('Motor hanya muat 1 penumpang.');
                     }
                 }),
-            // Rute baru: sisa kursi = kapasitas (diisi saat disimpan).
-            TextInput::make('seats_available')
-                ->label('Sisa kursi')
-                ->helperText('Kursi yang masih bisa dipesan.')
-                ->integer()
-                ->minValue(0)
-                ->required()
-                ->suffix('kursi')
-                ->lte('seat_capacity')
-                ->validationMessages(['lte' => 'Sisa kursi tidak boleh melebihi kapasitas.'])
-                ->hidden($creating),
             TextInput::make('fare_per_person')
                 ->label('Ongkos per orang')
                 ->prefix('Rp')

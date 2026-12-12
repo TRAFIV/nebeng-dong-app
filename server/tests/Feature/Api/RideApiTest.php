@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Api;
 
+use App\Models\Booking;
 use App\Models\Driver;
 use App\Models\Ride;
 use Database\Seeders\DemoSeeder;
@@ -63,10 +64,10 @@ class RideApiTest extends TestCase
         $this->seed(DemoSeeder::class);
 
         $this->assertSame(4, Ride::count());
-        // Tebengan Shiddiq penuh, jadi yang ditawarkan tiga.
+        // Belum ada pesanan, jadi semua rute contoh masih punya kursi.
         $this->getJson('/api/v1/rides')
             ->assertOk()
-            ->assertJsonCount(3, 'data')
+            ->assertJsonCount(4, 'data')
             ->assertJsonPath('data.0.driver.name', 'Taris Rafivdean')
             ->assertJsonPath('data.0.schedule', 'Senin–Jumat')
             ->assertJsonPath('data.0.schedule_days', [1, 2, 3, 4, 5]);
@@ -86,6 +87,24 @@ class RideApiTest extends TestCase
             ->assertJsonFragment(['id' => $weekend->id])
             ->assertJsonFragment(['id' => $unknown->id]);
         $this->assertSame('Sabtu, Minggu', $weekend->fresh()->schedule);
+    }
+
+    public function test_seats_are_counted_per_date_from_accepted_bookings(): void
+    {
+        $ride = Ride::factory()->create(['schedule_days' => [1, 2, 3, 4, 5, 6, 7], 'seat_capacity' => 2]);
+        $today = today()->toDateString();
+        $tomorrow = today()->addDay()->toDateString();
+        Booking::factory()->for($ride)->accepted()->create(['trip_date' => $tomorrow]);
+        // Yang masih menunggu belum mengambil kursi.
+        Booking::factory()->for($ride)->create(['trip_date' => $tomorrow]);
+
+        $this->getJson("/api/v1/rides?date={$today}")->assertJsonPath('data.0.seats_available', 2);
+        $this->getJson("/api/v1/rides?date={$tomorrow}")->assertJsonPath('data.0.seats_available', 1);
+
+        Booking::factory()->for($ride)->accepted()->create(['trip_date' => $tomorrow]);
+        $this->getJson("/api/v1/rides?date={$tomorrow}")->assertJsonCount(0, 'data');
+        // Tanpa tanggal: tanggal jalan terdekat (hari ini) masih kosong.
+        $this->getJson('/api/v1/rides')->assertJsonPath('data.0.seats_available', 2);
     }
 
     public function test_invalid_date_is_rejected_in_indonesian(): void

@@ -38,9 +38,24 @@ class PassengerShellViewModel extends ViewModel {
   bool openForPush(String type) {
     final tab = tabForPush(type);
     if (tab == null) return false;
-    _generations[tab] = generationOf(tab) + 1;
     _selectedTab = tab;
-    publish();
+    refresh(_serverTabs);
     return true;
+  }
+
+  /// Tab yang isinya saling terkait di server: pesanan selesai juga mengubah
+  /// ongkos dan perjalanan, jadi ketiganya dimuat ulang bersama.
+  static const _serverTabs = [
+    PassengerTab.pesanan,
+    PassengerTab.ongkos,
+    PassengerTab.profil,
+  ];
+
+  /// Muat ulang isi [tabs] dari server; yang belum pernah dibuka tidak terpengaruh.
+  void refresh(Iterable<PassengerTab> tabs) {
+    for (final tab in tabs) {
+      _generations[tab] = generationOf(tab) + 1;
+    }
+    publish();
   }
 }

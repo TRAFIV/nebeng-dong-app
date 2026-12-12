@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Exceptions\ConflictException;
+use App\Services\BookingTripRecords;
 use Database\Factories\BookingFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -88,6 +89,43 @@ class Booking extends Model
                 'status' => self::STATUS_ACCEPTED,
                 'decided_at' => now(),
             ]);
+            // Perjalanan dan ongkos langsung ada, jadi admin tidak mencatat ulang.
+            app(BookingTripRecords::class)->open($fresh);
+
+            $this->refresh();
+        });
+    }
+
+    /**
+     * Penumpang membatalkan pesanan. Dikunci seperti [accept] supaya tidak
+     * bertabrakan dengan admin yang sedang memproses pesanan yang sama.
+     *
+     * @throws ConflictException
+     */
+    public function cancel(): void
+    {
+        DB::transaction(function (): void {
+            /** @var self $fresh */
+            $fresh = self::query()->whereKey($this->id)->lockForUpdate()->firstOrFail();
+
+            if ($fresh->trip_status === self::TRIP_COMPLETED) {
+                throw new ConflictException('Perjalanan sudah selesai, pesanan tidak bisa dibatalkan.');
+            }
+            if ($fresh->status === self::STATUS_REJECTED) {
+                throw new ConflictException('Pesanan yang ditolak tidak bisa dibatalkan.');
+            }
+            if ($fresh->status === self::STATUS_CANCELLED) {
+                throw new ConflictException('Pesanan ini sudah dibatalkan.');
+            }
+
+            $wasAccepted = $fresh->status === self::STATUS_ACCEPTED;
+            $fresh->update([
+                'status' => self::STATUS_CANCELLED,
+                'cancelled_at' => now(),
+            ]);
+            if ($wasAccepted) {
+                app(BookingTripRecords::class)->close($fresh);
+            }
 
             $this->refresh();
         });

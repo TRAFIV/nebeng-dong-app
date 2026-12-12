@@ -56,7 +56,7 @@ class _CostShareScreenState extends State<CostShareScreen> {
     _viewModel = CostShareViewModel(
       repository: _repository,
       costShareId: widget.costShareId,
-    );
+    )..load();
     _initialized = true;
   }
 
@@ -107,6 +107,15 @@ class _CostShareScreenState extends State<CostShareScreen> {
           listenable: _viewModel,
           builder: (context, _) {
             final share = _viewModel.share;
+            if (share == null && _viewModel.isLoading) {
+              return const LoadingView();
+            }
+            if (share == null && _viewModel.loadError != null) {
+              return ErrorView(
+                message: _viewModel.loadError!,
+                onRetry: _viewModel.load,
+              );
+            }
             if (share == null) {
               return const EmptyView(
                 message: 'Rincian ongkos ini nggak ketemu.',

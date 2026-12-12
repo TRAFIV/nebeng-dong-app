@@ -7,6 +7,7 @@ abstract class RideRepository extends ChangeNotifier {
   bool get isSimulation;
   List<Ride> get rides;
 
-  /// Practical-test hook, not a server API parameter.
-  Future<List<Ride>> fetchRides({bool simulateError = false});
+  /// [date] menentukan hari jalan dan sisa kursi yang dihitung server; `null`
+  /// = tanggal jalan terdekat. [simulateError] hanya untuk latihan data lokal.
+  Future<List<Ride>> fetchRides({DateTime? date, bool simulateError = false});
 }

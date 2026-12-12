@@ -78,12 +78,13 @@ lengkap tiap rute.
 
 Parameter opsional `date=YYYY-MM-DD`: hanya rute yang `schedule_days`-nya memuat
 hari itu (rute tanpa daftar hari tidak disaring). Format salah → 422
-`errors.date`. Aplikasi saat ini juga menyaring per tanggal sendiri dan
-menyaring jam ±15 menit dari perkiraan jam lewat titik jemput.
+`errors.date`. Aplikasi mengirim tanggal yang dicari penumpang, lalu menyaring
+jam ±15 menit dari perkiraan jam lewat titik jemput.
 
-**Belum:** `seats_available` masih satu angka untuk semua tanggal. Setelah tabel
-pesanan ada, sisa kursi dihitung per `trip_date` (kapasitas − pesanan diterima
-di tanggal itu) dan dikirim untuk `date` yang diminta.
+`seats_available` dihitung **per tanggal** lewat `Ride::seatsLeftOn($date)`
+(kapasitas − kursi pesanan diterima di tanggal itu). Rute yang habis di tanggal
+itu tidak dikirim. Tanpa `date`, yang dipakai adalah tanggal jalan terdekat tiap
+rute. Kolom lama `rides.seats_available` tidak dipakai lagi.
 
 ```json
 {
@@ -143,12 +144,11 @@ disetujui, bentuk ini menjadi acuan server dan `*_json.dart` di aplikasi.
 
 ### 4.1 Ongkos (Shiddiq) — `GET /cost-shares`, `POST /cost-shares/{id}/declare-payment`
 
-Ongkos satu penumpang untuk satu perjalanan (FR-09–FR-12). `booking_id`
-disiapkan tetapi **belum FK** ke tabel pesanan karena Modul 2 belum punya
-tabelnya; nilainya `null` sampai pesanan bisa memicu pembuatan baris ini
-otomatis. Sampai saat itu, admin membuat baris `cost_shares` manual di panel
-(pilih penumpang dan rute; `driver_name`/`origin`/`destination`/
-`fare_per_person` terisi otomatis dari rute, tetap bisa diubah).
+Ongkos satu penumpang untuk satu perjalanan (FR-09–FR-12). Baris ini
+dibuat **otomatis saat admin menerima pesanan** (`booking_id` terisi, data
+perjalanan disalin dari pesanan) dan dihapus bila pesanan itu dibatalkan sebelum
+selesai. Admin tetap bisa mencatat manual untuk perjalanan di luar aplikasi;
+baris seperti itu `booking_id`-nya `null`.
 
 `GET /cost-shares` (wajib login): daftar ongkos milik penumpang yang masuk,
 terbaru dulu. Tidak membaca ongkos penumpang lain.
@@ -178,13 +178,13 @@ terbaru dulu. Tidak membaca ongkos penumpang lain.
 | Kolom | Tipe | Keterangan |
 |---|---|---|
 | `id` | int | |
-| `booking_id` | int atau `null` | kunci pesanan Modul 2; `null` sampai tersambung |
+| `booking_id` | int atau `null` | kunci pesanan Modul 2; `null` = dicatat manual oleh admin |
 | `ride_id` | int | |
 | `driver_name`, `origin`, `destination` | teks | salinan saat baris dibuat, tidak ikut berubah bila rute diedit kemudian |
 | `trip_date` | teks `YYYY-MM-DD` | |
 | `trip_status` | teks | `scheduled` \| `completed` |
 | `fare_per_person` | int atau `null` | `null` = ongkos belum diatur, bukan gratis |
-| `passenger_count` | int atau `null` | jumlah penumpang perjalanan ini, diisi admin; `null` = belum diatur. Total ongkos = `fare_per_person` × `passenger_count`, dihitung di aplikasi |
+| `passenger_count` | int atau `null` | jumlah penumpang perjalanan ini; dihitung dari pesanan yang diterima di rute dan tanggal itu, bisa diubah admin; `null` = belum diatur. Total ongkos = `fare_per_person` × `passenger_count`, dihitung di aplikasi |
 | `payment_status` | teks | `unreported` \| `awaiting_confirmation` \| `confirmed` |
 | `declared_at`, `confirmed_at` | teks ISO 8601 atau `null` | |
 
@@ -222,8 +222,11 @@ Aturan kuota kursi per tanggal (FR-04):
   `Ride::seatsLeftOn($date)` di dalam transaksi; bila kursi habis, penerimaan
   ditolak. Jika pesanan `accepted` dibatalkan penumpang, kuota pada tanggal
   itu otomatis kembali tersedia.
-- `cost_share_id` dan `trip_id` disiapkan nullable tanpa FK dulu sampai tabel
-  antarmodul disambungkan di integrasi lanjutan. Tombol "Lihat ongkos" tampil
+- **Terima** langsung membuat ongkos (Modul 3) dan perjalanan (Modul 4) lalu
+  mengisi `cost_share_id` dan `trip_id` (`App\Services\BookingTripRecords`).
+  Batal sesudah diterima menghapus keduanya dan mengosongkan tautannya.
+  **Ongkos → Tandai selesai** mengubah `trip_status` pesanan jadi `completed`.
+- Tombol "Lihat ongkos" tampil
   bila `trip_status = completed` dan `cost_share_id != null`; tombol "Nilai
   pengemudi" tampil bila `trip_status = completed` dan `trip_id != null`
   (memakai `trip_id` ke `POST /trips/{id}/rating`).
@@ -265,8 +268,8 @@ Aturan kuota kursi per tanggal (FR-04):
 |---|---|---|---|
 | `id` | int | ya | |
 | `ride_id` | int | ya | referensi ke rute (`rides.id`) |
-| `cost_share_id` | int atau `null` | ya | ID baris ongkos Modul 3; `null` sampai tersambung |
-| `trip_id` | int atau `null` | ya | ID perjalanan Modul 4 (`trips.id`); `null` sampai tersambung |
+| `cost_share_id` | int atau `null` | ya | ID baris ongkos Modul 3; `null` sebelum diterima atau sesudah batal |
+| `trip_id` | int atau `null` | ya | ID perjalanan Modul 4 (`trips.id`); `null` sebelum diterima atau sesudah batal |
 | `driver.name`, `driver.rating`, `driver.trip_count`, `driver.vehicle_type` | teks, angka, bulat, `car`\|`motor` | ya | profil publik pengemudi (tanpa nomor HP/email) |
 | `origin`, `destination` | teks | ya | salinan label asal/tujuan saat pesanan dibuat |
 | `trip_date` | teks `YYYY-MM-DD` | ya | tanggal berangkat pilihan penumpang |
@@ -425,29 +428,18 @@ Memakai fondasi notifikasi bersama (bagian 5): tabel `devices`,
 `passenger_devices`) dilepas supaya hanya ada satu daftar token. Aplikasi
 mendaftarkan token lewat `PushRegistrationViewModel` setelah masuk.
 
-#### 4.3.2. Poin yang perlu disepakati dengan modul lain
+#### 4.3.2. Sambungan dengan modul lain (12 Desember 2026)
 
-1. **Taris — ID penilaian:** usulan menambah `trip_id` nullable dalam respons
-   Booking. Contoh: pesanan `id: 21` menunjuk `trip_id: 12`, sehingga tombol
-   penilaian memanggil `POST /trips/12/rating`. Relasi ini belum diimplementasikan.
-2. **Taris — pembuatan trip:** usulan membuat trip berstatus `scheduled` ketika
-   pesanan diterima. Hubungan booking, pembatalan, dan pembuatan ulang masih
-   perlu disepakati sebelum integrasi.
-3. **Taris dan Shiddiq — penyelesaian:** *jembatan sementara sudah dipasang
-   (11 Desember 2026, Mikail).* Satu aksi admin **Ongkos → Tandai selesai**
-   (`App\Services\CompleteCostShareTrip`) menyelesaikan ongkos sekaligus membuat
-   dan menyelesaikan trip untuk penumpang/rute/tanggal yang sama, lalu mengirim
-   satu notifikasi `cost_share`. Aksi "Selesaikan" di menu Perjalanan dihapus.
-   Setelah pesanan (Taris) ada, pembuatan trip dan ongkos pindah ke "Terima
-   pesanan" dan aksi ini hanya menyelesaikan.
-4. **Shiddiq — rekap pembayaran:** *sudah tersambung.* `confirmed_paid` hanya
-   menjumlahkan ongkos `confirmed`, bukan `awaiting_confirmation`. Ongkos belum
-   diatur (null) dicatat sebagai `trips.fare = 0`. Total ongkos perjalanan tidak
-   berarti total sudah lunas.
+Satu pesanan diterima = satu perjalanan = satu ongkos.
 
-Keempat poin tersebut merupakan usulan koordinasi, bukan keputusan tim atau
-bukti bahwa integrasi antarmodul sudah selesai. Nomor 4.3 mengikuti draf tim:
-4.1 Ongkos (Shiddiq) dan 4.2 Pesanan (Taris); isi draf mereka tidak disalin di sini.
+1. **Terima pesanan** (Taris) membuat trip `scheduled` dan ongkosnya.
+2. **Batal** setelah diterima menghapus trip dan ongkos yang belum selesai.
+3. **Ongkos → Tandai selesai** (`App\Services\CompleteCostShareTrip`)
+   menyelesaikan ongkos, trip, dan pesanan sekaligus, lalu mengirim satu
+   notifikasi `cost_share`. Menu Perjalanan hanya untuk melihat.
+4. **Nilai:** aplikasi memanggil `POST /trips/{trip_id}/rating`.
+5. **Rekap:** `confirmed_paid` hanya menjumlahkan ongkos `confirmed`, bukan
+   `awaiting_confirmation`. Ongkos belum diatur (null) dicatat `trips.fare = 0`.
 
 ## 5. Notifikasi (FCM)
 

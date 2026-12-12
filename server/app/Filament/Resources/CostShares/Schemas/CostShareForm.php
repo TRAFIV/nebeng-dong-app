@@ -24,10 +24,15 @@ class CostShareForm
 {
     public static function configure(Schema $schema): Schema
     {
+        // Ongkos dari pesanan mengikuti pesanannya; admin cukup mengatur nominal.
+        $fromBooking = fn (?CostShare $record): bool => $record?->booking_id !== null;
+
         return $schema
             ->components([
                 Section::make('Penumpang dan rute')
-                    ->description('Pilih rute, detail perjalanan terisi sendiri.')
+                    ->description(fn (?CostShare $record) => $fromBooking($record)
+                        ? 'Diambil dari pesanan yang diterima, jadi tidak bisa diubah di sini.'
+                        : 'Pilih rute, detail perjalanan terisi sendiri.')
                     ->icon(Heroicon::OutlinedUser)
                     ->columns(2)
                     ->schema([
@@ -40,7 +45,8 @@ class CostShareForm
                             )
                             ->searchable()
                             ->preload()
-                            ->required(),
+                            ->required()
+                            ->disabled($fromBooking),
                         Select::make('ride_id')
                             ->label('Rute')
                             ->relationship('ride', 'origin_label')
@@ -50,6 +56,7 @@ class CostShareForm
                             ->searchable()
                             ->preload()
                             ->required()
+                            ->disabled($fromBooking)
                             ->live()
                             ->afterStateUpdated(function (Get $get, Set $set): void {
                                 $ride = Ride::find($get('ride_id'));
@@ -65,33 +72,31 @@ class CostShareForm
                             }),
                     ]),
                 Section::make('Detail perjalanan')
-                    ->description('Terisi otomatis dari rute. Ubah kalau ada yang beda.')
+                    ->description(fn (?CostShare $record) => $fromBooking($record)
+                        ? 'Kamu bisa mengatur ongkos dan jumlah penumpangnya.'
+                        : 'Terisi otomatis dari rute. Ubah kalau ada yang beda.')
                     ->icon(Heroicon::OutlinedMap)
                     ->columns(2)
                     ->schema([
                         TextInput::make('driver_name')
                             ->label('Nama pengemudi')
                             ->required()
+                            ->disabled($fromBooking)
                             ->maxLength(255),
                         DatePicker::make('trip_date')
                             ->label('Tanggal perjalanan')
-                            ->required(),
+                            ->required()
+                            ->disabled($fromBooking),
                         TextInput::make('origin')
                             ->label('Asal')
                             ->required()
+                            ->disabled($fromBooking)
                             ->maxLength(255),
                         TextInput::make('destination')
                             ->label('Tujuan')
                             ->required()
+                            ->disabled($fromBooking)
                             ->maxLength(255),
-                        Select::make('trip_status')
-                            ->label('Status perjalanan')
-                            ->options([
-                                CostShare::TRIP_SCHEDULED => 'Dijadwalkan',
-                                CostShare::TRIP_COMPLETED => 'Selesai',
-                            ])
-                            ->default(CostShare::TRIP_SCHEDULED)
-                            ->required(),
                         TextInput::make('fare_per_person')
                             ->label('Ongkos per orang')
                             ->prefix('Rp')

@@ -6,11 +6,10 @@ use App\Models\CostShare;
 use App\Services\CompleteCostShareTrip;
 use App\Services\PushNotifier;
 use Filament\Actions\Action;
-use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
-use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Notifications\Notification;
+use Filament\Resources\Pages\ListRecords;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -90,6 +89,7 @@ class CostSharesTable
             ->recordActions([
                 // Perjalanan selesai: ongkos bisa dibayar dan pengemudi bisa dinilai.
                 Action::make('markCompleted')
+                    ->after(fn (ListRecords $livewire) => $livewire->dispatch('refresh-sidebar'))
                     ->label('Tandai selesai')
                     ->icon(Heroicon::OutlinedFlag)
                     ->color('gray')
@@ -111,6 +111,7 @@ class CostSharesTable
                 // Satu-satunya cara payment_status pindah ke confirmed; tidak
                 // ada di form supaya admin tidak mengubahnya secara bebas.
                 Action::make('confirmPayment')
+                    ->after(fn (ListRecords $livewire) => $livewire->dispatch('refresh-sidebar'))
                     ->label('Konfirmasi')
                     ->tooltip('Konfirmasi pembayaran sudah diterima pengemudi')
                     ->icon(Heroicon::OutlinedCheckCircle)
@@ -137,14 +138,9 @@ class CostSharesTable
                     }),
                 EditAction::make()->label('Ubah'),
             ])
-            ->toolbarActions([
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                ]),
-            ])
             ->emptyStateIcon(Heroicon::OutlinedBanknotes)
             ->emptyStateHeading('Tidak ada ongkos di sini')
-            ->emptyStateDescription('Ongkos muncul setelah perjalanan penumpang dicatat.')
+            ->emptyStateDescription('Ongkos muncul sendiri setelah pesanan diterima. Catat manual hanya untuk perjalanan di luar aplikasi.')
             ->emptyStateActions([
                 CreateAction::make()->label('Catat ongkos')->icon(Heroicon::OutlinedPlus),
             ]);

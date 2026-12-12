@@ -4,7 +4,10 @@ namespace App\Filament\Resources\Rides\Pages;
 
 use App\Filament\Resources\Rides\RideResource;
 use App\Filament\Resources\Rides\Schemas\RideForm;
+use App\Models\Ride;
+use App\Models\Trip;
 use Filament\Actions\DeleteAction;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 
 class EditRide extends EditRecord
@@ -35,7 +38,17 @@ class EditRide extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            DeleteAction::make(),
+            DeleteAction::make()
+                ->before(function (Ride $record, DeleteAction $action): void {
+                    if (Trip::where('ride_id', $record->id)->exists()) {
+                        Notification::make()
+                            ->title('Rute ini sudah punya perjalanan')
+                            ->body('Riwayat penumpang masih membutuhkannya. Matikan "Tampilkan di aplikasi" untuk menyembunyikannya.')
+                            ->warning()
+                            ->send();
+                        $action->cancel();
+                    }
+                }),
         ];
     }
 }

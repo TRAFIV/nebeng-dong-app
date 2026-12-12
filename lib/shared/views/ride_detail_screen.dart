@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:praktikum_mobile/shared/models/ride_trip.dart';
 import 'package:praktikum_mobile/shared/models/ride.dart';
 import 'package:praktikum_mobile/shared/models/vehicle_kind.dart';
 import 'package:praktikum_mobile/shared/viewmodels/ride_detail_view_model.dart';
@@ -19,9 +20,12 @@ import 'package:praktikum_mobile/shared/maps/widgets/route_endpoints.dart';
 /// Info Tebengan: peta, jam dan rute, kursi/ongkos/kendaraan, pengemudi,
 /// lalu tombol untuk membuka Ajukan Tebengan (FR-04, FR-05, FR-09).
 class RideDetailScreen extends StatefulWidget {
-  const RideDetailScreen({super.key, required this.ride});
+  const RideDetailScreen({super.key, required this.ride, this.tripDate});
 
   final Ride ride;
+
+  /// Tanggal yang dicari penumpang; diteruskan ke Ajukan Tebengan.
+  final DateTime? tripDate;
 
   @override
   State<RideDetailScreen> createState() => _RideDetailScreenState();
@@ -50,7 +54,7 @@ class _RideDetailScreenState extends State<RideDetailScreen> {
     final result = await Navigator.pushNamed<Object?>(
       context,
       AppRoutes.ajukanTebengan,
-      arguments: _viewModel.ride,
+      arguments: RideTrip(ride: _viewModel.ride, date: widget.tripDate),
     );
 
     if (!mounted) return;

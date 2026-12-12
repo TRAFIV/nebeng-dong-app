@@ -16,10 +16,10 @@ use Illuminate\Support\Carbon;
 class RideController extends Controller
 {
     /**
-     * GET /api/v1/rides[?date=YYYY-MM-DD] — rute aktif yang masih punya kursi,
-     * opsional hanya yang jalan pada tanggal itu. Pencocokan "searah" dihitung
-     * aplikasi, jadi semua jalur dikirim. Sisa kursi belum per tanggal
-     * (menunggu tabel pesanan).
+     * GET /api/v1/rides[?date=YYYY-MM-DD] — rute aktif yang jalan dan masih
+     * punya kursi pada tanggal itu. Tanpa `date`, sisa kursi dihitung untuk
+     * tanggal jalan terdekat tiap rute. Pencocokan "searah" dihitung aplikasi,
+     * jadi semua jalur dikirim.
      */
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -28,15 +28,20 @@ class RideController extends Controller
             ['date.date_format' => 'Tanggal harus berformat TTTT-BB-HH, contoh 2026-11-25.'],
         );
 
+        $date = isset($validated['date'])
+            ? Carbon::createFromFormat('Y-m-d', $validated['date'])->startOfDay()
+            : null;
+
         $rides = Ride::query()
             ->offered()
-            ->when(
-                $validated['date'] ?? null,
-                fn ($query, string $date) => $query->runsOn(Carbon::createFromFormat('Y-m-d', $date)),
-            )
+            ->when($date, fn ($query) => $query->runsOn($date))
             ->with('driver')
             ->orderBy('departure_time')
-            ->get();
+            ->get()
+            // Hanya mengisi nilai untuk jawaban API, tidak disimpan.
+            ->each(fn (Ride $ride) => $ride->seats_available = $ride->seatsLeftOn($date ?? $ride->nextRunDate()))
+            ->filter(fn (Ride $ride) => $ride->seats_available > 0)
+            ->values();
 
         return RideResource::collection($rides);
     }

@@ -24,9 +24,20 @@ class RemoteRideRepository extends RideRepository {
 
   /// [simulateError] hanya untuk latihan dengan data lokal dan diabaikan di sini.
   @override
-  Future<List<Ride>> fetchRides({bool simulateError = false}) async {
-    final json = await _api.get('rides');
+  Future<List<Ride>> fetchRides({
+    DateTime? date,
+    bool simulateError = false,
+  }) async {
+    final json = await _api.get(
+      'rides',
+      query: date == null ? null : {'date': _apiDate(date)},
+    );
     _rides = List.unmodifiable(parseResponse(json, ridesFromJson));
     return _rides;
   }
+
+  static String _apiDate(DateTime date) =>
+      '${date.year.toString().padLeft(4, '0')}-'
+      '${date.month.toString().padLeft(2, '0')}-'
+      '${date.day.toString().padLeft(2, '0')}';
 }

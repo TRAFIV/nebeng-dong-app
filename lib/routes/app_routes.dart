@@ -14,6 +14,7 @@ import 'package:praktikum_mobile/features/costs/views/cost_history_screen.dart';
 import 'package:praktikum_mobile/features/costs/views/cost_share_screen.dart';
 import 'package:praktikum_mobile/features/auth/views/login_screen.dart';
 import 'package:praktikum_mobile/shared/models/ride.dart';
+import 'package:praktikum_mobile/shared/models/ride_trip.dart';
 import 'package:praktikum_mobile/shared/views/not_found_screen.dart';
 import 'package:praktikum_mobile/shared/views/passenger_shell_screen.dart';
 import 'package:praktikum_mobile/shared/views/ride_detail_screen.dart';
@@ -60,13 +61,13 @@ abstract final class AppRoutes {
         return null;
       case detail:
         final arguments = settings.arguments;
-        if (arguments is Ride) {
-          return MaterialPageRoute<void>(
-            builder: (_) => RideDetailScreen(ride: arguments),
-            settings: settings,
-          );
-        }
-        return null;
+        final trip = _rideTrip(arguments);
+        if (trip == null) return null;
+        return MaterialPageRoute<void>(
+          builder: (_) =>
+              RideDetailScreen(ride: trip.ride, tripDate: trip.date),
+          settings: settings,
+        );
       case pesananSaya:
         // Argumen opsional: Ride untuk langsung membuka AjukanTebengan.
         final args = settings.arguments;
@@ -77,14 +78,14 @@ abstract final class AppRoutes {
         );
       case ajukanTebengan:
         final arguments = settings.arguments;
-        if (arguments is Ride) {
-          // Return type Booking? agar Navigator.pop(context, booking) diterima pemanggil.
-          return MaterialPageRoute<Booking>(
-            builder: (_) => AjukanTebenganScreen(ride: arguments),
-            settings: settings,
-          );
-        }
-        return null;
+        final trip = _rideTrip(arguments);
+        if (trip == null) return null;
+        // Return type Booking? agar Navigator.pop(context, booking) diterima pemanggil.
+        return MaterialPageRoute<Booking>(
+          builder: (_) =>
+              AjukanTebenganScreen(ride: trip.ride, initialTripDate: trip.date),
+          settings: settings,
+        );
       case detailPesanan:
         final arguments = settings.arguments;
         if (arguments is Booking) {
@@ -121,6 +122,13 @@ abstract final class AppRoutes {
         return null;
     }
   }
+
+  /// Info/Ajukan Tebengan menerima [RideTrip] atau [Ride] tanpa tanggal.
+  static RideTrip? _rideTrip(Object? arguments) => switch (arguments) {
+    final RideTrip trip => trip,
+    final Ride ride => RideTrip(ride: ride),
+    _ => null,
+  };
 
   /// `Never` cocok dengan `Route<T?>` apa pun, sehingga 404 tetap tampil saat
   /// pemanggil memakai `pushNamed<T>` bertipe. Hasil baliknya selalu `null`.

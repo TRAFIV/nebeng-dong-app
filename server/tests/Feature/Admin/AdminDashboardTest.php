@@ -5,6 +5,7 @@ namespace Tests\Feature\Admin;
 use App\Filament\Resources\Drivers\Pages\CreateDriver;
 use App\Filament\Resources\Drivers\Pages\EditDriver;
 use App\Filament\Widgets\ActionQueueWidget;
+use App\Models\Booking;
 use App\Models\CostShare;
 use App\Models\Driver;
 use App\Models\Ride;
@@ -44,6 +45,7 @@ class AdminDashboardTest extends TestCase
 
         Livewire::test(ActionQueueWidget::class)->assertSee('Semua beres');
 
+        Booking::factory()->count(3)->create();
         CostShare::factory()->for(Ride::factory())->awaitingConfirmation()->count(2)->create();
         CostShare::factory()->for(Ride::factory())->create(['trip_date' => now()->subDays(2)]);
         Ride::factory()->full()->create();
@@ -51,6 +53,7 @@ class AdminDashboardTest extends TestCase
         Ride::factory()->full()->create(['is_active' => false]);
 
         Livewire::test(ActionQueueWidget::class)
+            ->assertSee('3 pesanan menunggu jawaban')
             ->assertSee('2 pembayaran menunggu konfirmasi')
             ->assertSee('1 perjalanan belum ditandai selesai')
             ->assertSee('1 rute kursinya habis')

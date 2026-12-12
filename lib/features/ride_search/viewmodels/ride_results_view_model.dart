@@ -127,7 +127,10 @@ class RideResultsViewModel extends ViewModel {
     _errorMessage = '';
     publish();
     try {
-      final rides = await repository.fetchRides(simulateError: simulateError);
+      final rides = await repository.fetchRides(
+        date: request.date,
+        simulateError: simulateError,
+      );
       if (isDisposed || generation != _generation) return;
       _rides = List.of(rides);
       _rematch();

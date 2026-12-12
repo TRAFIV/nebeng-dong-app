@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Booking;
 use App\Models\Driver;
 use App\Models\Ride;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -34,9 +35,13 @@ class RideFactory extends Factory
         ];
     }
 
+    /** Semua kursi pada tanggal jalan terdekat sudah dipesan dan diterima. */
     public function full(): static
     {
-        return $this->state(['seats_available' => 0]);
+        return $this->afterCreating(fn (Ride $ride) => Booking::factory()->for($ride)->accepted()->create([
+            'trip_date' => $ride->nextRunDate()->toDateString(),
+            'seats' => $ride->seat_capacity,
+        ]));
     }
 
     public function inactive(): static

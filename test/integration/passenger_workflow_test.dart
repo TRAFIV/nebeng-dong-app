@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:praktikum_mobile/features/ride_search/data/fixtures/demo_rides.dart';
+import 'package:praktikum_mobile/shared/models/ride_trip.dart';
+import 'package:praktikum_mobile/features/booking/views/ajukan_tebengan_screen.dart';
 import 'package:praktikum_mobile/routes/app_routes.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -90,6 +93,41 @@ void main() {
     expect(find.text('Info Tebengan'), findsOneWidget);
     final button = find.widgetWithText(FilledButton, 'Ikut Nebeng!');
     expect(tester.widget<FilledButton>(button).onPressed, isNotNull);
+  });
+
+  testWidgets('Tanggal yang dicari terbawa sampai Ajukan Tebengan', (
+    tester,
+  ) async {
+    // Jam tes: Selasa 24 November 2026; yang dicari Kamis 26 November.
+    final date = DateTime(2026, 11, 26);
+    await pumpTestWidget(
+      tester,
+      MaterialApp(
+        theme: AppTheme.light,
+        onGenerateRoute: AppRoutes.onGenerateRoute,
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => Navigator.pushNamed(
+              context,
+              AppRoutes.detail,
+              arguments: RideTrip(ride: demoRides.first, date: date),
+            ),
+            child: const Text('Buka'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Buka'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Ikut Nebeng!'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ikut Nebeng!'));
+    await tester.pumpAndSettle();
+
+    final form = tester.widget<AjukanTebenganScreen>(
+      find.byType(AjukanTebenganScreen),
+    );
+    expect(form.initialTripDate, date);
   });
 
   testWidgets('Hasil menangani loading, kosong dan error', (tester) async {

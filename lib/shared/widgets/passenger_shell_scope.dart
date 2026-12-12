@@ -39,11 +39,18 @@ class PassengerShellScope extends InheritedWidget {
   ///
   /// Mengembalikan `false` bila tidak ada shell (mis. layar dibuka langsung di
   /// test); pemanggil kemudian memakai named route seperti sebelumnya.
-  static bool openTab(BuildContext context, PassengerTab tab) {
+  ///
+  /// [refresh] memuat ulang isi tab itu dari server.
+  static bool openTab(
+    BuildContext context,
+    PassengerTab tab, {
+    bool refresh = false,
+  }) {
     final viewModel = maybeOf(context);
     if (viewModel == null) return false;
     Navigator.of(context).popUntil((route) => route.isFirst);
     viewModel.select(tab);
+    if (refresh) viewModel.refresh([tab]);
     return true;
   }
 

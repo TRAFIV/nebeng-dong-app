@@ -4,9 +4,7 @@ namespace App\Filament\Resources\Rides\Tables;
 
 use App\Models\Driver;
 use App\Models\Ride;
-use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
-use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -39,16 +37,18 @@ class RidesTable
                     ->label('Cabut')
                     ->icon(Heroicon::OutlinedClock)
                     ->sortable(),
-                TextColumn::make('seats_available')
+                TextColumn::make('seats_left')
                     ->label('Sisa kursi')
+                    ->tooltip('Dihitung dari pesanan yang diterima pada tanggal jalan terdekat')
                     ->badge()
+                    ->state(fn (Ride $record) => $record->seatsLeftOn($record->nextRunDate()))
                     ->formatStateUsing(fn (int $state, Ride $record) => $state === 0 ? 'Habis' : "{$state} dari {$record->seat_capacity}")
+                    ->description(fn (Ride $record) => $record->nextRunDate()->translatedFormat('D, d M'))
                     ->color(fn (int $state) => match (true) {
                         $state === 0 => 'danger',
                         $state === 1 => 'warning',
                         default => 'success',
-                    })
-                    ->sortable(),
+                    }),
                 TextColumn::make('fare_per_person')
                     ->label('Ongkos')
                     ->formatStateUsing(fn (int $state) => $state === 0
@@ -76,11 +76,6 @@ class RidesTable
             ])
             ->recordActions([
                 EditAction::make()->label('Ubah'),
-            ])
-            ->toolbarActions([
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                ]),
             ])
             ->emptyStateIcon(Heroicon::OutlinedMap)
             ->emptyStateHeading('Belum ada rute di sini')

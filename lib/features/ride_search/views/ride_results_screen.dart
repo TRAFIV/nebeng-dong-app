@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:praktikum_mobile/shared/models/ride_trip.dart';
 import 'package:praktikum_mobile/core/app_clock.dart';
 import 'package:praktikum_mobile/core/di/ride_repository_scope.dart';
 import 'package:praktikum_mobile/features/ride_search/data/local_ride_repository.dart';
@@ -366,7 +367,10 @@ class _RideResultsScreenState extends State<RideResultsScreen> {
                         onTap: () => Navigator.pushNamed(
                           context,
                           AppRoutes.detail,
-                          arguments: item.ride,
+                          arguments: RideTrip(
+                            ride: item.ride,
+                            date: _viewModel.request.date,
+                          ),
                         ),
                       ),
                   ],

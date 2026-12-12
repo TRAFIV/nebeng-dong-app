@@ -2,8 +2,10 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Resources\Bookings\BookingResource;
 use App\Filament\Resources\CostShares\CostShareResource;
 use App\Filament\Resources\Rides\RideResource;
+use App\Models\Booking;
 use App\Models\CostShare;
 use App\Models\Ride;
 use Filament\Widgets\Widget;
@@ -30,6 +32,17 @@ class ActionQueueWidget extends Widget
     {
         $items = [];
 
+        $waiting = Booking::where('status', Booking::STATUS_WAITING)->count();
+        if ($waiting > 0) {
+            $items[] = [
+                'icon' => '🙋',
+                'title' => "{$waiting} pesanan menunggu jawaban",
+                'hint' => 'Penumpang menunggu kabar. Tanyakan ke pengemudi, lalu terima atau tolak.',
+                'action' => 'Jawab pesanan',
+                'url' => BookingResource::getUrl('index', ['activeTab' => 'menunggu']),
+            ];
+        }
+
         $awaiting = CostShare::where('payment_status', CostShare::PAYMENT_AWAITING_CONFIRMATION)->count();
         if ($awaiting > 0) {
             $items[] = [
@@ -54,12 +67,12 @@ class ActionQueueWidget extends Widget
             ];
         }
 
-        $full = Ride::where('is_active', true)->where('seats_available', 0)->count();
+        $full = count(Ride::fullOnNextRunIds());
         if ($full > 0) {
             $items[] = [
                 'icon' => '💺',
                 'title' => "{$full} rute kursinya habis",
-                'hint' => 'Rute ini tidak muncul di hasil pencarian penumpang.',
+                'hint' => 'Untuk tanggal jalan terdekat, jadi tidak muncul di pencarian tanggal itu.',
                 'action' => 'Lihat rute',
                 'url' => RideResource::getUrl('index', ['activeTab' => 'penuh']),
             ];

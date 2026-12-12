@@ -65,6 +65,30 @@ class Ride extends Model
             || in_array($date->dayOfWeekIso, $this->schedule_days, true);
     }
 
+    /** Tanggal jalan terdekat mulai hari ini; acuan bila tanggal tidak dipilih. */
+    public function nextRunDate(): CarbonInterface
+    {
+        $date = Carbon::today();
+        for ($i = 0; $i < 7 && ! $this->runsOnDate($date); $i++) {
+            $date = $date->copy()->addDay();
+        }
+
+        return $date;
+    }
+
+    /**
+     * ID rute aktif yang kursinya habis pada tanggal jalan terdekat, untuk
+     * tab "Kursi habis" dan Beranda admin.
+     *
+     * @return list<int>
+     */
+    public static function fullOnNextRunIds(): array
+    {
+        return self::where('is_active', true)->get()
+            ->filter(fn (Ride $ride) => $ride->seatsLeftOn($ride->nextRunDate()) === 0)
+            ->modelKeys();
+    }
+
     /** Label jadwal selalu mengikuti hari yang dicentang admin. */
     protected static function booted(): void
     {
@@ -84,10 +108,14 @@ class Ride extends Model
             ->orWhereJsonContains('schedule_days', $date->dayOfWeekIso));
     }
 
-    /** Rute yang ditawarkan ke penumpang: aktif dan masih ada kursi. */
+    /**
+     * Rute yang ditawarkan ke penumpang. Sisa kursi tidak disaring di sini
+     * karena bergantung tanggal: pakai [seatsLeftOn]. Kolom `seats_available`
+     * adalah angka manual lama dan tidak dipakai lagi.
+     */
     public function scopeOffered(Builder $query): void
     {
-        $query->where('is_active', true)->where('seats_available', '>', 0);
+        $query->where('is_active', true);
     }
 
     protected function casts(): array
