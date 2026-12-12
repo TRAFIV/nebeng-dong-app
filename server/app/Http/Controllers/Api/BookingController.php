@@ -104,6 +104,16 @@ class BookingController extends Controller
             ]);
         }
 
+        if (isset($validated['pickup_lat'], $validated['pickup_lng'])) {
+            $meters = $ride->metersFromRoute((float) $validated['pickup_lat'], (float) $validated['pickup_lng']);
+            if ($meters > Ride::PICKUP_MAX_METERS) {
+                throw ValidationException::withMessages([
+                    'pickup_location' => 'Titik jemput terlalu jauh dari jalur tebengan. Pilih yang maksimal '
+                        .Ride::PICKUP_MAX_METERS.' m dari jalurnya, ya.',
+                ]);
+            }
+        }
+
         $seats = (int) ($validated['seats'] ?? 1);
         if ($seats > $ride->seat_capacity) {
             throw ValidationException::withMessages([

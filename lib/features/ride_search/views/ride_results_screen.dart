@@ -370,6 +370,7 @@ class _RideResultsScreenState extends State<RideResultsScreen> {
                           arguments: RideTrip(
                             ride: item.ride,
                             date: _viewModel.request.date,
+                            pickup: _viewModel.request.origin,
                           ),
                         ),
                       ),

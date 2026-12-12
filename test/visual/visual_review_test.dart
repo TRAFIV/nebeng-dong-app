@@ -115,6 +115,16 @@ void main() {
         service: mapService,
         initialLocation: khatibPlace,
       ),
+      '16-titik-jemput-jauh': LocationPickerScreen(
+        title: 'Pilih Titik Jemput',
+        service: mapService,
+        geography: demoRides.first.geography,
+        initialLocation: const MapLocation(
+          label: 'Bandara',
+          address: 'Bandara Minangkabau',
+          point: GeoPoint(-0.7869, 100.2806),
+        ),
+      ),
       '11-hasil-loading': RideResultsScreen(
         request: request,
         repository: loadingRepository,

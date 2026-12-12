@@ -80,6 +80,25 @@ class BookingRulesTest extends TestCase
         $this->assertSame('2026-12-16', $ride->nextRunDate()->toDateString());
     }
 
+    public function test_pickup_must_be_close_to_the_drivers_route(): void
+    {
+        $ride = $this->ride();
+        Sanctum::actingAs($this->passenger());
+        $book = fn (float $lat, float $lng) => $this->postJson('/api/v1/bookings', [
+            'ride_id' => $ride->id, 'trip_date' => '2026-12-16', 'pickup_location' => 'Halte',
+            'pickup_lat' => $lat, 'pickup_lng' => $lng,
+        ]);
+
+        // Paris, lalu ± 1 km di utara titik awal jalur.
+        foreach ([[48.8566, 2.3522], [-0.9009, 100.3548088]] as [$lat, $lng]) {
+            $book($lat, $lng)->assertUnprocessable()
+                ->assertJsonPath('errors.pickup_location.0', 'Titik jemput terlalu jauh dari jalur tebengan. Pilih yang maksimal 500 m dari jalurnya, ya.');
+        }
+        $this->assertSame(0, Booking::count());
+        // ± 300 m dari titik awal masih boleh.
+        $book(-0.9072, 100.3548088)->assertCreated();
+    }
+
     public function test_accept_button_is_off_when_seats_are_gone_or_the_ride_left(): void
     {
         $this->actingAs($this->admin());

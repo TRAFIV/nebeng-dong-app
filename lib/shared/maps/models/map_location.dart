@@ -54,6 +54,10 @@ class MapLocation {
   );
 }
 
+/// Jarak terjauh titik jemput/turun dari jalur tebengan, dipakai pencarian,
+/// pemilih titik jemput, dan server (`Ride::PICKUP_MAX_METERS`).
+const routeCorridorMeters = 500.0;
+
 class RoadRoute {
   RoadRoute({
     required Iterable<GeoPoint> points,
@@ -71,6 +75,36 @@ class RoadRoute {
   final List<GeoPoint> points;
   final double distanceMeters;
   final double durationSeconds;
+
+  /// Jarak lurus (meter) [target] ke bagian jalur yang paling dekat.
+  double distanceTo(GeoPoint target) {
+    const scale = 6371000 * math.pi / 180;
+    final lonScale = scale * math.cos(target.latitude * math.pi / 180);
+    var nearest = double.infinity;
+    for (var i = 0; i < points.length - 1; i++) {
+      final ax = (points[i].longitude - target.longitude) * lonScale;
+      final ay = (points[i].latitude - target.latitude) * scale;
+      final bx = (points[i + 1].longitude - target.longitude) * lonScale;
+      final by = (points[i + 1].latitude - target.latitude) * scale;
+      final dx = bx - ax;
+      final dy = by - ay;
+      final squared = dx * dx + dy * dy;
+      final t = squared == 0
+          ? 0.0
+          : (-(ax * dx + ay * dy) / squared).clamp(0.0, 1.0);
+      final x = ax + t * dx;
+      final y = ay + t * dy;
+      nearest = math.min(nearest, math.sqrt(x * x + y * y));
+    }
+    // Bidang datar hanya teliti untuk jarak dekat; sejauh ini cukup ke titik
+    // jalur terdekat di permukaan bumi.
+    if (nearest > 50000) {
+      return points.map(target.distanceTo).reduce(math.min);
+    }
+    return nearest;
+  }
+
+  bool isNear(GeoPoint target) => distanceTo(target) <= routeCorridorMeters;
 }
 
 /// Lokasi dan geometry satu paket, supaya nama baru tidak memakai jalur lama.

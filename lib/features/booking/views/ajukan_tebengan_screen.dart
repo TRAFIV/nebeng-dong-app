@@ -27,13 +27,15 @@ class AjukanTebenganScreen extends StatefulWidget {
     super.key,
     required this.ride,
     this.repository,
-    this.initialPickup = '',
+    this.initialPickup,
     this.initialTripDate,
   });
 
   final Ride ride;
   final BookingRepository? repository;
-  final String initialPickup;
+
+  /// "Dari" hasil pencarian; dipakai bila dekat jalur tebengan ini.
+  final MapLocation? initialPickup;
   final DateTime? initialTripDate;
 
   @override
@@ -53,7 +55,7 @@ class _AjukanTebenganScreenState extends State<AjukanTebenganScreen> {
   @override
   void initState() {
     super.initState();
-    _pickupController = TextEditingController(text: widget.initialPickup);
+    _pickupController = TextEditingController();
     _noteController = TextEditingController();
   }
 
@@ -70,7 +72,9 @@ class _AjukanTebenganScreenState extends State<AjukanTebenganScreen> {
       ride: widget.ride,
       repository: _repository,
       initialTripDate: widget.initialTripDate,
+      initialPickup: widget.initialPickup,
     );
+    _fillPickupText(_viewModel.pickupPin);
     _initialized = true;
   }
 
@@ -83,6 +87,12 @@ class _AjukanTebenganScreenState extends State<AjukanTebenganScreen> {
       if (_ownsRepository) _repository.dispose();
     }
     super.dispose();
+  }
+
+  void _fillPickupText(MapLocation? pin) {
+    if (pin == null) return;
+    final address = pin.address.trim();
+    _pickupController.text = address.isNotEmpty ? address : pin.label.trim();
   }
 
   Future<void> _pickOnMap() async {
@@ -98,17 +108,13 @@ class _AjukanTebenganScreenState extends State<AjukanTebenganScreen> {
             service: service,
             initialLocation:
                 _viewModel.pickupPin ?? widget.ride.geography?.origin,
+            geography: widget.ride.geography,
           ),
         ),
       );
       if (!mounted || picked == null) return;
       _viewModel.setPickupPin(picked);
-      final text = picked.address.trim().isNotEmpty
-          ? picked.address.trim()
-          : picked.label.trim();
-      if (text.isNotEmpty) {
-        _pickupController.text = text;
-      }
+      _fillPickupText(picked);
     } finally {
       ownedService?.close();
     }
@@ -229,7 +235,7 @@ class _AjukanTebenganScreenState extends State<AjukanTebenganScreen> {
                     ),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
-                    'Pilih yang dekat jalur tebengan ${ride.driverName}.',
+                    'Maksimal 500 m dari jalur tebengan ${ride.driverName}.',
                     style: AppTextStyles.caption,
                   ),
                   const SizedBox(height: AppSpacing.md),

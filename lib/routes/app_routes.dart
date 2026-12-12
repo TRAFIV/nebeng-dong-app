@@ -67,8 +67,11 @@ abstract final class AppRoutes {
         final trip = _rideTrip(arguments);
         if (trip == null) return null;
         return MaterialPageRoute<void>(
-          builder: (_) =>
-              RideDetailScreen(ride: trip.ride, tripDate: trip.date),
+          builder: (_) => RideDetailScreen(
+            ride: trip.ride,
+            tripDate: trip.date,
+            pickup: trip.pickup,
+          ),
           settings: settings,
         );
       case pesananSaya:
@@ -85,8 +88,11 @@ abstract final class AppRoutes {
         if (trip == null) return null;
         // Return type Booking? agar Navigator.pop(context, booking) diterima pemanggil.
         return MaterialPageRoute<Booking>(
-          builder: (_) =>
-              AjukanTebenganScreen(ride: trip.ride, initialTripDate: trip.date),
+          builder: (_) => AjukanTebenganScreen(
+            ride: trip.ride,
+            initialTripDate: trip.date,
+            initialPickup: trip.pickup,
+          ),
           settings: settings,
         );
       case detailPesanan:

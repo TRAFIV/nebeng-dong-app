@@ -21,12 +21,16 @@ class OpenStreetMapView extends StatefulWidget {
     this.selected,
     this.geography,
     this.onTap,
+    this.corridorMeters,
   });
   final MapController? controller;
   final GeoPoint center;
   final GeoPoint? selected;
   final RideGeography? geography;
   final ValueChanged<GeoPoint>? onTap;
+
+  /// Bila diisi, area sejauh ini dari jalur diwarnai (titik jemput yang boleh).
+  final double? corridorMeters;
   @override
   State<OpenStreetMapView> createState() => _OpenStreetMapViewState();
 }
@@ -154,6 +158,15 @@ class _OpenStreetMapViewState extends State<OpenStreetMapView> {
                     if (geography != null)
                       PolylineLayer(
                         polylines: [
+                          if (widget.corridorMeters case final meters?)
+                            Polyline(
+                              points: geography.route.points
+                                  .map(mapLatLng)
+                                  .toList(),
+                              color: AppColors.brand.withValues(alpha: 0.16),
+                              strokeWidth: meters * 2,
+                              useStrokeWidthInMeter: true,
+                            ),
                           Polyline(
                             points: geography.route.points
                                 .map(mapLatLng)

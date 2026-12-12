@@ -13,6 +13,7 @@ class AjukanTebenganViewModel extends ViewModel {
     required this.ride,
     required this.repository,
     DateTime? initialTripDate,
+    MapLocation? initialPickup,
     DateTime? today,
   }) {
     final base = _dateOnly(today ?? AppClock.today());
@@ -29,12 +30,19 @@ class AjukanTebenganViewModel extends ViewModel {
         orElse: () => availableDates.first,
       );
     }
+    if (initialPickup != null && isPickupNear(initialPickup)) {
+      _pickupPin = initialPickup;
+    }
     repository.addListener(publish);
   }
 
   /// Sudah punya pesanan aktif di tebengan dan tanggal ini; server menolak
   /// pesanan ganda, jadi tanggalnya tidak bisa dipilih lagi.
   bool isBooked(DateTime date) => repository.hasActiveBooking(ride.id, date);
+
+  /// Titik jemput harus dekat jalur; jalur yang tidak diketahui tidak dibatasi.
+  bool isPickupNear(MapLocation place) =>
+      ride.geography?.route.isNear(place.point) ?? true;
 
   bool get canSubmit => !_isSubmitting && !isBooked(_selectedDate);
 
@@ -87,6 +95,10 @@ class AjukanTebenganViewModel extends ViewModel {
     }
     if (value.trim().length < 3) {
       return 'Titik jemput minimal 3 karakter';
+    }
+    // Teks saja tidak bisa dicek letaknya, jadi titiknya wajib ada di peta.
+    if (ride.geography != null && _pickupPin == null) {
+      return 'Tandai titiknya di peta dulu, ya';
     }
     return null;
   }

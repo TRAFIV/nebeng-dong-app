@@ -316,7 +316,11 @@ class _HomeScreenState extends State<HomeScreen> {
   void _openRide(Ride ride) => Navigator.pushNamed(
     context,
     AppRoutes.detail,
-    arguments: RideTrip(ride: ride, date: AppClock.today()),
+    arguments: RideTrip(
+      ride: ride,
+      date: AppClock.today(),
+      pickup: _viewModel.originPlace,
+    ),
   );
 
   @override

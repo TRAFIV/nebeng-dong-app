@@ -32,6 +32,29 @@ class Ride extends Model
         return $this->belongsTo(Driver::class);
     }
 
+    /** Jarak terjauh titik jemput dari jalur; sama dengan `routeCorridorMeters` di aplikasi. */
+    public const PICKUP_MAX_METERS = 500;
+
+    /** Jarak lurus (meter) sebuah titik ke bagian jalur yang paling dekat. */
+    public function metersFromRoute(float $lat, float $lng): float
+    {
+        $points = $this->route_coordinates ?? [];
+        $scale = 6371000 * M_PI / 180;
+        $lngScale = $scale * cos(deg2rad($lat));
+        $nearest = INF;
+        for ($i = 0; $i < count($points) - 1; $i++) {
+            $ax = ($points[$i][0] - $lng) * $lngScale;
+            $ay = ($points[$i][1] - $lat) * $scale;
+            $dx = ($points[$i + 1][0] - $lng) * $lngScale - $ax;
+            $dy = ($points[$i + 1][1] - $lat) * $scale - $ay;
+            $squared = $dx * $dx + $dy * $dy;
+            $t = $squared == 0.0 ? 0.0 : max(0.0, min(1.0, -($ax * $dx + $ay * $dy) / $squared));
+            $nearest = min($nearest, hypot($ax + $t * $dx, $ay + $t * $dy));
+        }
+
+        return $nearest;
+    }
+
     /** @return HasMany<Booking, $this> */
     public function bookings(): HasMany
     {

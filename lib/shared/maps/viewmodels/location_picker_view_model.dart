@@ -3,14 +3,29 @@ import 'dart:async';
 import 'package:praktikum_mobile/core/view_model.dart';
 import 'package:praktikum_mobile/shared/maps/services/open_map_service.dart';
 import 'package:praktikum_mobile/shared/maps/models/map_location.dart';
+import 'package:praktikum_mobile/shared/utils/rupiah_format.dart';
+
+/// "350 m", "3,2 km", "12.480 km".
+String formatDistance(double meters) {
+  if (meters < 1000) return '${(meters / 10).round() * 10} m';
+  final km = meters / 1000;
+  if (km < 100) return '${km.toStringAsFixed(1).replaceAll('.', ',')} km';
+  return '${formatThousands(km.round())} km';
+}
 
 class LocationPickerViewModel extends ViewModel {
-  LocationPickerViewModel({required this.service, MapLocation? initialLocation})
-    : _selected = initialLocation,
-      _address = initialLocation?.address ?? '',
-      _label = initialLocation?.label ?? '';
+  LocationPickerViewModel({
+    required this.service,
+    MapLocation? initialLocation,
+    this.route,
+  }) : _selected = initialLocation,
+       _address = initialLocation?.address ?? '',
+       _label = initialLocation?.label ?? '';
 
   final MapService service;
+
+  /// Jalur tebengan; bila ada, pin harus dekat jalur ini.
+  final RoadRoute? route;
   Timer? _reverseDebounce;
   int _generation = 0;
   bool _resolving = false;
@@ -24,8 +39,22 @@ class LocationPickerViewModel extends ViewModel {
   String get label => _label;
   bool get resolving => _resolving;
   String? get addressError => _addressError;
+
+  /// Alasan pin belum boleh dipakai karena terlalu jauh dari jalur.
+  String? get distanceError {
+    final point = _selected?.point;
+    if (route == null || point == null || route!.isNear(point)) return null;
+    return 'Terlalu jauh dari jalur tebengan '
+        '(± ${formatDistance(route!.distanceTo(point))}). '
+        'Pilih titik di area oranye, maksimal '
+        '${formatDistance(routeCorridorMeters)} dari jalur.';
+  }
+
   bool get canConfirm =>
-      _selected != null && !_resolving && _address.trim().isNotEmpty;
+      _selected != null &&
+      distanceError == null &&
+      !_resolving &&
+      _address.trim().isNotEmpty;
 
   void _invalidate() {
     _reverseDebounce?.cancel();

@@ -25,7 +25,7 @@ abstract final class RouteMatcher {
     RoadRoute route,
     GeoPoint pickup,
     GeoPoint dropoff, {
-    double corridorMeters = 500,
+    double corridorMeters = routeCorridorMeters,
     double nearestToleranceMeters = 100,
   }) {
     if (pickup.distanceTo(dropoff) < 50) return null;

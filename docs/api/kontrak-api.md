@@ -319,7 +319,7 @@ Gagal:
 
 | Kode | Kapan |
 |---|---|
-| 422 | `ride_id` tidak valid/nonaktif, `trip_date` bukan `YYYY-MM-DD`/di masa lalu/> 7 hari ke depan/bukan hari jalan rute (`schedule_days`)/sudah cabut hari ini, `seats` < 1, `pickup_location` kosong/< 3 karakter, `pickup_lat`/`pickup_lng` tidak berpasangan/di luar rentang, atau `note` diisi < 3 / > 200 karakter |
+| 422 | `ride_id` tidak valid/nonaktif, `trip_date` bukan `YYYY-MM-DD`/di masa lalu/> 7 hari ke depan/bukan hari jalan rute (`schedule_days`)/sudah cabut hari ini, `seats` < 1, `pickup_location` kosong/< 3 karakter, `pickup_lat`/`pickup_lng` tidak berpasangan/di luar rentang/lebih dari 500 m dari jalur rute (`errors.pickup_location`), atau `note` diisi < 3 / > 200 karakter |
 | 409 | kursi rute pada `trip_date` tersebut sudah penuh (`Ride::seatsLeftOn($date) < seats`) atau penumpang sudah punya pesanan aktif (`waiting`/`accepted`) untuk `ride_id` dan `trip_date` yang sama |
 
 `POST /bookings/{id}/cancel` (wajib login, pemilik saja, tanpa body): membatalkan
