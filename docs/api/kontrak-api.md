@@ -1,0 +1,350 @@
+# Kontrak REST API Nebeng Dong — DRAF
+
+> Status: **draf untuk disepakati tim**. Konvensi umum, Akun dasar dan Rute
+> sudah dibuat di server (`server/`, Laravel) dan aplikasi (`lib/core/network/`,
+> `RemoteRideRepository`). Bagian modul lain masih kerangka; pemilik modul
+> mengisi bentuk JSON-nya lalu tim menyetujui sebelum server dan aplikasi dibuat.
+> Cara menjalankan server dan menambah endpoint: `server/README.md`.
+
+Keputusan dasar (PROGRESS 3 November 2026):
+
+- Server milik kelompok sendiri, REST + JSON. Data **tidak** dikelola di layanan
+  pihak ketiga (Supabase/Firebase dsb.).
+- Aplikasi mobile hanya role **penumpang**. Tindakan pengemudi (posting rute,
+  terima/tolak, selesaikan perjalanan, konfirmasi pembayaran) dilakukan **admin**
+  lewat panel admin di server.
+- **FCM hanya untuk notifikasi.** Isi notifikasi cukup jenis dan ID; aplikasi
+  mengambil data terbarunya dari REST API.
+
+## 1. Konvensi umum (berlaku untuk semua endpoint)
+
+| Hal | Aturan |
+|---|---|
+| Alamat dasar | `https://<server>/api/v1`, diisi lewat `--dart-define=API_BASE_URL=...` |
+| Format | JSON UTF-8, nama kolom `snake_case` |
+| ID | dikirim sebagai angka atau teks; aplikasi menyimpannya sebagai teks |
+| Waktu | tanggal-waktu ISO 8601 (`2026-11-12T07:30:00+07:00`); jam cabut rute boleh teks `HH.mm` |
+| Uang | rupiah bulat (`int`), tanpa desimal |
+| Koordinat | objek tempat memakai `lat`/`lng`; garis jalur memakai urutan GeoJSON `[lng, lat]` |
+| Login | header `Authorization: Bearer <token>` dari `POST /auth/login` |
+| Sukses | `{"data": ...}`; kode 200/201, atau 204 tanpa isi |
+| Gagal | `{"message": "Pesan untuk pengguna", "errors": {"kolom": ["pesan"]}}` |
+
+Kode status dan artinya di aplikasi (`ApiErrorKind`):
+
+| Kode | Arti | Contoh |
+|---|---|---|
+| 401 | `unauthorized` — belum masuk / token kedaluwarsa | aplikasi kembali ke Login |
+| 403 | `forbidden` — bukan datanya | membuka pesanan orang lain |
+| 404 | `notFound` | pesanan sudah dihapus |
+| 409 | `conflict` — bentrok dengan keadaan data | kursi sudah penuh, rating ganda |
+| 422 | `validation` — isian ditolak; detail di `errors` | titik jemput kosong |
+| 5xx | `server` | server bermasalah |
+
+`message` sebaiknya kalimat Bahasa Indonesia yang ramah, karena aplikasi
+menampilkannya apa adanya.
+
+## 2. Endpoint per modul
+
+| Modul (pemilik) | Metode & alamat | Keterangan |
+|---|---|---|
+| Akun (Duha) | `POST /auth/login` | **sudah ada (dasar)**: `{email, password}` → `{token, user: {id, name, email, role}}`; salah → 422 |
+| | `POST /auth/logout` | **sudah ada**: mencabut token, 204 |
+| | `GET /me` | **sudah ada**: profil penumpang yang masuk |
+| | `POST /devices` | **sudah ada**: `{fcm_token, platform?}` → 204; token ikut akun terakhir yang masuk di HP itu |
+| | `DELETE /devices` | **sudah ada**: `{fcm_token}` → 204; dipanggil sebelum keluar |
+| Rute (Mikail) | `GET /rides[?date=YYYY-MM-DD]` | **sudah ada**: tebengan aktif yang belum penuh, opsional hanya yang jalan di tanggal itu, boleh tanpa login — **bagian 3** |
+| Pesanan (Taris) | `GET /bookings` | pesanan milik penumpang |
+| | `GET /bookings/{id}` | detail satu pesanan |
+| | `POST /bookings` | `{ride_id, trip_date, pickup_location, note?}` — `trip_date` `YYYY-MM-DD`, maks. 7 hari ke depan, harus hari jalan rute |
+| | `POST /bookings/{id}/cancel` | batal sesuai aturan status |
+| Ongkos (Shiddiq) | `GET /cost-shares` | ongkos milik penumpang |
+| | `POST /cost-shares/{id}/declare-payment` | "Sudah bayar"; idempotent |
+| Rating (Duha) | `GET /trips?status=completed` | riwayat perjalanan selesai |
+| | `POST /trips/{id}/rating` | `{score: 1..5, comment}`; 409 bila sudah dinilai |
+| Admin (server) | panel web | posting rute, terima/tolak, selesaikan perjalanan, konfirmasi bayar — tidak dipakai aplikasi mobile |
+
+Daftar status yang disepakati:
+
+- pesanan: `waiting`, `accepted`, `rejected`, `cancelled`
+- pembayaran: `unreported`, `awaiting_confirmation`, `confirmed`
+- perjalanan: `scheduled`, `completed`
+
+## 3. Rute — `GET /rides` (sudah dipakai aplikasi)
+
+Mengembalikan tebengan aktif yang belum penuh. Pencocokan "searah" untuk saat
+ini tetap dihitung di aplikasi (`RouteMatcher`), jadi server cukup mengirim jalur
+lengkap tiap rute.
+
+Parameter opsional `date=YYYY-MM-DD`: hanya rute yang `schedule_days`-nya memuat
+hari itu (rute tanpa daftar hari tidak disaring). Format salah → 422
+`errors.date`. Aplikasi saat ini juga menyaring per tanggal sendiri dan
+menyaring jam ±15 menit dari perkiraan jam lewat titik jemput.
+
+**Belum:** `seats_available` masih satu angka untuk semua tanggal. Setelah tabel
+pesanan ada, sisa kursi dihitung per `trip_date` (kapasitas − pesanan diterima
+di tanggal itu) dan dikirim untuk `date` yang diminta.
+
+```json
+{
+  "data": [
+    {
+      "id": 7,
+      "driver": { "name": "Taris Rafivdean", "rating": 4.8, "trip_count": 32, "vehicle_type": "car" },
+      "origin": {
+        "label": "Jl. Khatib Sulaiman",
+        "address": "Jalan Khatib Sulaiman, Ulak Karang Utara, Padang",
+        "lat": -0.9099249,
+        "lng": 100.3548088
+      },
+      "destination": {
+        "label": "Kampus Unand Limau Manis",
+        "address": "Universitas Andalas, Limau Manis, Padang",
+        "lat": -0.9148733,
+        "lng": 100.4627099
+      },
+      "schedule": "Senin–Jumat",
+      "schedule_days": [1, 2, 3, 4, 5],
+      "departure_time": "07.30",
+      "seat_capacity": 3,
+      "seats_available": 2,
+      "fare_per_person": 5000,
+      "route": {
+        "distance_m": 13400,
+        "duration_s": 1500,
+        "coordinates": [[100.3548088, -0.9099249], [100.4627099, -0.9148733]]
+      }
+    }
+  ]
+}
+```
+
+| Kolom | Tipe | Wajib | Catatan |
+|---|---|---|---|
+| `id` | angka/teks | ya | |
+| `driver.name`, `driver.rating`, `driver.trip_count` | teks, angka, bulat | ya | profil publik saja, tanpa email/HP |
+| `driver.vehicle_type` | `car` / `motor` | ya (server baru) | dipakai filter Mobil/Motor dan gambar kendaraan; motor = 1 penumpang. Aplikasi menebak dari kapasitas bila tidak ada |
+| `origin`, `destination` | objek tempat | ya | `address` boleh tidak ada |
+| `schedule` | teks | ya | label dari hari jalan, contoh `Senin–Jumat`; tidak ditampilkan ke penumpang |
+| `schedule_days` | daftar bulat 1–7 / null | ya (server baru) | hari jalan ISO, 1 = Senin … 7 = Minggu; null = tidak diketahui |
+| `departure_time` | teks `HH.mm` | ya | dipakai filter jam |
+| `seat_capacity`, `seats_available` | bulat | ya | sisa kursi dihitung server (FR-04) |
+| `fare_per_person` | bulat | ya | `0` = ongkos belum diatur, bukan gratis |
+| `route.coordinates` | daftar `[lng, lat]` | ya | minimal 2 titik |
+| `route.distance_m`, `route.duration_s` | angka | ya | jarak > 0 |
+
+Pembaca JSON-nya: `lib/features/ride_search/data/ride_json.dart`.
+
+## 4. Pesanan, Ongkos, Akun, Rating — diisi pemilik modul
+
+Untuk setiap endpoint di bagian 2, pemilik menuliskan contoh JSON dan tabel
+kolom seperti bagian 3, termasuk pesan error yang mungkin (422/409). Setelah
+disetujui, bentuk ini menjadi acuan server dan `*_json.dart` di aplikasi.
+
+### 4.1 Ongkos (Shiddiq) — `GET /cost-shares`, `POST /cost-shares/{id}/declare-payment`
+
+Ongkos satu penumpang untuk satu perjalanan (FR-09–FR-12). `booking_id`
+disiapkan tetapi **belum FK** ke tabel pesanan karena Modul 2 belum punya
+tabelnya; nilainya `null` sampai pesanan bisa memicu pembuatan baris ini
+otomatis. Sampai saat itu, admin membuat baris `cost_shares` manual di panel
+(pilih penumpang dan rute; `driver_name`/`origin`/`destination`/
+`fare_per_person` terisi otomatis dari rute, tetap bisa diubah).
+
+`GET /cost-shares` (wajib login): daftar ongkos milik penumpang yang masuk,
+terbaru dulu. Tidak membaca ongkos penumpang lain.
+
+```json
+{
+  "data": [
+    {
+      "id": 12,
+      "booking_id": null,
+      "ride_id": 7,
+      "driver_name": "Taris Rafivdean",
+      "origin": "Jl. Khatib Sulaiman",
+      "destination": "Kampus Unand Limau Manis",
+      "trip_date": "2026-11-20",
+      "trip_status": "completed",
+      "fare_per_person": 5000,
+      "passenger_count": 3,
+      "payment_status": "awaiting_confirmation",
+      "declared_at": "2026-11-20T09:10:00+07:00",
+      "confirmed_at": null
+    }
+  ]
+}
+```
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| `id` | int | |
+| `booking_id` | int atau `null` | kunci pesanan Modul 2; `null` sampai tersambung |
+| `ride_id` | int | |
+| `driver_name`, `origin`, `destination` | teks | salinan saat baris dibuat, tidak ikut berubah bila rute diedit kemudian |
+| `trip_date` | teks `YYYY-MM-DD` | |
+| `trip_status` | teks | `scheduled` \| `completed` |
+| `fare_per_person` | int atau `null` | `null` = ongkos belum diatur, bukan gratis |
+| `passenger_count` | int atau `null` | jumlah penumpang perjalanan ini, diisi admin; `null` = belum diatur. Total ongkos = `fare_per_person` × `passenger_count`, dihitung di aplikasi |
+| `payment_status` | teks | `unreported` \| `awaiting_confirmation` \| `confirmed` |
+| `declared_at`, `confirmed_at` | teks ISO 8601 atau `null` | |
+
+Pembaca JSON-nya: `lib/features/costs/data/cost_share_json.dart`.
+
+`POST /cost-shares/{id}/declare-payment` (wajib login, pemilik saja): mencatat
+deklarasi "Sudah bayar" di luar aplikasi. **Idempotent**: dipanggil ulang saat
+sudah `awaiting_confirmation` mengembalikan data yang sama (200), bukan error.
+Jawaban sukses mengirim satu objek `CostShare` (bentuk sama seperti di atas,
+tanpa pembungkus daftar).
+
+Gagal:
+
+| Kode | Kapan |
+|---|---|
+| 403 | bukan pemilik baris ongkos itu |
+| 404 | `id` tidak ada |
+| 409 | perjalanan belum selesai, ongkos belum diatur, atau sudah `confirmed` — `message` menjelaskan alasannya dalam Bahasa Indonesia |
+
+### 4.3. Reputasi & Profil (Duha) — GET /me, GET /me/summary, GET /trips, POST /trips/{id}/rating
+
+Status 11 Desember 2026: digabung ke `integrasi` dan dipasang di VPS. Semua endpoint di
+bawah menggunakan bearer token penumpang. Server menentukan pemilik dari
+sesi; ID penumpang yang dikirim klien tidak digunakan sebagai otorisasi.
+
+`GET /me` mengikuti endpoint akun yang sudah ada. Flutter membaca `id`,
+`name`, dan `email`.
+Tombol Keluar menggunakan `POST /auth/logout` dari modul autentikasi;
+respons sukses 204 dan sesi aktif dicabut.
+
+`GET /me/summary`:
+
+```json
+{
+  "data": {
+    "completed_trips": 2,
+    "rated_trips": 1,
+    "total_trip_fare": 10000,
+    "confirmed_paid": 5000,
+    "cost_summary_available": true
+  }
+}
+```
+
+| Kolom | Tipe | Arti |
+|---|---|---|
+| `completed_trips` | integer ≥ 0 | Trip milik penumpang yang sudah selesai |
+| `rated_trips` | integer ≥ 0 | Trip selesai yang sudah diberi rating |
+| `total_trip_fare` | integer rupiah ≥ 0 | Total ongkos trip selesai, **bukan pelunasan** |
+| `confirmed_paid` | integer rupiah ≥ 0 | Jumlah `fare_per_person` dari ongkos milik penumpang yang `payment_status = confirmed` (Modul 3) |
+| `cost_summary_available` | boolean | `true` sejak tersambung ke ongkos (11 Desember 2026); aplikasi baru menampilkan nilai lunas bila `true` |
+
+`GET /trips?status=completed` menerima filter opsional `completed` atau
+`scheduled`. Tanpa filter mengembalikan keduanya. Daftar hanya milik akun
+aktif, diurutkan tanggal dan ID menurun; kosong mengembalikan `data: []`.
+
+```json
+{
+  "data": [{
+    "id": 12,
+    "passenger_id": 3,
+    "driver": {"id": 5, "name": "Taris Rafivdean"},
+    "origin": "Jl. Khatib Sulaiman",
+    "destination": "Kampus Unand",
+    "trip_date": "2026-12-06",
+    "status": "completed",
+    "fare": 5000,
+    "rating": {"score": 4, "comment": "Ramah dan tepat waktu"}
+  }]
+}
+```
+
+`rating` bernilai null sebelum dinilai. `score` integer 1–5, `comment` teks
+maksimal 200 karakter, `trip_date` tanggal `YYYY-MM-DD`, ID server berupa
+integer. Lokasi dan ongkos merupakan snapshot perjalanan.
+
+`POST /trips/12/rating`:
+
+**ID pada URL adalah `trip.id`, bukan `booking.id`.** Respons Booking belum
+terhubung ke trip pada cabang ini. POST rating kedua pada trip yang sama
+menghasilkan 409; bukan sukses berulang seperti deklarasi pembayaran.
+
+```json
+{"score": 4, "comment": "Ramah dan tepat waktu"}
+```
+
+Sukses **200** mengembalikan satu objek trip dalam `data` dengan rating
+tersimpan, bukan daftar. Komentar opsional; null atau kosong disimpan sebagai
+teks kosong. Tidak ada update/delete rating pada tahap ini.
+
+| Status | Kondisi |
+|---|---|
+| 401 | Belum login atau token tidak berlaku |
+| 403 | Akun bukan penumpang |
+| 404 | Trip tidak ditemukan atau bukan milik penumpang |
+| 409 | Trip belum selesai atau sudah dinilai |
+| 422 | Bintang tidak valid, komentar terlalu panjang, atau filter status salah |
+
+Contoh validasi server:
+
+```json
+{"message":"Pilih bintang dulu, ya!","errors":{"score":["Pilih bintang dulu, ya!"]}}
+```
+
+Pembuatan trip dari booking diterima belum terhubung. Usulan ke Taris:
+satu trip per kombinasi penumpang/rute/tanggal, snapshot dibuat server dalam
+transaksi penerimaan booking. Perlu keputusan tim tentang relasi booking dan
+pembatalan sebelum produksi. Admin menyelesaikan trip dari panel, tidak ada
+endpoint mobile untuk menyelesaikannya.
+
+#### 4.3.1. Registrasi perangkat — POST /devices
+
+Memakai fondasi notifikasi bersama (bagian 5): tabel `devices`,
+`POST`/`DELETE /devices`, dan `PushNotifier`. Saat penggabungan
+11 Desember 2026, `POST /devices` versi cabang Duha (tabel
+`passenger_devices`) dilepas supaya hanya ada satu daftar token. Aplikasi
+mendaftarkan token lewat `PushRegistrationViewModel` setelah masuk.
+
+#### 4.3.2. Poin yang perlu disepakati dengan modul lain
+
+1. **Taris — ID penilaian:** usulan menambah `trip_id` nullable dalam respons
+   Booking. Contoh: pesanan `id: 21` menunjuk `trip_id: 12`, sehingga tombol
+   penilaian memanggil `POST /trips/12/rating`. Relasi ini belum diimplementasikan.
+2. **Taris — pembuatan trip:** usulan membuat trip berstatus `scheduled` ketika
+   pesanan diterima. Hubungan booking, pembatalan, dan pembuatan ulang masih
+   perlu disepakati sebelum integrasi.
+3. **Taris dan Shiddiq — penyelesaian:** *jembatan sementara sudah dipasang
+   (11 Desember 2026, Mikail).* Satu aksi admin **Ongkos → Tandai selesai**
+   (`App\Services\CompleteCostShareTrip`) menyelesaikan ongkos sekaligus membuat
+   dan menyelesaikan trip untuk penumpang/rute/tanggal yang sama, lalu mengirim
+   satu notifikasi `cost_share`. Aksi "Selesaikan" di menu Perjalanan dihapus.
+   Setelah pesanan (Taris) ada, pembuatan trip dan ongkos pindah ke "Terima
+   pesanan" dan aksi ini hanya menyelesaikan.
+4. **Shiddiq — rekap pembayaran:** *sudah tersambung.* `confirmed_paid` hanya
+   menjumlahkan ongkos `confirmed`, bukan `awaiting_confirmation`. Ongkos belum
+   diatur (null) dicatat sebagai `trips.fare = 0`. Total ongkos perjalanan tidak
+   berarti total sudah lunas.
+
+Keempat poin tersebut merupakan usulan koordinasi, bukan keputusan tim atau
+bukti bahwa integrasi antarmodul sudah selesai. Nomor 4.3 mengikuti draf tim:
+4.1 Ongkos (Shiddiq) dan 4.2 Pesanan (Taris); isi draf mereka tidak disalin di sini.
+
+## 5. Notifikasi (FCM)
+
+Server mengirim notifikasi saat admin mengubah status, lewat satu pintu bersama
+`App\Services\PushNotifier` (Mikail). Pemilik modul cukup memanggil, di aksi
+admin modulnya:
+
+```php
+app(\App\Services\PushNotifier::class)->send($user, 'booking', $booking->id,
+    'Pesananmu diterima!', 'Siap-siap di titik jemput ya.');
+```
+
+Token yang sudah tidak berlaku dihapus otomatis. Tanpa kunci Firebase
+(`FCM_CREDENTIALS` kosong) notifikasi dilewati dan dicatat di log, fitur lain
+tetap jalan. Isi data cukup:
+
+```json
+{ "type": "booking", "id": "123" }
+```
+
+`type`: `booking`, `cost_share`, `trip`, `summary` (ringkasan berkala FR-16). Aplikasi lalu memuat ulang repository
+terkait dari REST API. Tidak ada data aplikasi lain yang dikirim lewat FCM.

@@ -1,0 +1,92 @@
+/*
+ * Tema panel admin Nebeng Dong ("Garis & Titik", sama dengan aplikasi).
+ * Hanya penyesuaian kecil di atas Filament; tanpa langkah build npm.
+ */
+:root {
+  --nd-brand: #E9461D;
+  --nd-brand-soft: #FFF1EC;
+  --nd-ink: #1F2430;
+  --nd-dest: #1E8A5A;
+}
+
+/* Merek di topbar/sidebar */
+.nd-brand { display: flex; align-items: center; gap: .55rem; }
+.nd-brand img { width: 2rem; height: 2rem; }
+.nd-brand__name { font-weight: 800; font-size: 1.05rem; letter-spacing: -.01em; color: var(--nd-ink); }
+.nd-brand__tag {
+  font-size: .7rem; font-weight: 700; color: var(--nd-brand);
+  background: var(--nd-brand-soft); border-radius: 999px; padding: .1rem .5rem;
+}
+
+/* Menu aktif: pita oranye lembut, seperti tab aktif di aplikasi */
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn { background: var(--nd-brand-soft); }
+
+/* Login: satu-satunya bagian yang mencolok */
+.fi-simple-layout {
+  background:
+    radial-gradient(circle at 12% 18%, #FFE3D8 0 9rem, transparent 9rem),
+    radial-gradient(circle at 88% 84%, #FFE9E0 0 11rem, transparent 11rem),
+    #FFF8F5;
+}
+.nd-login-hero { display: flex; flex-direction: column; align-items: center; gap: .9rem; margin-bottom: .5rem; }
+.nd-login-hero__mascot { width: 4.5rem; height: 4.5rem; animation: nd-bob 2.8s ease-in-out infinite; }
+.nd-login-hero__route { display: flex; align-items: center; gap: .5rem; width: 100%; max-width: 15rem; }
+.nd-login-hero__route .nd-pin { width: .8rem; height: .8rem; border-radius: 999px; flex: none; }
+.nd-login-hero__route .nd-pin--from { background: var(--nd-brand); }
+.nd-login-hero__route .nd-pin--to { background: var(--nd-dest); }
+.nd-login-hero__route .nd-line { flex: 1; border-top: 2px dashed #F3A48D; }
+@keyframes nd-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@media (prefers-reduced-motion: reduce) { .nd-login-hero__mascot { animation: none; } }
+
+/* Daftar "Perlu ditindak" di Beranda */
+.nd-queue { display: grid; gap: .5rem; }
+.nd-queue__item {
+  display: flex; align-items: center; gap: .85rem; padding: .8rem 1rem;
+  border: 1px solid var(--color-gray-200); border-radius: .9rem; background: #fff;
+}
+.nd-queue__icon {
+  display: grid; place-items: center; width: 2.4rem; height: 2.4rem; flex: none;
+  border-radius: .75rem; font-size: 1.2rem; background: var(--nd-brand-soft);
+}
+.nd-queue__text { flex: 1; min-width: 0; }
+.nd-queue__title { font-weight: 700; color: var(--nd-ink); }
+.nd-queue__hint { font-size: .85rem; color: var(--color-gray-500); }
+.nd-queue__done { display: flex; align-items: center; gap: .85rem; padding: .5rem 0; }
+.nd-queue__done img { width: 3rem; height: 3rem; }
+
+/* Peta pemilih lokasi dan pratinjau jalur */
+.nd-map { height: 18rem; border-radius: .9rem; border: 1px solid var(--color-gray-200); overflow: hidden; z-index: 0; }
+.nd-map--tall { height: 22rem; }
+.nd-map-search { position: relative; }
+.nd-map-search__results {
+  position: absolute; z-index: 20; inset-inline: 0; top: calc(100% + .25rem);
+  background: #fff; border: 1px solid var(--color-gray-200); border-radius: .75rem;
+  box-shadow: 0 8px 24px rgb(31 36 48 / .12); overflow: hidden;
+}
+.nd-map-search__results button {
+  display: block; width: 100%; text-align: start; padding: .55rem .8rem; font-size: .9rem;
+}
+.nd-map-search__results button:hover,
+.nd-map-search__results button:focus-visible { background: var(--nd-brand-soft); outline: none; }
+.nd-map-hint { font-size: .8rem; color: var(--color-gray-500); margin-top: .4rem; }
+.nd-route-summary { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .6rem; }
+.nd-chip {
+  display: inline-flex; align-items: center; gap: .35rem; padding: .25rem .7rem;
+  border-radius: 999px; background: var(--color-gray-100); font-size: .85rem; font-weight: 600; color: var(--nd-ink);
+}
+
+/* Pin peta: bentuk tetes, warna asal/tujuan sama dengan aplikasi */
+.nd-marker { background: none; border: 0; }
+.nd-marker span {
+  display: block; width: 26px; height: 26px; margin: 2px auto 0;
+  background: var(--nd-pin); border: 3px solid #fff; border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg); box-shadow: 0 3px 8px rgb(31 36 48 / .35);
+}
+
+/* HP: tombol aksi pindah ke bawah teks; kolom rute tidak dipecah per kata */
+.nd-route-col { min-width: 13rem; }
+@media (max-width: 640px) {
+  .nd-queue__item { flex-wrap: wrap; }
+  .nd-queue__text { flex-basis: calc(100% - 3.5rem); }
+  .nd-queue__item .fi-btn { width: 100%; justify-content: center; }
+}
