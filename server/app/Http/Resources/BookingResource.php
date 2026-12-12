@@ -21,6 +21,8 @@ class BookingResource extends JsonResource
             'ride_id' => $this->ride_id,
             'cost_share_id' => $this->cost_share_id,
             'trip_id' => $this->trip_id,
+            // Bintang yang sudah diberikan; null = belum dinilai.
+            'rating_score' => $this->trip?->rating?->score,
             // Profil publik saja; nomor HP/email pengemudi tidak dikirim.
             'driver' => [
                 'name' => $this->driver_name,

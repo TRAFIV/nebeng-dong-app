@@ -7,6 +7,7 @@ import 'package:praktikum_mobile/features/ride_search/models/ride_search_request
 import 'package:praktikum_mobile/features/ride_search/utils/ride_schedule.dart';
 import 'package:praktikum_mobile/features/ride_search/utils/ride_search_matcher.dart';
 import 'package:praktikum_mobile/shared/models/ride.dart';
+import 'package:praktikum_mobile/shared/utils/departure.dart';
 
 enum SearchResultsStatus { loading, success, error }
 
@@ -81,6 +82,7 @@ class RideResultsViewModel extends ViewModel {
       item,
     ) {
       if (date != null && !rideRunsOn(item.ride, date)) return false;
+      if (hasDeparted(date, item.ride.departureTime)) return false;
       if (time == null) return true;
       final minute =
           item.pickupEtaMinute ?? parseDepartureMinute(item.ride.departureTime);

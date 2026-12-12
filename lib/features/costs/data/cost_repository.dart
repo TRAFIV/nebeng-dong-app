@@ -20,6 +20,9 @@ abstract class CostRepository extends ChangeNotifier {
   /// menunggu konfirmasi tidak mengubah apa pun (idempotent).
   /// Melempar [CostRepositoryException] bila deklarasi tidak diizinkan.
   Future<CostShare> declarePayment(String costShareId);
+
+  /// Lupakan data akun yang keluar. Data latihan tidak terikat akun.
+  void clear() {}
 }
 
 class CostRepositoryException implements Exception {

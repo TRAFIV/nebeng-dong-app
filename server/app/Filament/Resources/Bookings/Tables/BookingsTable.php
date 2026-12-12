@@ -86,6 +86,8 @@ class BookingsTable
                     ->icon(Heroicon::OutlinedCheckCircle)
                     ->color('success')
                     ->visible(fn (Booking $record) => $record->status === Booking::STATUS_WAITING)
+                    ->disabled(fn (Booking $record) => $record->acceptBlocker() !== null)
+                    ->tooltip(fn (Booking $record) => $record->acceptBlocker())
                     ->requiresConfirmation()
                     ->modalHeading('Terima pesanan ini?')
                     ->modalDescription('Pastikan pengemudinya setuju. Kursi tanggal itu berkurang, perjalanan dan ongkosnya dibuat otomatis, lalu penumpang dikabari.')
@@ -155,6 +157,38 @@ class BookingsTable
                             ->title('Pesanan ditolak')
                             ->warning()
                             ->send();
+                    }),
+                // Mis. pengemudi sakit: ongkos dan perjalanannya ikut terhapus.
+                Action::make('cancelAccepted')
+                    ->after(fn (ListRecords $livewire) => $livewire->dispatch('refresh-sidebar'))
+                    ->label('Batalkan')
+                    ->icon(Heroicon::OutlinedXCircle)
+                    ->color('danger')
+                    ->visible(fn (Booking $record) => $record->status === Booking::STATUS_ACCEPTED
+                        && $record->trip_status === Booking::TRIP_SCHEDULED)
+                    ->requiresConfirmation()
+                    ->modalHeading('Batalkan pesanan yang sudah diterima?')
+                    ->modalDescription('Pakai kalau pengemudinya batal jalan. Ongkos dan perjalanannya dihapus, kursinya kembali, dan penumpang dikabari.')
+                    ->modalSubmitActionLabel('Batalkan pesanan')
+                    ->modalCancelActionLabel('Kembali')
+                    ->action(function (Booking $record): void {
+                        try {
+                            $record->cancel(byAdmin: true);
+                        } catch (ConflictException $e) {
+                            Notification::make()->title('Belum bisa dibatalkan')->body($e->getMessage())->danger()->send();
+
+                            return;
+                        }
+                        if ($record->user !== null) {
+                            app(PushNotifier::class)->send(
+                                $record->user,
+                                'booking',
+                                $record->id,
+                                'Tebenganmu dibatalkan',
+                                "Maaf, {$record->driver_name} batal jalan ".$record->trip_date->translatedFormat('D, d M').'. Cari tebengan lain, ya.',
+                            );
+                        }
+                        Notification::make()->title('Pesanan dibatalkan')->success()->send();
                     }),
                 ViewAction::make()->label('Detail')->modalHeading('Detail pesanan'),
             ]);

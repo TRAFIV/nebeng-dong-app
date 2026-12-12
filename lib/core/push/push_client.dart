@@ -53,6 +53,9 @@ abstract interface class PushClient {
   /// Notifikasi yang diketuk saat aplikasi terbuka atau di latar belakang.
   Stream<PushMessage> get opened;
 
+  /// Notifikasi masuk saat aplikasi sedang terbuka (belum tentu diketuk).
+  Stream<PushMessage> get received;
+
   /// Notifikasi yang membuka aplikasi dari keadaan tertutup (sekali pakai).
   Future<PushMessage?> takeLaunchMessage();
 

@@ -84,6 +84,12 @@ class RemoteBookingRepository extends BookingRepository {
   }
 
   @override
+  void clear() {
+    _bookings = const [];
+    notifyListeners();
+  }
+
+  @override
   Booking? getBookingById(String id) {
     for (final booking in _bookings) {
       if (booking.id == id) return booking;

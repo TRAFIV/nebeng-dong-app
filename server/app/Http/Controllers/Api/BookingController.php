@@ -23,6 +23,7 @@ class BookingController extends Controller
     {
         $bookings = Booking::query()
             ->mine($request->user())
+            ->with('trip.rating')
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->get();
@@ -94,6 +95,12 @@ class BookingController extends Controller
         if (! $ride->runsOnDate($tripDate)) {
             throw ValidationException::withMessages([
                 'trip_date' => 'Tebengan ini tidak beroperasi pada hari tersebut.',
+            ]);
+        }
+
+        if ($ride->departsAt($tripDate)->isPast()) {
+            throw ValidationException::withMessages([
+                'trip_date' => 'Tebengan ini sudah berangkat hari ini. Pilih tanggal lain, ya.',
             ]);
         }
 

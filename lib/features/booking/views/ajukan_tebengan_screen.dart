@@ -170,7 +170,9 @@ class _AjukanTebenganScreenState extends State<AjukanTebenganScreen> {
                           ChoiceChip(
                             label: Text(_formatChipDate(date, today)),
                             selected: _isSameDay(date, _viewModel.selectedDate),
-                            onSelected: _viewModel.isSubmitting
+                            onSelected:
+                                _viewModel.isSubmitting ||
+                                    _viewModel.isBooked(date)
                                 ? null
                                 : (_) => _viewModel.selectDate(date),
                           ),
@@ -179,6 +181,17 @@ class _AjukanTebenganScreenState extends State<AjukanTebenganScreen> {
                       ],
                     ),
                   ),
+                  if (!_viewModel.isSubmitting &&
+                      _viewModel.isBooked(_viewModel.selectedDate)) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      'Kamu sudah memesan tebengan ini untuk tanggal itu. '
+                      'Pilih tanggal lain, ya.',
+                      style: AppTextStyles.caption.copyWith(
+                        color: AppColors.brandStrong,
+                      ),
+                    ),
+                  ],
                   if (_viewModel.fieldErrors['trip_date'] != null) ...[
                     const SizedBox(height: AppSpacing.xs),
                     Text(
@@ -246,7 +259,7 @@ class _AjukanTebenganScreenState extends State<AjukanTebenganScreen> {
                 label: _viewModel.isSubmitting
                     ? 'Mengirim...'
                     : 'Kirim Permintaan!',
-                onPressed: _viewModel.isSubmitting ? null : _submit,
+                onPressed: _viewModel.canSubmit ? _submit : null,
               ),
             ),
           ),

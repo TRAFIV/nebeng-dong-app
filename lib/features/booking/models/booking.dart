@@ -1,3 +1,4 @@
+import 'package:praktikum_mobile/shared/utils/departure.dart';
 import 'package:praktikum_mobile/shared/models/ride.dart';
 import 'package:praktikum_mobile/shared/models/vehicle_kind.dart';
 import 'package:praktikum_mobile/shared/widgets/status_badge.dart';
@@ -87,6 +88,7 @@ class Booking {
     this.tripStatus = BookingTripStatus.scheduled,
     this.costShareId,
     this.tripId,
+    this.ratingScore,
     this.ride,
   });
 
@@ -117,6 +119,9 @@ class Booking {
 
   /// ID perjalanan Modul 4 (`trips.id`); `null` bila belum terbentuk.
   final String? tripId;
+
+  /// Bintang yang sudah diberikan penumpang; `null` = belum dinilai.
+  final int? ratingScore;
   final Ride? ride;
 
   bool get isTripCompleted => tripStatus == BookingTripStatus.completed;
@@ -127,15 +132,25 @@ class Booking {
 
   bool get isPast => !isActive;
 
-  bool get canCancel =>
-      (status == BookingStatus.menunggu || status == BookingStatus.diterima) &&
-      !isTripCompleted;
+  /// Jam cabut pada tanggal pesanan ini sudah lewat.
+  bool get isDeparted => hasDeparted(tripDate, departureTime);
+
+  /// Diterima dan sudah berangkat, tinggal ditandai selesai oleh admin.
+  bool get isOnTheWay =>
+      status == BookingStatus.diterima && !isTripCompleted && isDeparted;
+
+  /// Pesanan diterima tidak bisa dibatalkan lagi setelah berangkat, karena
+  /// ongkosnya sudah jadi kewajiban.
+  bool get canCancel => isActive && !isOnTheWay;
 
   bool get canViewCost =>
       isTripCompleted && costShareId != null && costShareId!.isNotEmpty;
 
+  bool get isRated => ratingScore != null;
+
+  /// Satu perjalanan hanya bisa dinilai sekali.
   bool get canRateDriver =>
-      isTripCompleted && tripId != null && tripId!.isNotEmpty;
+      isTripCompleted && !isRated && tripId != null && tripId!.isNotEmpty;
 
   Booking copyWith({
     String? id,
@@ -161,6 +176,7 @@ class Booking {
     BookingTripStatus? tripStatus,
     String? costShareId,
     String? tripId,
+    int? ratingScore,
     Ride? ride,
   }) {
     return Booking(
@@ -187,6 +203,7 @@ class Booking {
       tripStatus: tripStatus ?? this.tripStatus,
       costShareId: costShareId ?? this.costShareId,
       tripId: tripId ?? this.tripId,
+      ratingScore: ratingScore ?? this.ratingScore,
       ride: ride ?? this.ride,
     );
   }

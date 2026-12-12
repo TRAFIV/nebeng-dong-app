@@ -34,6 +34,12 @@ class RemoteCostRepository extends CostRepository {
   }
 
   @override
+  void clear() {
+    _costShares = const [];
+    notifyListeners();
+  }
+
+  @override
   Future<CostShare> declarePayment(String costShareId) async {
     final json = await _api.post('cost-shares/$costShareId/declare-payment');
     final updated = parseResponse(json, costShareFromJson);

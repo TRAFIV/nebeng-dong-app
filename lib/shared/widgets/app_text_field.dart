@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'package:praktikum_mobile/theme/app_spacing.dart';
 import 'package:praktikum_mobile/theme/app_text_styles.dart';
@@ -21,6 +22,7 @@ class AppTextField extends StatelessWidget {
     this.validator,
     this.onFieldSubmitted,
     this.icon,
+    this.inputFormatters,
   });
 
   final String label;
@@ -37,6 +39,7 @@ class AppTextField extends StatelessWidget {
   final FormFieldValidator<String>? validator;
   final ValueChanged<String>? onFieldSubmitted;
   final IconData? icon;
+  final List<TextInputFormatter>? inputFormatters;
 
   @override
   Widget build(BuildContext context) {
@@ -58,6 +61,7 @@ class AppTextField extends StatelessWidget {
           maxLines: maxLines,
           validator: validator,
           onFieldSubmitted: onFieldSubmitted,
+          inputFormatters: inputFormatters,
           style: AppTextStyles.bodyMedium,
           decoration: InputDecoration(
             hintText: hint,

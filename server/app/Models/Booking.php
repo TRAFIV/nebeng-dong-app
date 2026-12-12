@@ -50,16 +50,35 @@ class Booking extends Model
         return $this->belongsTo(Ride::class);
     }
 
+    /** @return BelongsTo<Trip, $this> */
+    public function trip(): BelongsTo
+    {
+        return $this->belongsTo(Trip::class);
+    }
+
+    /** Jam cabut pada tanggal pesanan ini sudah lewat. */
+    public function hasDeparted(): bool
+    {
+        return $this->trip_date->copy()->startOfDay()
+            ->setTimeFromTimeString(str_replace('.', ':', $this->departure_time))
+            ->isPast();
+    }
+
     /** Pesanan milik satu penumpang saja. */
     public function scopeMine(Builder $query, User $user): void
     {
         $query->where('user_id', $user->id);
     }
 
-    public function canCancel(): bool
+    /** Alasan pesanan belum/tidak bisa diterima admin; null = bisa. */
+    public function acceptBlocker(): ?string
     {
-        return in_array($this->status, [self::STATUS_WAITING, self::STATUS_ACCEPTED], true)
-            && $this->trip_status !== self::TRIP_COMPLETED;
+        return match (true) {
+            $this->status !== self::STATUS_WAITING => 'Pesanan ini sudah diproses sebelumnya.',
+            $this->hasDeparted() => 'Jam berangkatnya sudah lewat, jadi pesanan ini hanya bisa ditolak.',
+            $this->ride->seatsLeftOn($this->trip_date) < $this->seats => 'Kursi untuk tanggal ini sudah penuh.',
+            default => null,
+        };
     }
 
     /**
@@ -77,12 +96,11 @@ class Booking extends Model
             /** @var self $fresh */
             $fresh = self::query()->whereKey($this->id)->lockForUpdate()->firstOrFail();
 
-            if ($fresh->status !== self::STATUS_WAITING) {
-                throw new ConflictException('Pesanan ini sudah diproses sebelumnya.');
-            }
-
-            if ($ride->seatsLeftOn($fresh->trip_date) < $fresh->seats) {
-                throw new ConflictException('Kursi untuk tanggal ini sudah penuh.');
+            // Rute dikunci dulu, jadi dua admin tidak bisa memberi kursi yang sama.
+            $fresh->setRelation('ride', $ride);
+            $blocker = $fresh->acceptBlocker();
+            if ($blocker !== null) {
+                throw new ConflictException($blocker);
             }
 
             $fresh->update([
@@ -97,14 +115,18 @@ class Booking extends Model
     }
 
     /**
-     * Penumpang membatalkan pesanan. Dikunci seperti [accept] supaya tidak
-     * bertabrakan dengan admin yang sedang memproses pesanan yang sama.
+     * Membatalkan pesanan. Dikunci seperti [accept] supaya tidak bertabrakan
+     * dengan admin yang sedang memproses pesanan yang sama.
+     *
+     * Penumpang tidak bisa membatalkan pesanan diterima yang sudah berangkat,
+     * karena ongkosnya ikut terhapus; admin bisa, misalnya bila pengemudinya
+     * ternyata tidak jalan.
      *
      * @throws ConflictException
      */
-    public function cancel(): void
+    public function cancel(bool $byAdmin = false): void
     {
-        DB::transaction(function (): void {
+        DB::transaction(function () use ($byAdmin): void {
             /** @var self $fresh */
             $fresh = self::query()->whereKey($this->id)->lockForUpdate()->firstOrFail();
 
@@ -119,6 +141,9 @@ class Booking extends Model
             }
 
             $wasAccepted = $fresh->status === self::STATUS_ACCEPTED;
+            if ($wasAccepted && ! $byAdmin && $fresh->hasDeparted()) {
+                throw new ConflictException('Tebengannya sudah berangkat, jadi tidak bisa dibatalkan lagi.');
+            }
             $fresh->update([
                 'status' => self::STATUS_CANCELLED,
                 'cancelled_at' => now(),

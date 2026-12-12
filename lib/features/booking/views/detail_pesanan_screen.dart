@@ -52,7 +52,7 @@ class _DetailPesananScreenState extends State<DetailPesananScreen> {
     _viewModel = DetailPesananViewModel(
       booking: widget.booking,
       repository: _repository,
-    );
+    )..refresh();
     _initialized = true;
   }
 
@@ -183,27 +183,35 @@ class _DetailPesananScreenState extends State<DetailPesananScreen> {
             shape: const Border(bottom: BorderSide(color: AppColors.border)),
           ),
           body: SafeArea(
-            child: ListView(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              children: [
-                _StatusBannerCard(booking: booking),
-                const SizedBox(height: AppSpacing.ms),
-                _DriverTripCard(booking: booking),
-                const SizedBox(height: AppSpacing.ms),
-                _TimelineCard(booking: booking),
-                const SizedBox(height: AppSpacing.md),
-                Center(
-                  child: Text(
-                    booking.canCancel
-                        ? 'Pesanan ini masih bisa dibatalkan.'
-                        : booking.isTripCompleted
-                        ? 'Perjalanan sudah selesai.'
-                        : 'Pesanan ini nggak bisa dibatalkan lagi.',
-                    style: AppTextStyles.caption,
+            child: RefreshIndicator(
+              onRefresh: _viewModel.refresh,
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(AppSpacing.md),
+                children: [
+                  _StatusBannerCard(booking: booking),
+                  const SizedBox(height: AppSpacing.ms),
+                  _DriverTripCard(booking: booking),
+                  const SizedBox(height: AppSpacing.ms),
+                  _TimelineCard(booking: booking),
+                  const SizedBox(height: AppSpacing.md),
+                  Center(
+                    child: Text(
+                      booking.canCancel
+                          ? 'Pesanan ini masih bisa dibatalkan.'
+                          : booking.isOnTheWay
+                          ? 'Tebenganmu sudah berangkat. Ongkos dan penilaian '
+                                'muncul setelah perjalanannya selesai.'
+                          : booking.isTripCompleted
+                          ? 'Perjalanan sudah selesai.'
+                          : 'Pesanan ini nggak bisa dibatalkan lagi.',
+                      style: AppTextStyles.caption,
+                      textAlign: TextAlign.center,
+                    ),
                   ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-              ],
+                  const SizedBox(height: AppSpacing.md),
+                ],
+              ),
             ),
           ),
           bottomNavigationBar: _buildBottomBar(booking),
@@ -212,9 +220,11 @@ class _DetailPesananScreenState extends State<DetailPesananScreen> {
     );
   }
 
-  Widget _buildBottomBar(Booking booking) {
+  Widget? _buildBottomBar(Booking booking) {
+    // Sedang jalan: belum ada yang bisa dilakukan penumpang.
+    if (booking.isOnTheWay) return null;
     Widget content;
-    if (booking.canViewCost || booking.canRateDriver) {
+    if (booking.canViewCost || booking.canRateDriver || booking.isRated) {
       content = Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -226,8 +236,16 @@ class _DetailPesananScreenState extends State<DetailPesananScreen> {
               variant: AppButtonVariant.primary,
               onPressed: () => _openCostDetail(booking.costShareId!),
             ),
-          if (booking.canViewCost && booking.canRateDriver)
+          if (booking.canViewCost && (booking.canRateDriver || booking.isRated))
             const SizedBox(height: AppSpacing.sm),
+          if (booking.isRated)
+            Center(
+              child: StatusBadge(
+                label: 'Sudah kamu nilai ${booking.ratingScore}/5',
+                tone: StatusTone.success,
+                icon: Icons.star_rounded,
+              ),
+            ),
           if (booking.canRateDriver)
             AppButton(
               label: 'Nilai pengemudi',

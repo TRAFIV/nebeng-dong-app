@@ -79,8 +79,8 @@ class RideApiTest extends TestCase
         $weekend = Ride::factory()->create(['schedule_days' => [6, 7]]);
         $unknown = Ride::factory()->create(['schedule' => 'Kalau sempat', 'schedule_days' => null]);
 
-        // 29 November 2026 hari Minggu.
-        $this->getJson('/api/v1/rides?date=2026-11-29')
+        // 20 Desember 2026 hari Minggu.
+        $this->getJson('/api/v1/rides?date=2026-12-20')
             ->assertOk()
             ->assertJsonCount(2, 'data')
             ->assertJsonMissing(['id' => $weekday->id])

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'package:praktikum_mobile/core/di/api_client_scope.dart';
 import 'package:praktikum_mobile/core/di/auth_repository_scope.dart';
@@ -69,6 +70,12 @@ class _NebengDongAppState extends State<NebengDongApp> {
 
   /// Token ditolak server: kembali ke Login dan beri tahu penumpang.
   void _sessionExpired() {
+    // Data akun ini tidak boleh terlihat oleh akun yang masuk berikutnya.
+    final context = _navigator.currentContext;
+    if (context != null) {
+      BookingRepositoryScope.maybeOf(context)?.clear();
+      CostRepositoryScope.maybeOf(context)?.clear();
+    }
     _navigator.currentState?.pushNamedAndRemoveUntil(
       AppRoutes.login,
       (route) => false,
@@ -109,6 +116,10 @@ class _NebengDongAppState extends State<NebengDongApp> {
                           scaffoldMessengerKey: _messenger,
                           title: 'Nebeng Dong',
                           debugShowCheckedModeBanner: false,
+                          locale: const Locale('id'),
+                          supportedLocales: const [Locale('id')],
+                          localizationsDelegates:
+                              GlobalMaterialLocalizations.delegates,
                           theme: AppTheme.light,
                           initialRoute: AppRoutes.login,
                           onGenerateRoute: AppRoutes.onGenerateRoute,

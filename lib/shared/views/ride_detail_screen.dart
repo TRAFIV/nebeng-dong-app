@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:praktikum_mobile/core/di/booking_repository_scope.dart';
 import 'package:praktikum_mobile/shared/models/ride_trip.dart';
 import 'package:praktikum_mobile/shared/models/ride.dart';
 import 'package:praktikum_mobile/shared/models/vehicle_kind.dart';
@@ -33,11 +34,23 @@ class RideDetailScreen extends StatefulWidget {
 
 class _RideDetailScreenState extends State<RideDetailScreen> {
   late final RideDetailViewModel _viewModel;
+  bool _initialized = false;
 
   @override
-  void initState() {
-    super.initState();
-    _viewModel = RideDetailViewModel(ride: widget.ride);
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_initialized) return;
+    _initialized = true;
+    _viewModel = RideDetailViewModel(
+      ride: widget.ride,
+      tripDate: widget.tripDate,
+      bookings: BookingRepositoryScope.maybeOf(context),
+    );
+  }
+
+  void _openBookings() {
+    if (PassengerShellScope.openTab(context, PassengerTab.pesanan)) return;
+    Navigator.pushNamed(context, AppRoutes.pesananSaya);
   }
 
   @override
@@ -202,7 +215,11 @@ class _RideDetailScreenState extends State<RideDetailScreen> {
               child: AppButton(
                 label: _viewModel.buttonLabel,
                 icon: _viewModel.canRequest ? Icons.front_hand_rounded : null,
-                onPressed: _viewModel.canRequest ? _requestToJoin : null,
+                onPressed: _viewModel.canRequest
+                    ? _requestToJoin
+                    : _viewModel.alreadyBooked
+                    ? _openBookings
+                    : null,
               ),
             ),
           ),

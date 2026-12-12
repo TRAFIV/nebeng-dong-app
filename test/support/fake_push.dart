@@ -12,9 +12,11 @@ class FakePushClient implements PushClient {
   int enableCalls = 0;
   bool disabled = false;
   final _opened = StreamController<PushMessage>.broadcast();
+  final _received = StreamController<PushMessage>.broadcast();
   final _refreshes = StreamController<String>.broadcast();
 
   void tap(PushMessage message) => _opened.add(message);
+  void receive(PushMessage message) => _received.add(message);
   void refreshToken(String value) => _refreshes.add(value);
 
   @override
@@ -28,6 +30,9 @@ class FakePushClient implements PushClient {
 
   @override
   Stream<PushMessage> get opened => _opened.stream;
+
+  @override
+  Stream<PushMessage> get received => _received.stream;
 
   @override
   Future<PushMessage?> takeLaunchMessage() async {

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:praktikum_mobile/core/network/api_exception.dart';
 import 'package:praktikum_mobile/core/view_model.dart';
 import 'package:praktikum_mobile/features/booking/data/booking_repository.dart';
@@ -26,6 +27,16 @@ class DetailPesananViewModel extends ViewModel {
     }
   }
 
+  /// Ambil status terbaru; admin bisa sudah memutuskan sejak daftar dimuat.
+  Future<void> refresh() async {
+    if (repository.isSimulation) return;
+    try {
+      await repository.fetchBookings();
+    } on Object catch (error) {
+      debugPrint('Gagal memuat ulang pesanan: $error');
+    }
+  }
+
   Future<bool> cancelBooking() async {
     if (!canCancel || _isCancelling) return false;
 
@@ -42,6 +53,8 @@ class DetailPesananViewModel extends ViewModel {
       return success;
     } on ApiException catch (e) {
       _errorMessage = e.message;
+      // Ditolak karena statusnya sudah berubah: perbarui tombolnya juga.
+      await refresh();
       return false;
     } catch (e) {
       _errorMessage = e.toString().replaceFirst('Exception: ', '');

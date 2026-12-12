@@ -20,6 +20,7 @@ class FirebasePushClient implements PushClient {
   final FirebaseMessaging _messaging;
   final FlutterLocalNotificationsPlugin _local;
   final _opened = StreamController<PushMessage>.broadcast();
+  final _received = StreamController<PushMessage>.broadcast();
   final List<StreamSubscription<Object?>> _subscriptions = [];
   PushMessage? _launchMessage;
 
@@ -88,9 +89,10 @@ class FirebasePushClient implements PushClient {
   }
 
   Future<void> _showWhileOpen(RemoteMessage remote) async {
+    final message = PushMessage.fromData(remote.data);
+    if (message != null) _received.add(message);
     final notification = remote.notification;
     if (notification == null) return;
-    final message = PushMessage.fromData(remote.data);
     await _local.show(
       // ID notifikasi Android harus muat 32 bit.
       id: (remote.messageId ?? '${remote.sentTime}').hashCode & 0x7fffffff,
@@ -128,6 +130,9 @@ class FirebasePushClient implements PushClient {
 
   @override
   Stream<PushMessage> get opened => _opened.stream;
+
+  @override
+  Stream<PushMessage> get received => _received.stream;
 
   @override
   Future<PushMessage?> takeLaunchMessage() async {

@@ -2,8 +2,11 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:praktikum_mobile/features/ride_search/views/departure_time_sheet.dart';
+import 'package:praktikum_mobile/features/ride_search/views/trip_date_sheet.dart';
 import 'package:praktikum_mobile/features/ride_search/models/ride_filter.dart';
 import 'package:praktikum_mobile/features/ride_search/models/ride_search_request.dart';
 import 'package:praktikum_mobile/features/ride_search/data/fixtures/demo_rides.dart';
@@ -56,6 +59,22 @@ void main() {
           alignment: Alignment.bottomCenter,
           child: RideFilterSheet(
             initialFilter: RideFilter(minimumSeats: 2, maximumFare: 10000),
+          ),
+        ),
+      ),
+      '14-jam-berangkat': const Scaffold(
+        body: Align(
+          alignment: Alignment.bottomCenter,
+          child: DepartureTimeSheet(selected: 7 * 60 + 30),
+        ),
+      ),
+      '15-kalender': Scaffold(
+        body: Align(
+          alignment: Alignment.bottomCenter,
+          child: TripDateSheet(
+            selected: DateTime(2026, 11, 26),
+            today: DateTime(2026, 11, 24),
+            lastDate: DateTime(2026, 12, 1),
           ),
         ),
       ),
@@ -125,6 +144,9 @@ void main() {
             key: ValueKey(entry.key),
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light,
+            locale: const Locale('id'),
+            supportedLocales: const [Locale('id')],
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
             home: Builder(
               builder: (context) => Scaffold(
                 body: TextButton(

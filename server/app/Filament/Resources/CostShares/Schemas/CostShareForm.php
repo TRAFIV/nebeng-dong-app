@@ -26,6 +26,9 @@ class CostShareForm
     {
         // Ongkos dari pesanan mengikuti pesanannya; admin cukup mengatur nominal.
         $fromBooking = fn (?CostShare $record): bool => $record?->booking_id !== null;
+        // Nominal yang sudah dilaporkan/lunas tidak boleh berubah di belakang penumpang.
+        $alreadyPaid = fn (?CostShare $record): bool => $record !== null
+            && $record->payment_status !== CostShare::PAYMENT_UNREPORTED;
 
         return $schema
             ->components([
@@ -103,9 +106,13 @@ class CostShareForm
                             ->integer()
                             ->minValue(0)
                             ->placeholder('Belum ditentukan')
-                            ->helperText('Kosongkan kalau ongkosnya belum ditentukan.'),
+                            ->disabled($alreadyPaid)
+                            ->helperText(fn (?CostShare $record) => $alreadyPaid($record)
+                                ? 'Terkunci karena penumpang sudah melapor bayar.'
+                                : 'Kosongkan kalau ongkosnya belum ditentukan.'),
                         TextInput::make('passenger_count')
                             ->label('Jumlah penumpang')
+                            ->disabled($alreadyPaid)
                             ->integer()
                             ->minValue(1)
                             ->suffix('orang')

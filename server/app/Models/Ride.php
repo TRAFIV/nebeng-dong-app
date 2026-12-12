@@ -65,11 +65,17 @@ class Ride extends Model
             || in_array($date->dayOfWeekIso, $this->schedule_days, true);
     }
 
-    /** Tanggal jalan terdekat mulai hari ini; acuan bila tanggal tidak dipilih. */
+    /** Waktu cabut rute ini pada [$date]; jam disimpan sebagai "07.30". */
+    public function departsAt(CarbonInterface $date): CarbonInterface
+    {
+        return $date->copy()->startOfDay()->setTimeFromTimeString(str_replace('.', ':', $this->departure_time));
+    }
+
+    /** Tanggal jalan terdekat yang belum cabut; acuan bila tanggal tidak dipilih. */
     public function nextRunDate(): CarbonInterface
     {
         $date = Carbon::today();
-        for ($i = 0; $i < 7 && ! $this->runsOnDate($date); $i++) {
+        for ($i = 0; $i < 7 && (! $this->runsOnDate($date) || $this->departsAt($date)->isPast()); $i++) {
             $date = $date->copy()->addDay();
         }
 

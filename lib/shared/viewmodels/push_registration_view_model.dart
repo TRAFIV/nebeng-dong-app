@@ -12,10 +12,17 @@ import 'package:praktikum_mobile/core/view_model.dart';
 /// ini tidak lagi menerima notifikasi akun tersebut. Notifikasi yang diketuk
 /// disimpan sebagai [pendingMessage] sampai View mengambilnya.
 class PushRegistrationViewModel extends ViewModel {
-  PushRegistrationViewModel({required this.client, required this.devices});
+  PushRegistrationViewModel({
+    required this.client,
+    required this.devices,
+    this.onReceived,
+  });
 
   final PushClient client;
   final DeviceRepository devices;
+
+  /// Dipanggil saat notifikasi masuk selagi aplikasi terbuka.
+  final VoidCallback? onReceived;
   final List<StreamSubscription<Object?>> _subscriptions = [];
 
   bool _started = false;
@@ -44,6 +51,7 @@ class PushRegistrationViewModel extends ViewModel {
     _started = true;
     _subscriptions
       ..add(client.opened.listen(_open))
+      ..add(client.received.listen((_) => onReceived?.call()))
       ..add(client.tokenRefreshes.listen(_register));
 
     final launch = await client.takeLaunchMessage();

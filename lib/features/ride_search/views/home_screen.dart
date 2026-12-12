@@ -10,6 +10,8 @@ import 'package:praktikum_mobile/features/ride_search/data/ride_repository.dart'
 import 'package:praktikum_mobile/features/ride_search/data/saved_places_store.dart';
 import 'package:praktikum_mobile/features/ride_search/models/saved_place.dart';
 import 'package:praktikum_mobile/features/ride_search/models/ride_filter.dart';
+import 'package:praktikum_mobile/features/ride_search/views/departure_time_sheet.dart';
+import 'package:praktikum_mobile/features/ride_search/views/trip_date_sheet.dart';
 import 'package:praktikum_mobile/features/ride_search/utils/ride_schedule.dart';
 import 'package:praktikum_mobile/features/ride_search/utils/ride_search_matcher.dart';
 import 'package:praktikum_mobile/features/ride_search/viewmodels/home_view_model.dart';
@@ -377,60 +379,22 @@ class _HomeScreenState extends State<HomeScreen> {
   );
 
   Future<void> _pickDate() async {
-    final today = AppClock.today();
-    final picked = await showModalBottomSheet<DateTime>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.md,
-            0,
-            AppSpacing.md,
-            AppSpacing.md,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text('Kapan berangkat?', style: AppTextStyles.headingMedium),
-              const SizedBox(height: AppSpacing.ms),
-              Wrap(
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.sm,
-                children: [
-                  for (final day in _viewModel.dateOptions)
-                    ChoiceChip(
-                      label: Text(formatTripDay(day, today)),
-                      selected: day == _viewModel.date,
-                      onSelected: (_) => Navigator.pop(context, day),
-                    ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
+    final options = _viewModel.dateOptions;
+    final picked = await showTripDateSheet(
+      context,
+      selected: _viewModel.date,
+      today: options.first,
+      lastDate: options.last,
     );
     if (mounted && picked != null) _viewModel.setDate(picked);
   }
 
   Future<void> _pickTime() async {
-    final current = _viewModel.time ?? AppClock.now().hour * 60;
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay(hour: current ~/ 60, minute: current % 60),
-      helpText: 'Jam berangkat (±15 menit)',
-      cancelText: 'Batal',
-      confirmText: 'Pilih',
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
-        child: child!,
-      ),
+    final choice = await showDepartureTimeSheet(
+      context,
+      selected: _viewModel.time,
     );
-    if (mounted && picked != null) {
-      _viewModel.setTime(picked.hour * 60 + picked.minute);
-    }
+    if (mounted && choice != null) _viewModel.setTime(choice.minute);
   }
 
   Widget _routeCard() => DecoratedBox(

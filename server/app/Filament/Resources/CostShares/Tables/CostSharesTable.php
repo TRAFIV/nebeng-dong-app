@@ -6,6 +6,7 @@ use App\Models\CostShare;
 use App\Services\CompleteCostShareTrip;
 use App\Services\PushNotifier;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\EditAction;
 use Filament\Notifications\Notification;
@@ -94,6 +95,10 @@ class CostSharesTable
                     ->icon(Heroicon::OutlinedFlag)
                     ->color('gray')
                     ->visible(fn (CostShare $record) => $record->trip_status === CostShare::TRIP_SCHEDULED)
+                    ->disabled(fn (CostShare $record) => $record->trip_date->isAfter(today()))
+                    ->tooltip(fn (CostShare $record) => $record->trip_date->isAfter(today())
+                        ? 'Bisa ditandai mulai '.$record->trip_date->translatedFormat('D, d M')
+                        : null)
                     ->requiresConfirmation()
                     ->modalHeading('Tandai perjalanan selesai?')
                     ->modalDescription('Penumpang diberi tahu, lalu bisa membayar ongkos dan menilai pengemudi.')
@@ -136,7 +141,33 @@ class CostSharesTable
                             ->success()
                             ->send();
                     }),
-                EditAction::make()->label('Ubah'),
+                // Yang jarang dipakai disimpan di menu supaya tabel tidak sesak.
+                ActionGroup::make([
+                    // Laporan "Sudah Bayar" keliru: kembali ke belum bayar supaya bisa dilaporkan ulang.
+                    Action::make('rejectPayment')
+                        ->after(fn (ListRecords $livewire) => $livewire->dispatch('refresh-sidebar'))
+                        ->label('Belum diterima')
+                        ->icon(Heroicon::OutlinedXCircle)
+                        ->color('danger')
+                        ->visible(fn (CostShare $record) => $record->payment_status === CostShare::PAYMENT_AWAITING_CONFIRMATION)
+                        ->requiresConfirmation()
+                        ->modalHeading('Pembayarannya belum diterima?')
+                        ->modalDescription('Statusnya kembali jadi belum bayar, dan penumpang diminta mengecek lagi.')
+                        ->modalSubmitActionLabel('Belum diterima')
+                        ->action(function (CostShare $record): void {
+                            $record->update([
+                                'payment_status' => CostShare::PAYMENT_UNREPORTED,
+                                'declared_at' => null,
+                            ]);
+                            self::notifyPassenger(
+                                $record,
+                                'Pembayaranmu belum diterima',
+                                "{$record->driver_name} belum menerima ongkosmu. Cek lagi, lalu lapor ulang di Ongkos, ya.",
+                            );
+                            Notification::make()->title('Status kembali ke belum bayar')->success()->send();
+                        }),
+                    EditAction::make()->label('Ubah'),
+                ])->tooltip('Aksi lain'),
             ])
             ->emptyStateIcon(Heroicon::OutlinedBanknotes)
             ->emptyStateHeading('Tidak ada ongkos di sini')

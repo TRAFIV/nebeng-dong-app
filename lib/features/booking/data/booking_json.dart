@@ -22,6 +22,7 @@ Booking bookingFromJson(Object? value) {
     rideId: json.read<Object>('ride_id').toString(),
     costShareId: json.readOrNull<Object>('cost_share_id')?.toString(),
     tripId: json.readOrNull<Object>('trip_id')?.toString(),
+    ratingScore: json.readOrNull<int>('rating_score'),
     driverName: driver.read<String>('name'),
     driverRating: driver.readDouble('rating'),
     driverTripCount: driver.read<int>('trip_count'),

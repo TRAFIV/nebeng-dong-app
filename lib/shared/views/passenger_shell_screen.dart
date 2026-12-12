@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:praktikum_mobile/core/di/auth_repository_scope.dart';
+import 'package:praktikum_mobile/core/di/booking_repository_scope.dart';
+import 'package:praktikum_mobile/core/di/cost_repository_scope.dart';
 import 'package:praktikum_mobile/core/di/push_scope.dart';
 import 'package:praktikum_mobile/core/di/rating_repository_scope.dart';
 import 'package:praktikum_mobile/features/auth/data/auth_repository.dart';
@@ -12,6 +14,7 @@ import 'package:praktikum_mobile/features/reputation/data/rating_repository.dart
 import 'package:praktikum_mobile/features/reputation/views/profile_screen.dart';
 import 'package:praktikum_mobile/features/ride_search/views/home_screen.dart';
 import 'package:praktikum_mobile/shared/viewmodels/passenger_shell_view_model.dart';
+import 'package:praktikum_mobile/shared/viewmodels/passenger_sync_view_model.dart';
 import 'package:praktikum_mobile/shared/viewmodels/push_registration_view_model.dart';
 import 'package:praktikum_mobile/shared/widgets/passenger_navigation.dart';
 import 'package:praktikum_mobile/shared/widgets/passenger_shell_scope.dart';
@@ -32,7 +35,8 @@ class PassengerShellScreen extends StatefulWidget {
   State<PassengerShellScreen> createState() => _PassengerShellScreenState();
 }
 
-class _PassengerShellScreenState extends State<PassengerShellScreen> {
+class _PassengerShellScreenState extends State<PassengerShellScreen>
+    with WidgetsBindingObserver {
   PassengerShellViewModel? _viewModel;
   PassengerShellViewModel? _ownedViewModel;
   PageController? _pages;
@@ -41,9 +45,36 @@ class _PassengerShellScreenState extends State<PassengerShellScreen> {
   /// True saat perubahan tab berasal dari geseran, agar halaman tidak dilompatkan lagi.
   bool _changedBySwipe = false;
 
+  PassengerSyncViewModel? _sync;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  /// Kembali ke aplikasi: admin bisa sudah memutuskan sesuatu sementara itu.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _syncFromServer();
+  }
+
+  void _syncFromServer() {
+    _sync?.sync();
+    // Profil dibangun ulang hanya bila tidak ada halaman lain di atasnya,
+    // supaya form penilaian yang sedang diisi tidak kehilangan induknya.
+    if (mounted && !Navigator.of(context).canPop()) {
+      _viewModel!.refresh(const [PassengerTab.profil]);
+    }
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _sync ??= PassengerSyncViewModel(
+      bookings: BookingRepositoryScope.maybeOf(context),
+      costs: CostRepositoryScope.maybeOf(context),
+    );
     final scoped = PassengerShellScope.maybeOf(context);
     final next = scoped ?? (_ownedViewModel ??= PassengerShellViewModel());
     if (!identical(next, _viewModel)) {
@@ -63,8 +94,11 @@ class _PassengerShellScreenState extends State<PassengerShellScreen> {
     final client = scope?.client;
     final devices = scope?.devices;
     if (client == null || devices == null) return;
-    _push = PushRegistrationViewModel(client: client, devices: devices)
-      ..addListener(_openPushedTab);
+    _push = PushRegistrationViewModel(
+      client: client,
+      devices: devices,
+      onReceived: _syncFromServer,
+    )..addListener(_openPushedTab);
     _push!.start();
   }
 
@@ -79,6 +113,8 @@ class _PassengerShellScreenState extends State<PassengerShellScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _sync?.dispose();
     _viewModel?.removeListener(_syncPage);
     _ownedViewModel?.dispose();
     _push
@@ -132,6 +168,7 @@ class _PassengerShellScreenState extends State<PassengerShellScreen> {
     await _push?.stop();
     await session.logout();
     if (!mounted) return;
+    _sync?.clear();
     // Masuk berikutnya dimulai dari tab Cari.
     _viewModel!.select(PassengerTab.cari);
     Navigator.of(context)
@@ -156,6 +193,8 @@ class _PassengerShellScreenState extends State<PassengerShellScreen> {
     PassengerTab.ongkos => const CostHistoryScreen(),
     PassengerTab.profil => ProfileScreen(
       onLogout: _confirmLogout,
+      // Detail Pesanan ikut tahu perjalanannya sudah dinilai.
+      onRatingsChanged: _sync?.sync,
       ratingRepository:
           RatingRepositoryScope.maybeOf(context) ??
           (_fallbackRatingRepository ??= LocalRatingRepository(

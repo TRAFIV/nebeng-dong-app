@@ -15,6 +15,7 @@ use App\Services\Push\PushSender;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Livewire\Livewire;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\Support\FakePushSender;
 use Tests\TestCase;
 
@@ -173,9 +174,14 @@ class CostShareAdminTest extends TestCase
         $this->actingAs($this->admin());
         $future = CostShare::factory()->for(Ride::factory())->create(['trip_date' => today()->addDay()]);
 
-        Livewire::test(ListCostShares::class)
-            ->callTableAction('markCompleted', $future)
-            ->assertNotified('Tanggal perjalanan belum tiba.');
+        Livewire::test(ListCostShares::class)->assertTableActionDisabled('markCompleted', $future);
+        // Dipaksa lewat jalan lain pun tetap ditolak server.
+        try {
+            app(CompleteCostShareTrip::class)->handle(auth()->user(), $future);
+            $this->fail('Perjalanan yang belum tiba harus ditolak.');
+        } catch (HttpException $error) {
+            $this->assertSame('Tanggal perjalanan belum tiba.', $error->getMessage());
+        }
 
         $this->assertSame(CostShare::TRIP_SCHEDULED, $future->fresh()->trip_status);
         $this->assertSame(0, Trip::count());

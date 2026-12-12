@@ -5,6 +5,7 @@ import 'package:praktikum_mobile/features/booking/data/booking_repository.dart';
 import 'package:praktikum_mobile/features/booking/models/booking.dart';
 import 'package:praktikum_mobile/shared/maps/models/map_location.dart';
 import 'package:praktikum_mobile/shared/models/ride.dart';
+import 'package:praktikum_mobile/shared/utils/departure.dart';
 
 /// ViewModel untuk layar Ajukan Tebengan (FR-05, FR-06).
 class AjukanTebenganViewModel extends ViewModel {
@@ -23,8 +24,24 @@ class AjukanTebenganViewModel extends ViewModel {
         availableDates.any((d) => _sameDay(d, preferred))) {
       _selectedDate = preferred;
     } else {
-      _selectedDate = availableDates.first;
+      _selectedDate = availableDates.firstWhere(
+        (date) => !isBooked(date),
+        orElse: () => availableDates.first,
+      );
     }
+    repository.addListener(publish);
+  }
+
+  /// Sudah punya pesanan aktif di tebengan dan tanggal ini; server menolak
+  /// pesanan ganda, jadi tanggalnya tidak bisa dipilih lagi.
+  bool isBooked(DateTime date) => repository.hasActiveBooking(ride.id, date);
+
+  bool get canSubmit => !_isSubmitting && !isBooked(_selectedDate);
+
+  @override
+  void dispose() {
+    repository.removeListener(publish);
+    super.dispose();
   }
 
   final Ride ride;
@@ -100,6 +117,7 @@ class AjukanTebenganViewModel extends ViewModel {
       return null;
     }
 
+    if (!canSubmit) return null;
     _isSubmitting = true;
     _errorMessage = null;
     _fieldErrors = const {};
@@ -135,6 +153,7 @@ class AjukanTebenganViewModel extends ViewModel {
     final candidates = <DateTime>[];
     for (var offset = 0; offset <= 7; offset++) {
       final day = today.add(Duration(days: offset));
+      if (hasDeparted(day, ride.departureTime)) continue;
       if (days == null || days.isEmpty || days.contains(day.weekday)) {
         candidates.add(day);
       }

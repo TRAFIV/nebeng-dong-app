@@ -38,6 +38,8 @@ class RideController extends Controller
             ->with('driver')
             ->orderBy('departure_time')
             ->get()
+            // Yang sudah cabut hari ini tidak ditawarkan lagi.
+            ->reject(fn (Ride $ride) => $date !== null && $ride->departsAt($date)->isPast())
             // Hanya mengisi nilai untuk jawaban API, tidak disimpan.
             ->each(fn (Ride $ride) => $ride->seats_available = $ride->seatsLeftOn($date ?? $ride->nextRunDate()))
             ->filter(fn (Ride $ride) => $ride->seats_available > 0)

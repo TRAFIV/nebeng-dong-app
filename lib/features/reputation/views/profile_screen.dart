@@ -26,10 +26,14 @@ class ProfileScreen extends StatefulWidget {
     required this.ratingRepository,
     required this.onLogout,
     this.repository,
+    this.onRatingsChanged,
   });
   final RatingRepository ratingRepository;
   final Future<void> Function() onLogout;
   final ProfileRepository? repository;
+
+  /// Dipanggil setelah penumpang menilai, agar modul lain memuat ulang.
+  final VoidCallback? onRatingsChanged;
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
 }
@@ -80,7 +84,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
       ),
     );
-    if (mounted && vm == _vm) await vm.load();
+    if (!mounted) return;
+    widget.onRatingsChanged?.call();
+    if (vm == _vm) await vm.load();
   }
 
   Future<void> _rate(RatingTrip trip) async {
@@ -96,6 +102,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
     );
     if (!mounted || vm != _vm || result == null) return;
+    widget.onRatingsChanged?.call();
     await vm.load();
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(

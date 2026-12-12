@@ -31,6 +31,19 @@ class CostShare extends Model
 
     public const PAYMENT_CONFIRMED = 'confirmed';
 
+    /** Ongkos yang baru diatur sesudah selesai ikut masuk rekap perjalanan. */
+    protected static function booted(): void
+    {
+        static::updated(function (CostShare $share): void {
+            if ($share->wasChanged('fare_per_person')) {
+                Trip::where('passenger_id', $share->user_id)
+                    ->where('ride_id', $share->ride_id)
+                    ->whereDate('trip_date', $share->trip_date)
+                    ->update(['fare' => $share->fare_per_person ?? 0]);
+            }
+        });
+    }
+
     /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {

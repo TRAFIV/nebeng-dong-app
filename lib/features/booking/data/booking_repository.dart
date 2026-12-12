@@ -25,4 +25,17 @@ abstract class BookingRepository extends ChangeNotifier {
   Future<bool> cancelBooking(String bookingId);
 
   Booking? getBookingById(String id);
+
+  /// Ada pesanan yang masih menunggu/diterima untuk tebengan dan tanggal ini.
+  bool hasActiveBooking(String rideId, DateTime date) => bookings.any(
+    (booking) =>
+        booking.isActive &&
+        booking.rideId == rideId &&
+        booking.tripDate?.year == date.year &&
+        booking.tripDate?.month == date.month &&
+        booking.tripDate?.day == date.day,
+  );
+
+  /// Lupakan data akun yang keluar. Data latihan tidak terikat akun.
+  void clear() {}
 }

@@ -28,7 +28,8 @@ Future<RideRepository?> searchRepository(WidgetTester tester) async {
   final repository = tester
       .widget<RideResultsScreen>(find.byType(RideResultsScreen))
       .repository;
-  await tester.pageBack();
+  // Bukan pageBack(): tooltip-nya "Kembali" di aplikasi berbahasa Indonesia.
+  await tester.tap(find.byType(BackButton));
   await tester.pumpAndSettle();
   return repository;
 }

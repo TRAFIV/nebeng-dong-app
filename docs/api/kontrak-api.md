@@ -18,6 +18,8 @@ Keputusan dasar (PROGRESS 3 November 2026):
 
 ## 1. Konvensi umum (berlaku untuk semua endpoint)
 
+Semua tanggal dan jam memakai **WIB** (`Asia/Jakarta`), termasuk arti "hari ini".
+
 | Hal | Aturan |
 |---|---|
 | Alamat dasar | `https://<server>/api/v1`, diisi lewat `--dart-define=API_BASE_URL=...` |
@@ -83,8 +85,9 @@ jam ±15 menit dari perkiraan jam lewat titik jemput.
 
 `seats_available` dihitung **per tanggal** lewat `Ride::seatsLeftOn($date)`
 (kapasitas − kursi pesanan diterima di tanggal itu). Rute yang habis di tanggal
-itu tidak dikirim. Tanpa `date`, yang dipakai adalah tanggal jalan terdekat tiap
-rute. Kolom lama `rides.seats_available` tidak dipakai lagi.
+itu, atau sudah cabut hari ini, tidak dikirim. Tanpa `date`, yang dipakai adalah
+tanggal jalan terdekat yang belum cabut. `driver.rating` dan `driver.trip_count`
+berubah sendiri dari penilaian dan perjalanan selesai. Kolom lama `rides.seats_available` tidak dipakai lagi.
 
 ```json
 {
@@ -239,6 +242,7 @@ Aturan kuota kursi per tanggal (FR-04):
   "ride_id": 7,
   "cost_share_id": null,
   "trip_id": null,
+  "rating_score": null,
   "driver": {
     "name": "Taris Rafivdean",
     "rating": 4.8,
@@ -270,6 +274,7 @@ Aturan kuota kursi per tanggal (FR-04):
 | `ride_id` | int | ya | referensi ke rute (`rides.id`) |
 | `cost_share_id` | int atau `null` | ya | ID baris ongkos Modul 3; `null` sebelum diterima atau sesudah batal |
 | `trip_id` | int atau `null` | ya | ID perjalanan Modul 4 (`trips.id`); `null` sebelum diterima atau sesudah batal |
+| `rating_score` | int 1–5 atau `null` | ya | bintang yang sudah diberikan; `null` = belum dinilai, tombol "Nilai pengemudi" hanya tampil saat `null` |
 | `driver.name`, `driver.rating`, `driver.trip_count`, `driver.vehicle_type` | teks, angka, bulat, `car`\|`motor` | ya | profil publik pengemudi (tanpa nomor HP/email) |
 | `origin`, `destination` | teks | ya | salinan label asal/tujuan saat pesanan dibuat |
 | `trip_date` | teks `YYYY-MM-DD` | ya | tanggal berangkat pilihan penumpang |
@@ -314,7 +319,7 @@ Gagal:
 
 | Kode | Kapan |
 |---|---|
-| 422 | `ride_id` tidak valid/nonaktif, `trip_date` bukan `YYYY-MM-DD`/di masa lalu/> 7 hari ke depan/bukan hari jalan rute (`schedule_days`), `seats` < 1, `pickup_location` kosong/< 3 karakter, `pickup_lat`/`pickup_lng` tidak berpasangan/di luar rentang, atau `note` diisi < 3 / > 200 karakter |
+| 422 | `ride_id` tidak valid/nonaktif, `trip_date` bukan `YYYY-MM-DD`/di masa lalu/> 7 hari ke depan/bukan hari jalan rute (`schedule_days`)/sudah cabut hari ini, `seats` < 1, `pickup_location` kosong/< 3 karakter, `pickup_lat`/`pickup_lng` tidak berpasangan/di luar rentang, atau `note` diisi < 3 / > 200 karakter |
 | 409 | kursi rute pada `trip_date` tersebut sudah penuh (`Ride::seatsLeftOn($date) < seats`) atau penumpang sudah punya pesanan aktif (`waiting`/`accepted`) untuk `ride_id` dan `trip_date` yang sama |
 
 `POST /bookings/{id}/cancel` (wajib login, pemilik saja, tanpa body): membatalkan
@@ -327,7 +332,7 @@ Gagal:
 |---|---|
 | 403 | bukan pemilik pesanan |
 | 404 | `id` tidak ada |
-| 409 | pesanan sudah `rejected`, sudah `cancelled`, atau `trip_status` sudah `completed` |
+| 409 | pesanan sudah `rejected`, sudah `cancelled`, `trip_status` sudah `completed`, atau pesanan `accepted` yang sudah berangkat (hanya admin yang bisa membatalkannya) |
 
 ### 4.3. Reputasi & Profil (Duha) — GET /me, GET /me/summary, GET /trips, POST /trips/{id}/rating
 
