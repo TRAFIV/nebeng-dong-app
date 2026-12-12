@@ -4,6 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:praktikum_mobile/core/di/rating_repository_scope.dart';
+import 'package:praktikum_mobile/features/reputation/data/remote_rating_repository.dart';
+import 'package:praktikum_mobile/features/reputation/views/rating_screen.dart';
+import 'package:praktikum_mobile/routes/app_routes.dart';
 import 'package:praktikum_mobile/core/app_clock.dart';
 import 'package:praktikum_mobile/core/network/api_client.dart';
 import 'package:praktikum_mobile/core/network/token_store.dart';
@@ -60,6 +64,7 @@ const finished = {
 class FakeServer {
   Map<String, Object?> booking = bookingJson();
   int bookingFetches = 0;
+  String? ratedTrip;
   static const user = {
     'id': 1,
     'name': 'Mikail',
@@ -75,6 +80,21 @@ class FakeServer {
       if (request.url.path.endsWith('/bookings')) {
         bookingFetches++;
         data = [booking];
+      } else if (request.url.path.endsWith('/rating')) {
+        ratedTrip = request.url.path;
+        data = {
+          'id': 9,
+          'passenger_id': 1,
+          'ride_id': 7,
+          'driver': {'id': 5, 'name': 'Taris Rafivdean'},
+          'trip_date': '2026-11-24',
+          'origin': 'Jalan Bypass',
+          'destination': 'Gedung H',
+          'fare': 5000,
+          'status': 'completed',
+          'completed_at': '2026-11-24T09:00:00+07:00',
+          'rating': {'score': 5, 'comment': ''},
+        };
       } else if (request.url.path.endsWith('/auth/login')) {
         data = {'token': 'token', 'user': user};
       } else if (request.url.path.endsWith('/me')) {
@@ -149,6 +169,68 @@ void main() {
     expect(find.text('Nilai pengemudi'), findsNothing);
     expect(find.text('Sudah kamu nilai 4/5'), findsOneWidget);
     expect(find.text('Lihat ongkos'), findsOneWidget);
+  });
+
+  testWidgets('Nilai pengemudi langsung membuka form bintang', (tester) async {
+    final server = FakeServer()..booking = bookingJson(finished);
+    final bookings = RemoteBookingRepository(server.api);
+    final ratings = RemoteRatingRepository(server.api);
+    addTearDown(bookings.dispose);
+    await pumpTestWidget(
+      tester,
+      RatingRepositoryScope(
+        repository: ratings,
+        child: MaterialApp(
+          theme: AppTheme.light,
+          onGenerateRoute: AppRoutes.onGenerateRoute,
+          home: DetailPesananScreen(
+            booking: bookingFromJson(bookingJson(finished)),
+            repository: bookings,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Nilai pengemudi'));
+    await tester.pumpAndSettle();
+    expect(find.byType(RatingScreen), findsOneWidget);
+    expect(find.text('Kasih bintang buat Taris'), findsOneWidget);
+
+    // Server mencatat nilainya, lalu tombolnya hilang saat kembali.
+    server.booking = bookingJson({...finished, 'rating_score': 5});
+    await tester.tap(find.byKey(const ValueKey('star-5')));
+    await tester.tap(find.text('Kirim penilaian'));
+    await tester.pumpAndSettle();
+    expect(server.ratedTrip, '/api/v1/trips/9/rating');
+    expect(find.text('Penilaian 5/5 tersimpan. Makasih!'), findsOneWidget);
+    expect(find.text('Nilai pengemudi'), findsNothing);
+    expect(find.text('Sudah kamu nilai 5/5'), findsOneWidget);
+  });
+
+  testWidgets('Pesanan dan Ongkos kosong menawarkan Cari tebengan', (
+    tester,
+  ) async {
+    final repository = LocalBookingRepository(
+      initialBookings: [],
+      delay: Duration.zero,
+    );
+    addTearDown(repository.dispose);
+    await pumpTestWidget(tester, NebengDongApp(bookingRepository: repository));
+    await tester.tap(find.text('Masuk cepat (Dev)'));
+    await tester.pumpAndSettle();
+    NavigationBar bar() =>
+        tester.widget<NavigationBar>(find.byType(NavigationBar));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Pesanan'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(bar().selectedIndex, 1);
+    await tester.tap(find.text('Cari tebengan'));
+    await tester.pumpAndSettle();
+    expect(bar().selectedIndex, 0);
   });
 
   testWidgets('Sedang jalan: tidak ada tombol yang bisa salah ditekan', (

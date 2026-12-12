@@ -4,15 +4,13 @@ import 'package:praktikum_mobile/core/di/cost_repository_scope.dart';
 import 'package:praktikum_mobile/features/costs/data/cost_repository.dart';
 import 'package:praktikum_mobile/features/costs/data/local_cost_repository.dart';
 import 'package:praktikum_mobile/features/costs/models/cost_share.dart';
-import 'package:praktikum_mobile/features/costs/utils/trip_date_format.dart';
+import 'package:praktikum_mobile/shared/utils/trip_date_format.dart';
 import 'package:praktikum_mobile/features/costs/viewmodels/cost_share_view_model.dart';
 import 'package:praktikum_mobile/features/costs/widgets/cost_badges.dart';
 import 'package:praktikum_mobile/features/costs/widgets/cost_share_card.dart';
 import 'package:praktikum_mobile/shared/widgets/app_button.dart';
-import 'package:praktikum_mobile/shared/widgets/info_tile.dart';
 import 'package:praktikum_mobile/shared/widgets/state_views.dart';
 import 'package:praktikum_mobile/shared/widgets/status_badge.dart';
-import 'package:praktikum_mobile/shared/widgets/user_avatar.dart';
 import 'package:praktikum_mobile/theme/app_colors.dart';
 import 'package:praktikum_mobile/theme/app_spacing.dart';
 import 'package:praktikum_mobile/theme/app_text_styles.dart';
@@ -100,30 +98,33 @@ class _CostShareScreenState extends State<CostShareScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Rincian Ongkos')),
-      body: SafeArea(
-        child: ListenableBuilder(
-          listenable: _viewModel,
-          builder: (context, _) {
-            final share = _viewModel.share;
-            if (share == null && _viewModel.isLoading) {
-              return const LoadingView();
-            }
-            if (share == null && _viewModel.loadError != null) {
-              return ErrorView(
-                message: _viewModel.loadError!,
-                onRetry: _viewModel.load,
-              );
-            }
-            if (share == null) {
-              return const EmptyView(
-                message: 'Rincian ongkos ini nggak ketemu.',
-                icon: Icons.search_off,
-              );
-            }
-            return _buildContent(share);
-          },
+    return ListenableBuilder(
+      listenable: _viewModel,
+      builder: (context, _) => Scaffold(
+        appBar: AppBar(title: const Text('Rincian Ongkos')),
+        bottomNavigationBar: _buildBottomBar(_viewModel.share),
+        body: SafeArea(
+          child: Builder(
+            builder: (context) {
+              final share = _viewModel.share;
+              if (share == null && _viewModel.isLoading) {
+                return const LoadingView();
+              }
+              if (share == null && _viewModel.loadError != null) {
+                return ErrorView(
+                  message: _viewModel.loadError!,
+                  onRetry: _viewModel.load,
+                );
+              }
+              if (share == null) {
+                return const EmptyView(
+                  message: 'Rincian ongkos ini nggak ketemu.',
+                  icon: Icons.search_off,
+                );
+              }
+              return _buildContent(share);
+            },
+          ),
         ),
       ),
     );
@@ -133,8 +134,6 @@ class _CostShareScreenState extends State<CostShareScreen> {
     final secondary = AppTextStyles.bodyMedium.copyWith(
       color: AppColors.textSecondary,
     );
-    final blocker = _viewModel.declareBlocker;
-    final error = _viewModel.declareError;
     return ListView(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
@@ -202,50 +201,7 @@ class _CostShareScreenState extends State<CostShareScreen> {
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: InfoTile(
-                label: 'Total ongkos',
-                value: totalFareText(share),
-                icon: Icons.receipt_long_outlined,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: InfoTile(
-                label: 'Per penumpang',
-                value: fareText(share),
-                positive: true,
-                icon: Icons.person_outline,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        Text('Status pembayaran', style: AppTextStyles.labelLarge),
-        const SizedBox(height: AppSpacing.xs),
-        Container(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          decoration: AppDecorations.card,
-          child: Row(
-            children: [
-              const UserAvatar(name: 'Kamu', size: 36),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('Kamu', style: AppTextStyles.labelLarge),
-                    Text('Bagian ${fareText(share)}', style: secondary),
-                  ],
-                ),
-              ),
-              PaymentStatusBadge(status: share.paymentStatus),
-            ],
-          ),
-        ),
+        _AmountCard(share: share),
         const SizedBox(height: AppSpacing.lg),
         Text('Konfirmasi dua arah', style: AppTextStyles.labelLarge),
         const SizedBox(height: AppSpacing.sm),
@@ -257,43 +213,126 @@ class _CostShareScreenState extends State<CostShareScreen> {
               ? StatusTone.success
               : StatusTone.brand,
         ),
-        const SizedBox(height: AppSpacing.lg),
-        if (share.paymentStatus == PaymentStatus.unreported) ...[
-          if (error != null) ...[
-            ErrorBanner(message: error),
-            const SizedBox(height: AppSpacing.md),
-          ] else if (blocker != null) ...[
-            Text(blocker, style: secondary),
-            const SizedBox(height: AppSpacing.md),
-          ],
-          AppButton(
-            label: _viewModel.isSubmitting
-                ? 'Lagi dilaporin...'
-                : 'Udah Bayar!',
-            onPressed: _viewModel.canDeclare
-                ? () => _confirmAndDeclare(share)
-                : null,
-          ),
-        ],
       ],
+    );
+  }
+
+  /// Tombol lapor bayar menempel di bawah, jadi langsung terlihat tanpa
+  /// menggulir. Setelah dilaporkan tidak ada lagi yang perlu ditekan.
+  Widget? _buildBottomBar(CostShare? share) {
+    if (share == null || share.paymentStatus != PaymentStatus.unreported) {
+      return null;
+    }
+    final blocker = _viewModel.declareBlocker;
+    final error = _viewModel.declareError;
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        border: Border(top: BorderSide(color: AppColors.border)),
+      ),
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (error != null) ...[
+                ErrorBanner(message: error),
+                const SizedBox(height: AppSpacing.sm),
+              ] else if (blocker != null) ...[
+                Text(
+                  blocker,
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.caption,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+              ],
+              AppButton(
+                label: _viewModel.isSubmitting
+                    ? 'Lagi dilaporin...'
+                    : 'Udah Bayar!',
+                onPressed: _viewModel.canDeclare
+                    ? () => _confirmAndDeclare(share)
+                    : null,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
   String _statusExplanation(CostShare share) {
     switch (share.paymentStatus) {
       case PaymentStatus.unreported:
-        return 'Status jadi Lunas kalau kamu dan driver sudah sama-sama '
-            'konfirmasi. Pembayaran tetap langsung ke driver.';
+        return 'Status jadi Lunas kalau kamu dan pengemudi sudah sama-sama '
+            'konfirmasi. Pembayaran tetap langsung ke pengemudi.';
       case PaymentStatus.pendingConfirmation:
         final declaredAt = share.declaredAt;
         final when = declaredAt == null
             ? ''
             : ' (dilaporin ${formatTripDate(declaredAt)})';
-        return 'Laporanmu udah masuk$when. Status jadi Lunas kalau driver '
-            'juga sudah konfirmasi.';
+        return 'Laporanmu udah masuk$when. Status jadi Lunas kalau '
+            'pengemudinya juga sudah konfirmasi.';
       case PaymentStatus.confirmed:
         return 'Pembayaran beres! Status perjalanan sudah diperbarui.';
     }
+  }
+}
+
+/// Yang harus dibayar penumpang, paling menonjol di layar. Total serombongan
+/// hanya keterangan supaya tidak dikira tagihannya.
+class _AmountCard extends StatelessWidget {
+  const _AmountCard({required this.share});
+
+  final CostShare share;
+
+  @override
+  Widget build(BuildContext context) {
+    final total = tripTotalText(share);
+    final paid = share.paymentStatus == PaymentStatus.confirmed;
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: paid ? AppColors.successSubtle : AppColors.brandSubtle,
+        borderRadius: AppRadius.mdAll,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                paid ? 'Sudah kamu bayar' : 'Yang kamu bayar',
+                style: AppTextStyles.labelLarge,
+              ),
+              PaymentStatusBadge(status: share.paymentStatus),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          // Nominal tidak boleh patah di tengah angka saat teks diperbesar.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              fareText(share),
+              maxLines: 1,
+              style: AppTextStyles.headingLarge.copyWith(
+                color: paid ? AppColors.successText : AppColors.brandStrong,
+              ),
+            ),
+          ),
+          if (total != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text('Satu rombongan: $total.', style: AppTextStyles.caption),
+          ],
+        ],
+      ),
+    );
   }
 }
 
@@ -359,9 +398,7 @@ class _StatusInfoBanner extends StatelessWidget {
             child: parts.length > 1
                 ? Text.rich(
                     TextSpan(
-                      style: AppTextStyles.bodyMedium.copyWith(
-                        color: foreground,
-                      ),
+                      style: AppTextStyles.bodyMedium,
                       children: [
                         TextSpan(text: parts.first),
                         const TextSpan(
@@ -372,10 +409,7 @@ class _StatusInfoBanner extends StatelessWidget {
                       ],
                     ),
                   )
-                : Text(
-                    message,
-                    style: AppTextStyles.bodyMedium.copyWith(color: foreground),
-                  ),
+                : Text(message, style: AppTextStyles.bodyMedium),
           ),
         ],
       ),
@@ -399,7 +433,7 @@ class _TwoWayConfirmation extends StatelessWidget {
         _ConfirmationStep(
           index: 1,
           title: 'Kamu sudah bayar',
-          subtitle: 'Tandai kalau sudah bayar ke driver',
+          subtitle: 'Tandai kalau sudah bayar ke pengemudi',
           done: passengerDone,
           badgeLabel: passengerDone ? 'Udah bayar' : 'Giliran kamu',
           badgeTone: passengerDone ? StatusTone.success : StatusTone.brand,
@@ -407,10 +441,10 @@ class _TwoWayConfirmation extends StatelessWidget {
         const SizedBox(height: AppSpacing.sm),
         _ConfirmationStep(
           index: 2,
-          title: 'Driver sudah terima',
+          title: 'Pengemudi sudah terima',
           subtitle: driverDone
-              ? 'Driver udah konfirmasi terima'
-              : 'Menunggu konfirmasi driver',
+              ? 'Pengemudi udah konfirmasi terima'
+              : 'Menunggu konfirmasi pengemudi',
           done: driverDone,
           badgeLabel: driverDone ? 'Selesai' : 'Menunggu',
           badgeTone: driverDone ? StatusTone.success : StatusTone.neutral,

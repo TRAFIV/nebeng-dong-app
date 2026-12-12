@@ -89,6 +89,8 @@ class _RatingScreenState extends State<RatingScreen> {
         canPop: !_viewModel.saving,
         child: GestureDetector(
           behavior: HitTestBehavior.translucent,
+          // Hanya menutup keyboard, bukan tombol untuk pembaca layar.
+          excludeFromSemantics: true,
           onTap: () => FocusScope.of(context).unfocus(),
           child: Stack(
             children: [
@@ -219,8 +221,8 @@ class _RatingScreenState extends State<RatingScreen> {
                       children: [
                         AppButton(
                           label: _viewModel.saving
-                              ? 'Menyimpan rating…'
-                              : 'Kirim Rating!',
+                              ? 'Menyimpan penilaian…'
+                              : 'Kirim penilaian',
                           onPressed: _viewModel.saving ? null : _submit,
                         ),
                       ],
@@ -238,7 +240,7 @@ class _RatingScreenState extends State<RatingScreen> {
                 const Positioned.fill(
                   child: IgnorePointer(
                     child: Center(
-                      child: LoadingView(message: 'Menyimpan rating...'),
+                      child: LoadingView(message: 'Menyimpan penilaian...'),
                     ),
                   ),
                 ),

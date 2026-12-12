@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:praktikum_mobile/shared/viewmodels/passenger_shell_view_model.dart';
+import 'package:praktikum_mobile/shared/widgets/passenger_shell_scope.dart';
 import 'package:praktikum_mobile/core/di/booking_repository_scope.dart';
 import 'package:praktikum_mobile/features/booking/data/booking_repository.dart';
 import 'package:praktikum_mobile/features/booking/data/local_booking_repository.dart';
@@ -147,8 +149,15 @@ class _PesananSayaScreenState extends State<PesananSayaScreen> {
             ),
             SizedBox(
               height: MediaQuery.sizeOf(context).height * 0.55,
-              child: const EmptyView(
+              child: EmptyView(
                 message: 'Belum ada pesanan. Cari tebengan dulu, yuk!',
+                actionLabel: 'Cari tebengan',
+                onAction: PassengerShellScope.maybeOf(context) == null
+                    ? null
+                    : () => PassengerShellScope.openTab(
+                        context,
+                        PassengerTab.cari,
+                      ),
               ),
             ),
           ],

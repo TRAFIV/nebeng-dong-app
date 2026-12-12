@@ -154,8 +154,8 @@ class _Shortcut extends StatelessWidget {
                   ),
                   if (tag != null)
                     Positioned(
-                      top: -7,
-                      right: -10,
+                      top: -9,
+                      right: -14,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 5,
@@ -168,7 +168,8 @@ class _Shortcut extends StatelessWidget {
                         child: Text(
                           tag!,
                           style: AppTextStyles.caption.copyWith(
-                            fontSize: 9,
+                            fontSize: 11,
+                            height: 14 / 11,
                             fontWeight: FontWeight.w800,
                             color: AppColors.onAccentWarm,
                           ),

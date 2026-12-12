@@ -42,7 +42,7 @@ void main() {
         150,
       );
       await tester.tap(find.byKey(const ValueKey('star-4')));
-      await tester.tap(find.text('Kirim Rating!'));
+      await tester.tap(find.text('Kirim penilaian'));
       await tester.pumpAndSettle();
       expect(find.byType(ProfileScreen), findsOneWidget);
       expect(find.text('Nilai Pengemudi'), findsNothing);

@@ -4,7 +4,7 @@ import 'package:praktikum_mobile/features/costs/data/fixtures/demo_cost_shares.d
 import 'package:praktikum_mobile/features/costs/data/local_cost_repository.dart';
 import 'package:praktikum_mobile/features/costs/models/cost_share.dart';
 import 'package:praktikum_mobile/features/costs/utils/payment_rules.dart';
-import 'package:praktikum_mobile/features/costs/utils/trip_date_format.dart';
+import 'package:praktikum_mobile/shared/utils/trip_date_format.dart';
 
 CostShare share({
   String id = 'c',
@@ -173,6 +173,14 @@ void main() {
     expect(
       formatTripDate(DateTime(2026, 10, 18, 16, 5)),
       'Min, 18 Okt 2026 · 16.05',
+    );
+  });
+
+  test('Tanggal tanpa jam dari server tidak ditulis sebagai 00.00', () {
+    expect(formatTripDate(DateTime(2026, 12, 12)), 'Sab, 12 Des 2026');
+    expect(
+      formatTripDate(DateTime(2026, 12, 12, 7, 30)),
+      'Sab, 12 Des 2026 · 07.30',
     );
   });
 }

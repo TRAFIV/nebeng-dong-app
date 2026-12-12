@@ -1,3 +1,4 @@
+import 'package:praktikum_mobile/shared/utils/trip_date_format.dart';
 import 'package:praktikum_mobile/core/network/json_reader.dart';
 
 import '../models/passenger_profile.dart';
@@ -53,7 +54,7 @@ PassengerSummary summaryFromJson(Object? value) {
     passengerId: _id(json, 'passenger_id'),
     origin: json.read<String>('origin'),
     destination: json.read<String>('destination'),
-    dateLabel: json.read<String>('trip_date'),
+    dateLabel: formatTripDate(DateTime.parse(json.read<String>('trip_date'))),
     completed: status == 'completed',
   );
   final rawRating = json['rating'];

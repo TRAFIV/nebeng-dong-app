@@ -8,6 +8,7 @@ import 'package:praktikum_mobile/shared/maps/widgets/osm_tile_provider.dart';
 import 'package:praktikum_mobile/shared/maps/models/map_location.dart';
 import 'package:praktikum_mobile/theme/app_colors.dart';
 import 'package:praktikum_mobile/theme/app_spacing.dart';
+import 'package:praktikum_mobile/theme/app_text_styles.dart';
 import 'package:praktikum_mobile/core/di/map_service_scope.dart';
 
 LatLng mapLatLng(GeoPoint point) => LatLng(point.latitude, point.longitude);
@@ -71,6 +72,36 @@ class _OpenStreetMapViewState extends State<OpenStreetMapView> {
       ),
     );
   }
+
+  /// Sumber peta dan jalur wajib disebut (lisensi ODbL); rinciannya dibuka
+  /// dari tulisan kecil di pojok peta agar tidak memakan layar.
+  void _showCredits(RideGeography? geography) => showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    builder: (context) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            title: const Text('© OpenStreetMap contributors'),
+            subtitle: const Text('Data peta'),
+            onTap: () => _link('https://www.openstreetmap.org/copyright'),
+          ),
+          if (geography != null)
+            ListTile(
+              title: const Text('OSRM / FOSSGIS'),
+              subtitle: const Text('Perhitungan jalur'),
+              onTap: () => _link('https://routing.openstreetmap.de/about.html'),
+            ),
+          ListTile(
+            title: const Text('Perbaiki peta'),
+            subtitle: const Text('Laporkan jalan atau tempat yang salah'),
+            onTap: () => _link('https://www.openstreetmap.org/fixthemap'),
+          ),
+        ],
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -156,6 +187,10 @@ class _OpenStreetMapViewState extends State<OpenStreetMapView> {
                     ),
                   ],
                 ),
+                Align(
+                  alignment: Alignment.bottomRight,
+                  child: _MapCredit(onTap: () => _showCredits(geography)),
+                ),
                 if (_tileError)
                   Align(
                     alignment: Alignment.topCenter,
@@ -186,28 +221,48 @@ class _OpenStreetMapViewState extends State<OpenStreetMapView> {
             ),
           ),
         ),
-        Wrap(
-          alignment: WrapAlignment.center,
-          children: [
-            TextButton(
-              onPressed: () => _link('https://www.openstreetmap.org/copyright'),
-              child: const Text('© OpenStreetMap'),
-            ),
-            TextButton(
-              onPressed: () => _link('https://www.openstreetmap.org/fixthemap'),
-              child: const Text('Perbaiki peta'),
-            ),
-            if (geography != null)
-              TextButton(
-                onPressed: () =>
-                    _link('https://routing.openstreetmap.de/about.html'),
-                child: const Text('OSRM / FOSSGIS'),
-              ),
-          ],
-        ),
       ],
     );
   }
+}
+
+/// Tulisan "© OpenStreetMap" di pojok peta; area sentuhnya tetap 48.
+class _MapCredit extends StatelessWidget {
+  const _MapCredit({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: '© OpenStreetMap, sumber peta',
+    excludeSemantics: true,
+    onTap: onTap,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          minWidth: AppSizes.touchTarget,
+          minHeight: AppSizes.touchTarget,
+        ),
+        child: Align(
+          alignment: Alignment.bottomRight,
+          widthFactor: 1,
+          heightFactor: 1,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            color: AppColors.surface.withValues(alpha: 0.85),
+            child: Text(
+              '© OpenStreetMap',
+              style: AppTextStyles.caption.copyWith(
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// Keep one HTTP/cache provider per tile layer, including when a pin moves.

@@ -26,7 +26,7 @@ void main() {
       find.byKey(const ValueKey('capture')),
       matchesGoldenFile('goldens/rating_history.png'),
     );
-    await openRating(tester, 'Nilai Pengemudi, Yuk!');
+    await openRating(tester, 'Nilai pengemudi');
     await tester.tap(find.byKey(const ValueKey('star-5')));
     await tester.pumpAndSettle();
     await expectLater(
@@ -34,7 +34,7 @@ void main() {
       matchesGoldenFile('goldens/rating_form.png'),
     );
     await tester.tap(find.byKey(const ValueKey('star-4')));
-    await tester.tap(find.text('Kirim Rating!'));
+    await tester.tap(find.text('Kirim penilaian'));
     await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 4));
     await tester.pumpAndSettle();

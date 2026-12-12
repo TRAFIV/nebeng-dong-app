@@ -4,9 +4,9 @@
 /// lewat deklarasi "Sudah bayar". Perpindahan ke [confirmed] adalah otoritas
 /// backend/admin; di data latihan nilainya berasal dari fixture.
 enum PaymentStatus {
-  unreported('Belum dilaporkan'),
+  unreported('Belum bayar'),
   pendingConfirmation('Menunggu konfirmasi'),
-  confirmed('Terkonfirmasi');
+  confirmed('Lunas');
 
   const PaymentStatus(this.label);
   final String label;

@@ -142,6 +142,7 @@ class _AjukanTebenganScreenState extends State<AjukanTebenganScreen> {
           backgroundColor: AppColors.surface,
           title: const Text('Ajukan Tebengan'),
           leading: IconButton(
+            tooltip: 'Kembali',
             icon: const Icon(Icons.arrow_back_rounded),
             onPressed: () => Navigator.pop(context),
           ),
@@ -203,27 +204,37 @@ class _AjukanTebenganScreenState extends State<AjukanTebenganScreen> {
                   ],
                   const SizedBox(height: AppSpacing.md),
 
-                  // 3. Pemilih pin titik jemput di peta
-                  _PickupPinRow(
-                    pin: _viewModel.pickupPin,
-                    enabled: !_viewModel.isSubmitting,
-                    onPick: _pickOnMap,
-                    onClear: () => _viewModel.setPickupPin(null),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-
-                  // 4. Field Titik Jemput (bisa diisi dari pin atau ketik manual)
+                  // 3. Titik jemput: ketik patokan atau isi dari peta
                   AppTextField(
-                    label: 'Titik Jemput',
+                    label: 'Titik jemput',
                     controller: _pickupController,
-                    hint: 'Tulis patokan atau pilih pin di peta',
+                    hint: 'Tulis patokan, mis. depan halte',
                     enabled: !_viewModel.isSubmitting,
                     textInputAction: TextInputAction.next,
                     validator: _viewModel.validatePickup,
+                    suffix: Padding(
+                      padding: const EdgeInsets.only(right: AppSpacing.xs),
+                      child: TextButton.icon(
+                        onPressed: _viewModel.isSubmitting ? null : _pickOnMap,
+                        icon: const Icon(Icons.map_outlined, size: 20),
+                        label: const Text('Peta'),
+                      ),
+                    ),
+                  ),
+                  if (_viewModel.hasPickupPin)
+                    _PinnedNote(
+                      onClear: _viewModel.isSubmitting
+                          ? null
+                          : () => _viewModel.setPickupPin(null),
+                    ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    'Pilih yang dekat jalur tebengan ${ride.driverName}.',
+                    style: AppTextStyles.caption,
                   ),
                   const SizedBox(height: AppSpacing.md),
 
-                  // 5. Field Catatan buat pengemudi
+                  // 4. Catatan buat pengemudi
                   AppTextField(
                     label: 'Catatan buat ${ride.driverName}',
                     hint: 'Contoh: pakai jaket hijau, tunggu di halte',
@@ -232,11 +243,6 @@ class _AjukanTebenganScreenState extends State<AjukanTebenganScreen> {
                     textInputAction: TextInputAction.done,
                     validator: _viewModel.validateNote,
                     onFieldSubmitted: (_) => _submit(),
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    'Titik jemput sebaiknya dekat jalur tebengan ${ride.driverName}.',
-                    style: AppTextStyles.caption,
                   ),
                   if (_viewModel.errorMessage != null) ...[
                     const SizedBox(height: AppSpacing.md),
@@ -346,67 +352,28 @@ class _CompactRideSummary extends StatelessWidget {
   }
 }
 
-class _PickupPinRow extends StatelessWidget {
-  const _PickupPinRow({
-    required this.pin,
-    required this.enabled,
-    required this.onPick,
-    required this.onClear,
-  });
+/// Penanda titik jemput sudah dipasangi pin peta, bisa dilepas lagi.
+class _PinnedNote extends StatelessWidget {
+  const _PinnedNote({required this.onClear});
 
-  final MapLocation? pin;
-  final bool enabled;
-  final VoidCallback onPick;
-  final VoidCallback onClear;
+  final VoidCallback? onClear;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.ms),
-      decoration: AppDecorations.card,
-      child: Row(
-        children: [
-          Icon(
-            pin == null ? Icons.add_location_alt_outlined : Icons.place_rounded,
-            color: pin == null ? AppColors.textSecondary : AppColors.brand,
-          ),
-          const SizedBox(width: AppSpacing.ms),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  pin == null ? 'Pin titik jemput (opsional)' : pin!.label,
-                  style: AppTextStyles.labelLarge,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  pin == null
-                      ? 'Pilih di peta agar lokasi jemput lebih akurat'
-                      : 'Pin peta tersimpan',
-                  style: AppTextStyles.caption.copyWith(
-                    color: pin == null
-                        ? AppColors.textSecondary
-                        : AppColors.successText,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (pin != null)
-            IconButton(
-              tooltip: 'Hapus pin',
-              onPressed: enabled ? onClear : null,
-              icon: const Icon(Icons.close_rounded, size: 18),
-            ),
-          TextButton(
-            onPressed: enabled ? onPick : null,
-            child: Text(pin == null ? 'Pilih di peta' : 'Ubah'),
-          ),
-        ],
+  Widget build(BuildContext context) => Row(
+    children: [
+      const Icon(
+        Icons.check_circle_rounded,
+        size: 16,
+        color: AppColors.successText,
       ),
-    );
-  }
+      const SizedBox(width: AppSpacing.xs),
+      Expanded(
+        child: Text(
+          'Pin peta tersimpan',
+          style: AppTextStyles.caption.copyWith(color: AppColors.successText),
+        ),
+      ),
+      TextButton(onPressed: onClear, child: const Text('Hapus pin')),
+    ],
+  );
 }

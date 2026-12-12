@@ -33,7 +33,7 @@ class ProfileMasthead extends StatelessWidget {
                   Text(
                     'CERITA PERJALANANMU',
                     style: AppTextStyles.overline.copyWith(
-                      color: AppColors.onBrand.withValues(alpha: 0.8),
+                      color: AppColors.onBrand,
                       letterSpacing: 1.6,
                     ),
                   ),

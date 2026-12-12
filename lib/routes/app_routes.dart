@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:praktikum_mobile/features/reputation/models/trip_rating.dart';
+import 'package:praktikum_mobile/features/reputation/views/rating_screen.dart';
 import 'package:praktikum_mobile/core/di/rating_repository_scope.dart';
 import 'package:praktikum_mobile/features/reputation/data/local_rating_repository.dart';
 import 'package:praktikum_mobile/features/reputation/views/rating_history_screen.dart';
@@ -30,6 +32,7 @@ abstract final class AppRoutes {
   static const String costs = '/ongkos';
   static const String costDetail = '/ongkos/rincian';
   static const String profil = '/profil';
+  static const String nilaiPengemudi = '/nilai-pengemudi';
 
   static Route<dynamic>? onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -109,6 +112,19 @@ abstract final class AppRoutes {
           );
         }
         return null;
+      case nilaiPengemudi:
+        final trip = settings.arguments;
+        if (trip is! RatingTrip) return null;
+        return MaterialPageRoute<TripRating>(
+          builder: (context) => RatingScreen(
+            trip: trip,
+            userId: trip.passengerId,
+            repository:
+                RatingRepositoryScope.maybeOf(context) ??
+                LocalRatingRepository(LocalRatingStorage()),
+          ),
+          settings: settings,
+        );
       case profil:
         return MaterialPageRoute<void>(
           builder: (context) => RatingHistoryScreen(

@@ -37,4 +37,4 @@ PaymentStatus _paymentStatusFromJson(String value) => switch (value) {
 };
 
 DateTime? _dateTimeOrNull(String? value) =>
-    value == null ? null : DateTime.parse(value);
+    value == null ? null : DateTime.parse(value).toLocal();

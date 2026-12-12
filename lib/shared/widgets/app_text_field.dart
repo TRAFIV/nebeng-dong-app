@@ -23,6 +23,7 @@ class AppTextField extends StatelessWidget {
     this.onFieldSubmitted,
     this.icon,
     this.inputFormatters,
+    this.suffix,
   });
 
   final String label;
@@ -40,6 +41,9 @@ class AppTextField extends StatelessWidget {
   final ValueChanged<String>? onFieldSubmitted;
   final IconData? icon;
   final List<TextInputFormatter>? inputFormatters;
+
+  /// Aksi di ujung kolom, mis. tombol "Peta".
+  final Widget? suffix;
 
   @override
   Widget build(BuildContext context) {
@@ -67,6 +71,7 @@ class AppTextField extends StatelessWidget {
             hintText: hint,
             errorMaxLines: 3,
             prefixIcon: icon == null ? null : Icon(icon),
+            suffixIcon: suffix,
           ),
         ),
       ],

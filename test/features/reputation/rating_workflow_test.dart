@@ -56,7 +56,7 @@ void main() {
       RatingDemoApp(repository: LocalRatingRepository(store)),
     );
     await tester.pumpAndSettle();
-    await openRating(tester, 'Nilai Pengemudi, Yuk!');
+    await openRating(tester, 'Nilai pengemudi');
     final field = find.byKey(const ValueKey('rating-comment'));
     await scroll(tester, field, 120);
     await tester.tap(field);
@@ -148,8 +148,8 @@ void main() {
       final repo = LocalRatingRepository(store);
       await tester.pumpWidget(RatingDemoApp(repository: repo));
       await tester.pumpAndSettle();
-      await openRating(tester, 'Nilai Pengemudi, Yuk!');
-      await tester.tap(find.text('Kirim Rating!'));
+      await openRating(tester, 'Nilai pengemudi');
+      await tester.tap(find.text('Kirim penilaian'));
       await tester.pumpAndSettle();
       await scroll(tester, find.byKey(const ValueKey('rating-error')), 120);
       expect(find.text('Pilih bintang dulu, ya!'), findsOneWidget);
@@ -161,23 +161,23 @@ void main() {
         find.byKey(const ValueKey('rating-comment')),
         'Nyaman dan ramah',
       );
-      await tester.tap(find.text('Kirim Rating!'));
+      await tester.tap(find.text('Kirim penilaian'));
       await tester.pump(const Duration(milliseconds: 100));
-      expect(find.text('Menyimpan rating…'), findsOneWidget);
+      expect(find.text('Menyimpan penilaian…'), findsOneWidget);
       expect(
         tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
         isNull,
       );
       await tester.pumpAndSettle();
       expect(find.text('4/5'), findsOneWidget);
-      expect(find.text('Rating 4/5 tersimpan. Makasih!'), findsOneWidget);
+      expect(find.text('Penilaian 4/5 tersimpan. Makasih!'), findsOneWidget);
       expect(store.writes, 1);
       expect(repo.forTrip(sampleRatingTrips.first, 'duha')?.targetId, 'taris');
-      await openRating(tester, 'Nilai Pengemudi, Yuk!');
+      await openRating(tester, 'Nilai pengemudi');
       expect(find.text('Nilai Pengemudi'), findsOneWidget);
       expect(find.text('Mikail Samyth'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('star-5')));
-      await tester.tap(find.text('Kirim Rating!'));
+      await tester.tap(find.text('Kirim penilaian'));
       await tester.pumpAndSettle();
       expect(repo.forTrip(sampleRatingTrips.last, 'duha')?.targetId, 'mikail');
       await scroll(tester, find.text('Belum dinilai'), -150);
@@ -196,21 +196,21 @@ void main() {
     final repo = LocalRatingRepository(store, delay: Duration.zero);
     await tester.pumpWidget(RatingDemoApp(repository: repo));
     await tester.pumpAndSettle();
-    await openRating(tester, 'Nilai Pengemudi, Yuk!');
+    await openRating(tester, 'Nilai pengemudi');
     await tester.tap(find.byKey(const ValueKey('star-3')));
     await scroll(tester, find.byKey(const ValueKey('rating-comment')), 120);
     await tester.enterText(
       find.byKey(const ValueKey('rating-comment')),
       'Tetap tersimpan di form',
     );
-    await tester.tap(find.text('Kirim Rating!'));
+    await tester.tap(find.text('Kirim penilaian'));
     await tester.pumpAndSettle();
     await scroll(tester, find.byKey(const ValueKey('rating-error')), 120);
     expect(find.textContaining('Rating belum tersimpan.'), findsOneWidget);
     expect(repo.forTrip(sampleRatingTrips.first, 'duha'), isNull);
     expect(find.text('Tetap tersimpan di form'), findsOneWidget);
     store.fail = false;
-    await tester.tap(find.text('Kirim Rating!'));
+    await tester.tap(find.text('Kirim penilaian'));
     await tester.pumpAndSettle();
     expect(find.text('3/5'), findsOneWidget);
   });
@@ -223,7 +223,7 @@ void main() {
         RatingDemoApp(repository: LocalRatingRepository(store)),
       );
       await tester.pumpAndSettle();
-      await openRating(tester, 'Nilai Pengemudi, Yuk!');
+      await openRating(tester, 'Nilai pengemudi');
       await tester.tap(find.byKey(const ValueKey('star-2')));
       await tester.tap(find.byTooltip('Kembali'));
       await tester.pumpAndSettle();
@@ -239,7 +239,7 @@ void main() {
       store.value = '[]';
       await tester.tap(find.text('Coba Lagi'));
       await tester.pumpAndSettle();
-      expect(find.text('Nilai Pengemudi, Yuk!'), findsWidgets);
+      expect(find.text('Nilai pengemudi'), findsWidgets);
     },
   );
 

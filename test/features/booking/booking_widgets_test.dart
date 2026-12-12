@@ -170,7 +170,8 @@ void main() {
         expect(find.text('Ajukan Tebengan'), findsOneWidget);
         expect(find.text('Gerbang Kompleks Veteran'), findsNothing);
         expect(find.text('Tanggal berangkat'), findsOneWidget);
-        expect(find.text('Pilih di peta'), findsOneWidget);
+        expect(find.text('Titik jemput'), findsOneWidget);
+        expect(find.text('Peta'), findsOneWidget);
         expect(find.text('Catatan buat Taris Rafivdean'), findsOneWidget);
 
         await tester.tap(find.text('Kirim Permintaan!'));

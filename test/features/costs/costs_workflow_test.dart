@@ -43,7 +43,7 @@ void main() {
 
     expect(find.text('Ongkos'), findsOneWidget);
     expect(find.text('Perjalanan berikutnya'), findsOneWidget);
-    expect(find.text('Tebengan kamu'), findsOneWidget);
+    expect(find.text('Riwayat ongkos'), findsOneWidget);
     expect(find.text('Estimasi'), findsOneWidget);
     expect(find.text('Belum diatur'), findsWidgets);
     expect(find.text('Rp0'), findsNothing);
@@ -62,18 +62,27 @@ void main() {
     'Workflow: Riwayat → Rincian Ongkos (gabung status) → Sudah Bayar → menunggu konfirmasi',
     (tester) async {
       final repository = await pumpCosts(tester);
-      // cost-1, cost-2, cost-4 belum lunas; cost-3 lunas.
-      final belumLunasBadges = find.widgetWithText(StatusBadge, 'Belum lunas');
-      expect(belumLunasBadges, findsNWidgets(3));
+      // cost-1 dan cost-4 belum bayar, cost-2 menunggu, cost-3 lunas.
+      final unpaid = find.widgetWithText(StatusBadge, 'Belum bayar');
+      expect(unpaid, findsNWidgets(2));
+      expect(
+        find.widgetWithText(StatusBadge, 'Menunggu konfirmasi'),
+        findsOneWidget,
+      );
 
       // Riwayat: buka perjalanan terbaru yang belum lunas (cost-1).
-      await tester.tap(belumLunasBadges.first);
+      await tester.tap(unpaid.first);
       await tester.pumpAndSettle();
 
       // Rincian Ongkos: rute, ongkos final dan status pembayaran satu layar.
       expect(find.text('Rincian Ongkos'), findsOneWidget);
       expect(find.text('Rp5.000'), findsOneWidget);
-      expect(find.text('Status pembayaran'), findsOneWidget);
+      // Bagian penumpang paling menonjol; total hanya keterangan.
+      expect(find.text('Yang kamu bayar'), findsOneWidget);
+      expect(
+        find.text('Satu rombongan: total Rp15.000 untuk 3 penumpang.'),
+        findsOneWidget,
+      );
       expect(find.text('Konfirmasi dua arah'), findsOneWidget);
 
       // Batal di dialog tidak mengubah apa pun.
@@ -106,9 +115,12 @@ void main() {
       // Kembali: Riwayat ikut diperbarui dari repository sesi.
       await tester.pageBack();
       await tester.pumpAndSettle();
-      // cost-1 dan cost-2 kini menunggu konfirmasi, cost-4 tetap belum
-      // dilaporkan — ketiganya tampil "Belum lunas"; cost-3 tetap "Lunas".
-      expect(find.widgetWithText(StatusBadge, 'Belum lunas'), findsNWidgets(3));
+      // cost-1 dan cost-2 kini menunggu konfirmasi, cost-4 tetap belum bayar.
+      expect(
+        find.widgetWithText(StatusBadge, 'Menunggu konfirmasi'),
+        findsNWidgets(2),
+      );
+      expect(find.widgetWithText(StatusBadge, 'Belum bayar'), findsOneWidget);
       expect(find.widgetWithText(StatusBadge, 'Lunas'), findsOneWidget);
     },
   );

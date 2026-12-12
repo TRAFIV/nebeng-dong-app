@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
 
+import 'package:praktikum_mobile/shared/viewmodels/passenger_shell_view_model.dart';
+import 'package:praktikum_mobile/shared/widgets/passenger_shell_scope.dart';
 import 'package:praktikum_mobile/core/di/cost_repository_scope.dart';
+import 'package:praktikum_mobile/features/costs/widgets/cost_badges.dart';
 import 'package:praktikum_mobile/features/costs/data/cost_repository.dart';
 import 'package:praktikum_mobile/features/costs/data/local_cost_repository.dart';
 import 'package:praktikum_mobile/features/costs/models/cost_share.dart';
-import 'package:praktikum_mobile/features/costs/utils/trip_date_format.dart';
+import 'package:praktikum_mobile/shared/utils/trip_date_format.dart';
 import 'package:praktikum_mobile/features/costs/viewmodels/cost_history_view_model.dart';
 import 'package:praktikum_mobile/features/costs/widgets/cost_share_card.dart';
 import 'package:praktikum_mobile/routes/app_routes.dart';
 import 'package:praktikum_mobile/shared/widgets/info_tile.dart';
 import 'package:praktikum_mobile/shared/widgets/section_header.dart';
 import 'package:praktikum_mobile/shared/widgets/state_views.dart';
-import 'package:praktikum_mobile/shared/widgets/status_badge.dart';
 import 'package:praktikum_mobile/theme/app_colors.dart';
 import 'package:praktikum_mobile/theme/app_spacing.dart';
 import 'package:praktikum_mobile/theme/app_text_styles.dart';
@@ -98,9 +100,13 @@ class _CostHistoryScreenState extends State<CostHistoryScreen> {
         children: [
           SizedBox(
             height: MediaQuery.sizeOf(context).height * 0.7,
-            child: const EmptyView(
+            child: EmptyView(
               message: 'Belum ada ongkos. Nebeng dulu, yuk!',
-              icon: Icons.payments_outlined,
+              actionLabel: 'Cari tebengan',
+              onAction: PassengerShellScope.maybeOf(context) == null
+                  ? null
+                  : () =>
+                        PassengerShellScope.openTab(context, PassengerTab.cari),
             ),
           ),
         ],
@@ -154,9 +160,7 @@ class _CostHistoryScreenState extends State<CostHistoryScreen> {
           ],
           const SizedBox(height: AppSpacing.sm),
         ],
-        Text('Riwayat perjalanan', style: AppTextStyles.caption),
-        const SizedBox(height: AppSpacing.xs),
-        const SectionHeader(title: 'Tebengan kamu'),
+        const SectionHeader(title: 'Riwayat ongkos'),
         const SizedBox(height: AppSpacing.sm),
         if (_viewModel.history.isEmpty)
           Text(
@@ -180,8 +184,8 @@ class _CostHistoryScreenState extends State<CostHistoryScreen> {
   }
 }
 
-/// Satu baris Riwayat Ongkos: tanggal + status Lunas/Belum lunas, rute, dan
-/// rincian ongkos · jumlah penumpang · ongkos per orang.
+/// Satu baris Riwayat Ongkos: tanggal + status pembayaran, rute, lalu bagian
+/// yang dibayar penumpang (total serombongan hanya keterangan).
 class _HistoryTripTile extends StatelessWidget {
   const _HistoryTripTile({
     required this.share,
@@ -195,7 +199,6 @@ class _HistoryTripTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final lunas = share.paymentStatus == PaymentStatus.confirmed;
     final secondary = AppTextStyles.bodyMedium.copyWith(
       color: AppColors.textSecondary,
     );
@@ -237,10 +240,7 @@ class _HistoryTripTile extends StatelessWidget {
                               style: secondary,
                             ),
                           ),
-                          StatusBadge(
-                            label: lunas ? 'Lunas' : 'Belum lunas',
-                            tone: lunas ? StatusTone.success : StatusTone.brand,
-                          ),
+                          PaymentStatusBadge(status: share.paymentStatus),
                         ],
                       ),
                       const SizedBox(height: AppSpacing.xs),
@@ -249,9 +249,17 @@ class _HistoryTripTile extends StatelessWidget {
                         style: secondary,
                       ),
                       const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        _fareSummary(share),
-                        style: AppTextStyles.labelLarge,
+                      Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: fareText(share),
+                              style: AppTextStyles.labelLarge,
+                            ),
+                            if (tripTotalText(share) case final total?)
+                              TextSpan(text: '  $total', style: secondary),
+                          ],
+                        ),
                       ),
                     ],
                   ),
@@ -262,12 +270,5 @@ class _HistoryTripTile extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  String _fareSummary(CostShare share) {
-    final total = totalFareText(share);
-    final count = share.passengerCount;
-    if (count == null) return total;
-    return '$total · $count penumpang · ${fareText(share)}/orang';
   }
 }

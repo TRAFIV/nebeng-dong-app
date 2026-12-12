@@ -337,7 +337,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   left: 0,
                   right: 0,
                   height: 40,
-                  child: ColoredBox(color: AppColors.brand),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: AppColors.headerGradient,
+                    ),
+                  ),
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(
@@ -589,8 +593,8 @@ class _Greeting extends StatelessWidget {
   final String userName;
 
   @override
-  Widget build(BuildContext context) => ColoredBox(
-    color: AppColors.brand,
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: const BoxDecoration(gradient: AppColors.headerGradient),
     child: Padding(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.md,
@@ -613,7 +617,7 @@ class _Greeting extends StatelessWidget {
                 Text(
                   'Mau nebeng ke mana hari ini?',
                   style: AppTextStyles.bodyMedium.copyWith(
-                    color: AppColors.onBrand.withValues(alpha: 0.92),
+                    color: AppColors.onBrand,
                     fontWeight: FontWeight.w600,
                   ),
                 ),

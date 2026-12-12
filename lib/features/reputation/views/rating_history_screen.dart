@@ -75,7 +75,9 @@ class _RatingHistoryScreenState extends State<RatingHistoryScreen> {
     if (!mounted || viewModel != _viewModel || result == null) return;
     _viewModel.showSavedResult();
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Rating ${result.score}/5 tersimpan. Makasih!')),
+      SnackBar(
+        content: Text('Penilaian ${result.score}/5 tersimpan. Makasih!'),
+      ),
     );
   }
 
@@ -152,9 +154,7 @@ class _RatingHistoryScreenState extends State<RatingHistoryScreen> {
     if (rating == null) {
       return AppButton(
         key: ValueKey('rate-${trip.id}'),
-        label: trip.completed
-            ? 'Nilai Pengemudi, Yuk!'
-            : 'Perjalanan belum selesai',
+        label: trip.completed ? 'Nilai pengemudi' : 'Perjalanan belum selesai',
         onPressed: trip.completed ? () => _rate(trip) : null,
       );
     }

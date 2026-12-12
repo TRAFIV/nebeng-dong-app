@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:praktikum_mobile/shared/widgets/app_button.dart';
 import 'package:praktikum_mobile/shared/widgets/route_loader.dart';
 import 'package:praktikum_mobile/shared/widgets/si_titik.dart';
 import 'package:praktikum_mobile/theme/app_colors.dart';
@@ -38,9 +39,15 @@ class EmptyView extends StatelessWidget {
     super.key,
     required this.message,
     this.icon = Icons.inbox_outlined,
+    this.actionLabel,
+    this.onAction,
   });
 
   final String message;
+
+  /// Langkah berikutnya yang bisa langsung ditekan, mis. "Cari tebengan".
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
   /// Tidak lagi digambar (Si Titik menggantikannya); dipertahankan agar
   /// pemanggil lama tetap jalan.
@@ -67,6 +74,14 @@ class EmptyView extends StatelessWidget {
                 color: AppColors.textSecondary,
               ),
             ),
+            if (actionLabel != null && onAction != null) ...[
+              const SizedBox(height: AppSpacing.md),
+              AppButton(
+                label: actionLabel!,
+                icon: Icons.search_rounded,
+                onPressed: onAction,
+              ),
+            ],
           ],
         ),
       ),

@@ -106,7 +106,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     await vm.load();
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Rating ${result.score}/5 tersimpan. Makasih!')),
+        SnackBar(
+          content: Text('Penilaian ${result.score}/5 tersimpan. Makasih!'),
+        ),
       );
     }
   }
@@ -468,7 +470,7 @@ class _DriverRatingCard extends StatelessWidget {
                         vertical: 12,
                       ),
                       decoration: const BoxDecoration(
-                        color: AppColors.brand,
+                        color: AppColors.brandAction,
                         borderRadius: AppRadius.controlAll,
                       ),
                       child: Row(
@@ -481,7 +483,7 @@ class _DriverRatingCard extends StatelessWidget {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'Beri penilaian',
+                              'Nilai pengemudi',
                               style: AppTextStyles.labelLarge.copyWith(
                                 color: AppColors.onBrand,
                               ),

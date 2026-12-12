@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:praktikum_mobile/features/reputation/models/trip_rating.dart';
 import 'package:praktikum_mobile/core/di/booking_repository_scope.dart';
 import 'package:praktikum_mobile/features/booking/data/booking_repository.dart';
 import 'package:praktikum_mobile/features/booking/data/local_booking_repository.dart';
@@ -148,15 +149,36 @@ class _DetailPesananScreenState extends State<DetailPesananScreen> {
     Navigator.pushNamed(context, AppRoutes.costDetail, arguments: costShareId);
   }
 
-  void _openRating() {
-    if (PassengerShellScope.openTab(
-      context,
-      PassengerTab.profil,
-      refresh: true,
-    )) {
+  /// Langsung ke form bintang perjalanan ini. Data latihan tidak punya
+  /// perjalanan yang sama di modul Penilaian, jadi dibuka lewat tab Profil.
+  Future<void> _openRating(Booking booking) async {
+    if (_viewModel.repository.isSimulation) {
+      if (PassengerShellScope.openTab(context, PassengerTab.profil)) return;
+      await Navigator.pushNamed(context, AppRoutes.profil);
       return;
     }
-    Navigator.pushNamed(context, AppRoutes.profil);
+    final result = await Navigator.pushNamed<Object?>(
+      context,
+      AppRoutes.nilaiPengemudi,
+      arguments: RatingTrip(
+        id: booking.tripId!,
+        // Pemilik dan pengemudinya ditentukan server dari ID perjalanan.
+        driverId: '',
+        passengerId: '',
+        driverName: booking.driverName,
+        origin: booking.origin,
+        destination: booking.destination,
+        dateLabel: booking.schedule,
+      ),
+    );
+    if (!mounted || result is! TripRating) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Penilaian ${result.score}/5 tersimpan. Makasih!'),
+      ),
+    );
+    PassengerShellScope.maybeOf(context)?.refresh(const [PassengerTab.profil]);
+    await _viewModel.refresh();
   }
 
   void _backToHome() {
@@ -253,7 +275,7 @@ class _DetailPesananScreenState extends State<DetailPesananScreen> {
               variant: booking.canViewCost
                   ? AppButtonVariant.secondary
                   : AppButtonVariant.primary,
-              onPressed: _openRating,
+              onPressed: () => _openRating(booking),
             ),
         ],
       );
@@ -396,7 +418,7 @@ class _DriverTripCard extends StatelessWidget {
                         const SizedBox(width: 2),
                         Flexible(
                           child: Text(
-                            '${booking.driverRating.toStringAsFixed(1)} · ${booking.driverTripCount}x nebengin',
+                            '${booking.driverRating.toStringAsFixed(1).replaceAll('.', ',')} · ${booking.driverTripCount}x nebengin',
                             style: AppTextStyles.caption,
                             overflow: TextOverflow.ellipsis,
                           ),

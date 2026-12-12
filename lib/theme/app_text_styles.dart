@@ -5,7 +5,7 @@ import 'package:praktikum_mobile/theme/app_colors.dart';
 /// Hierarki teks dengan huruf Plus Jakarta Sans.
 ///
 /// Layar baru cukup memakai tiga ukuran: [title] (14), [bodyMedium] (13–14)
-/// dan [caption] (11); ukuran heading untuk judul halaman.
+/// dan [caption] (12); ukuran heading untuk judul halaman.
 abstract final class AppTextStyles {
   static const fontFamily = 'PlusJakartaSans';
 
@@ -63,8 +63,8 @@ abstract final class AppTextStyles {
   /// Keterangan kecil abu-abu (jam, rating, kursi).
   static const caption = TextStyle(
     fontFamily: fontFamily,
-    fontSize: 11,
-    height: 15 / 11,
+    fontSize: 12,
+    height: 16 / 12,
     fontWeight: FontWeight.w600,
     color: AppColors.textSecondary,
   );
@@ -72,8 +72,8 @@ abstract final class AppTextStyles {
   /// Label kecil huruf besar: DARI / KE.
   static const overline = TextStyle(
     fontFamily: fontFamily,
-    fontSize: 10,
-    height: 14 / 10,
+    fontSize: 11,
+    height: 15 / 11,
     fontWeight: FontWeight.w800,
     letterSpacing: 0.7,
     color: AppColors.textSecondary,

@@ -111,8 +111,7 @@ class _RideDetailScreenState extends State<RideDetailScreen> {
                   ClipRRect(
                     borderRadius: AppRadius.mdAll,
                     child: SizedBox(
-                      // Ikut membesar bersama teks agar atribusi peta muat.
-                      height: 180 + MediaQuery.textScalerOf(context).scale(40),
+                      height: 180,
                       child: OpenStreetMapView(geography: ride.geography),
                     ),
                   ),
