@@ -196,3 +196,13 @@ docker compose exec app php artisan optimize
 ```
 
 Jangan pernah menyimpan `.env` di Git; file itu berisi kata sandi.
+
+## Jadwal otomatis (cron)
+
+Pengingat berangkat (`bookings:remind`, tiap 5 menit) dan ringkasan mingguan
+(`summary:send`, Minggu 19.00 WIB) hanya terkirim bila VPS menjalankan penjadwal
+Laravel tiap menit. Pasang sekali, sesuaikan folder servernya:
+
+```bash
+(crontab -l 2>/dev/null | grep -v "artisan schedule:run"; echo '* * * * * cd /folder/server && docker compose exec -T -u www-data app php artisan schedule:run >/dev/null 2>&1') | crontab -
+```

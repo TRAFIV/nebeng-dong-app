@@ -48,12 +48,14 @@ class RemindBookingsCommand extends Command
                 continue;
             }
 
+            // Pesanan bisa saja baru diterima beberapa menit sebelum berangkat.
+            $minutes = max(1, (int) ceil($now->diffInSeconds($departureAt) / 60));
             if ($booking->user !== null) {
                 $notifier->send(
                     $booking->user,
                     'booking',
                     $booking->id,
-                    'Tebenganmu cabut 30 menit lagi',
+                    "Tebenganmu cabut {$minutes} menit lagi",
                     "Bareng {$booking->driver_name} dari {$booking->pickup_location}.",
                 );
             }

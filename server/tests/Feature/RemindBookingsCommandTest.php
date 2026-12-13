@@ -53,7 +53,8 @@ class RemindBookingsCommandTest extends TestCase
 
         $this->assertCount(2, $push->sent);
         $this->assertSame('hp-penumpang-1', $push->sent[0]['token']);
-        $this->assertSame('Tebenganmu cabut 30 menit lagi', $push->sent[0]['title']);
+        $this->assertSame('Tebenganmu cabut 25 menit lagi', $push->sent[0]['title']);
+        $this->assertSame('Tebenganmu cabut 30 menit lagi', $push->sent[1]['title']);
         $this->assertStringContainsString('Mikail Samyth', $push->sent[0]['body']);
         $this->assertStringContainsString('Halte Trans Padang Ulak Karang', $push->sent[0]['body']);
         $this->assertSame(['type' => 'booking', 'id' => (string) $dueSoon->id], $push->sent[0]['data']);
