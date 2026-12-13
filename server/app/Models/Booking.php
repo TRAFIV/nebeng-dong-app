@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Exceptions\ConflictException;
 use App\Services\BookingTripRecords;
+use Carbon\CarbonInterface;
 use Database\Factories\BookingFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -19,7 +20,7 @@ use Illuminate\Support\Facades\DB;
     'status', 'trip_status',
     'driver_name', 'driver_rating', 'driver_trip_count', 'vehicle_type',
     'origin', 'destination', 'departure_time', 'fare_per_person',
-    'decided_at', 'cancelled_at',
+    'decided_at', 'cancelled_at', 'reminded_at',
 ])]
 class Booking extends Model
 {
@@ -56,12 +57,17 @@ class Booking extends Model
         return $this->belongsTo(Trip::class);
     }
 
+    /** Waktu berangkat penuh (tanggal + jam cabut dalam zona waktu aplikasi). */
+    public function departureAt(): CarbonInterface
+    {
+        return $this->trip_date->copy()->startOfDay()
+            ->setTimeFromTimeString(str_replace('.', ':', $this->departure_time));
+    }
+
     /** Jam cabut pada tanggal pesanan ini sudah lewat. */
     public function hasDeparted(): bool
     {
-        return $this->trip_date->copy()->startOfDay()
-            ->setTimeFromTimeString(str_replace('.', ':', $this->departure_time))
-            ->isPast();
+        return $this->departureAt()->isPast();
     }
 
     /** Pesanan milik satu penumpang saja. */
@@ -194,6 +200,7 @@ class Booking extends Model
             'fare_per_person' => 'integer',
             'decided_at' => 'datetime',
             'cancelled_at' => 'datetime',
+            'reminded_at' => 'datetime',
         ];
     }
 }
