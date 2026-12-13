@@ -35,9 +35,9 @@ class OpenStreetMapView extends StatefulWidget {
     this.selected,
     this.geography,
     this.onTap,
-    this.corridorMeters,
     this.markers = const [],
     this.interactive = true,
+    this.fitRoute = true,
   });
   final MapController? controller;
   final GeoPoint center;
@@ -45,12 +45,13 @@ class OpenStreetMapView extends StatefulWidget {
   final RideGeography? geography;
   final ValueChanged<GeoPoint>? onTap;
 
-  /// Bila diisi, area sejauh ini dari jalur diwarnai (titik jemput yang boleh).
-  final double? corridorMeters;
   final List<MapMarker> markers;
 
   /// False bila peta ada di halaman yang digulir, agar gulirannya tidak macet.
   final bool interactive;
+
+  /// True: seluruh jalur terlihat. False: dekat di sekitar [center].
+  final bool fitRoute;
   @override
   State<OpenStreetMapView> createState() => _OpenStreetMapViewState();
 }
@@ -155,7 +156,9 @@ class _OpenStreetMapViewState extends State<OpenStreetMapView> {
                   mapController: widget.controller,
                   options: MapOptions(
                     initialCenter: mapLatLng(widget.center),
-                    initialZoom: 13,
+                    initialZoom: geography != null && !widget.fitRoute
+                        ? 16
+                        : 13,
                     minZoom: 3,
                     interactionOptions: InteractionOptions(
                       flags: widget.interactive
@@ -163,7 +166,7 @@ class _OpenStreetMapViewState extends State<OpenStreetMapView> {
                           : InteractiveFlag.none,
                     ),
                     maxZoom: 19,
-                    initialCameraFit: geography == null
+                    initialCameraFit: geography == null || !widget.fitRoute
                         ? null
                         : CameraFit.bounds(
                             bounds: LatLngBounds.fromPoints(
@@ -183,15 +186,6 @@ class _OpenStreetMapViewState extends State<OpenStreetMapView> {
                     if (geography != null)
                       PolylineLayer(
                         polylines: [
-                          if (widget.corridorMeters case final meters?)
-                            Polyline(
-                              points: geography.route.points
-                                  .map(mapLatLng)
-                                  .toList(),
-                              color: AppColors.brand.withValues(alpha: 0.16),
-                              strokeWidth: meters * 2,
-                              useStrokeWidthInMeter: true,
-                            ),
                           Polyline(
                             points: geography.route.points
                                 .map(mapLatLng)

@@ -5,6 +5,7 @@ import 'package:praktikum_mobile/features/booking/data/booking_repository.dart';
 import 'package:praktikum_mobile/features/booking/models/booking.dart';
 import 'package:praktikum_mobile/shared/maps/models/map_location.dart';
 import 'package:praktikum_mobile/shared/models/ride.dart';
+import 'package:praktikum_mobile/shared/utils/distance_format.dart';
 import 'package:praktikum_mobile/shared/utils/departure.dart';
 
 /// ViewModel untuk layar Ajukan Tebengan (FR-05, FR-06).
@@ -30,8 +31,17 @@ class AjukanTebenganViewModel extends ViewModel {
         orElse: () => availableDates.first,
       );
     }
-    if (initialPickup != null && isPickupNear(initialPickup)) {
-      _pickupPin = initialPickup;
+    if (initialPickup != null) {
+      final route = ride.geography?.route;
+      if (route == null) {
+        _pickupPin = initialPickup;
+      } else if (route.distanceTo(initialPickup.point) <= roadsideMeters) {
+        _pickupPin = initialPickup.at(
+          route.closestPointTo(initialPickup.point),
+        );
+      } else {
+        _walkFrom = initialPickup;
+      }
     }
     repository.addListener(publish);
   }
@@ -40,9 +50,27 @@ class AjukanTebenganViewModel extends ViewModel {
   /// pesanan ganda, jadi tanggalnya tidak bisa dipilih lagi.
   bool isBooked(DateTime date) => repository.hasActiveBooking(ride.id, date);
 
-  /// Titik jemput harus dekat jalur; jalur yang tidak diketahui tidak dibatasi.
-  bool isPickupNear(MapLocation place) =>
-      ride.geography?.route.isNear(place.point) ?? true;
+  /// "Dari" penumpang bila letaknya bukan di tepi jalur.
+  MapLocation? _walkFrom;
+
+  /// Titik jalur terdekat dari lokasi penumpang, usulan awal di peta.
+  MapLocation? get suggestedPickup {
+    final from = _walkFrom;
+    final route = ride.geography?.route;
+    if (from == null || route == null) return ride.geography?.origin;
+    return MapLocation.pin(route.closestPointTo(from.point));
+  }
+
+  /// Petunjuk di bawah kolom titik jemput.
+  String get pickupHint {
+    final from = _walkFrom;
+    final route = ride.geography?.route;
+    if (_pickupPin == null && from != null && route != null) {
+      return 'Lokasimu ± ${formatDistance(route.distanceTo(from.point))} dari '
+          'jalur. Ketuk Peta untuk memakai titik jemput terdekat.';
+    }
+    return 'Titik jemput ada di jalan yang dilewati ${ride.driverName}.';
+  }
 
   bool get canSubmit => !_isSubmitting && !isBooked(_selectedDate);
 

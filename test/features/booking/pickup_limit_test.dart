@@ -6,12 +6,13 @@ import 'package:praktikum_mobile/features/booking/views/ajukan_tebengan_screen.d
 import 'package:praktikum_mobile/features/ride_search/data/fixtures/demo_rides.dart';
 import 'package:praktikum_mobile/shared/maps/models/map_location.dart';
 import 'package:praktikum_mobile/shared/maps/viewmodels/location_picker_view_model.dart';
+import 'package:praktikum_mobile/shared/utils/distance_format.dart';
 import 'package:praktikum_mobile/shared/maps/widgets/open_street_map_view.dart';
 import 'package:praktikum_mobile/theme/app_theme.dart';
 
 import '../../support/map_test_support.dart';
 
-/// Titik jemput harus dekat jalur tebengan (maks. 500 m), bukan di mana saja.
+/// Titik jemput selalu di jalan yang dilewati tebengan, bukan di mana saja.
 void main() {
   final ride = demoRides.first;
   final route = ride.geography!.route;
@@ -27,31 +28,41 @@ void main() {
 
   test('Jarak dihitung ke bagian jalur terdekat, bukan hanya ujungnya', () {
     expect(route.distanceTo(middle), lessThan(1));
-    expect(route.isNear(middle), isTrue);
-    expect(route.isNear(paris), isFalse);
     expect(route.distanceTo(paris), greaterThan(10000000));
   });
 
-  test('Pemilih pin menolak titik yang jauh dan menyebut jaraknya', () async {
+  test('Pin selalu menempel di jalur, dari ketukan maupun pencarian', () async {
     final viewModel = LocationPickerViewModel(
       service: FakeMapService(),
       route: route,
     );
     addTearDown(viewModel.dispose);
-    viewModel.selectPlace(place(paris));
-    expect(viewModel.canConfirm, isFalse);
-    expect(viewModel.confirm(), isNull);
-    expect(viewModel.distanceError, contains('Terlalu jauh dari jalur'));
-    expect(viewModel.distanceError, contains('maksimal 500 m'));
+    for (final target in [paris, north(middle, 250), north(start, 5)]) {
+      viewModel.placePin(target);
+      expect(route.distanceTo(viewModel.selected!.point), lessThan(1));
+    }
+    // Geseran kecil tidak perlu dijelaskan, yang jauh disebut jaraknya.
+    expect(viewModel.snapNote, isNull);
+    viewModel.placePin(north(start, 320));
+    expect(viewModel.snapNote, contains('Pin dipindah ke jalur tebengan, ± '));
 
-    viewModel.selectPlace(place(middle));
-    expect(viewModel.distanceError, isNull);
+    // Tempat di tepi jalan: nama dan alamatnya tetap dipakai.
+    viewModel.selectPlace(place(north(middle, 15)));
     expect(viewModel.confirm()?.label, 'Halte');
+    expect(route.distanceTo(viewModel.confirm()!.point), lessThan(1));
+
+    // Tempat yang jauh: alamat titik jemputnya dicari sendiri.
+    viewModel.selectPlace(place(paris));
+    expect(viewModel.address, isEmpty);
+    expect(viewModel.resolving, isTrue);
+    expect(route.distanceTo(viewModel.selected!.point), lessThan(1));
 
     // Pemilih Dari/Ke di Cari tidak punya jalur, jadi tetap bebas.
     final free = LocationPickerViewModel(service: FakeMapService());
     addTearDown(free.dispose);
     free.selectPlace(place(paris));
+    expect(free.selected!.point, paris);
+    expect(free.snapNote, isNull);
     expect(free.canConfirm, isTrue);
   });
 
@@ -76,8 +87,11 @@ void main() {
     return viewModel;
   }
 
-  test('"Dari" yang dicari jadi titik jemput hanya bila dekat jalur', () async {
-    expect(form(place(north(start, 200))).hasPickupPin, isTrue);
+  test('"Dari" yang dicari jadi titik jemput bila di tepi jalur', () async {
+    final roadside = form(place(north(start, 30)));
+    expect(roadside.pickupPin?.label, 'Halte');
+    expect(route.distanceTo(roadside.pickupPin!.point), lessThan(1));
+    expect(form(place(north(start, 320))).hasPickupPin, isFalse);
     expect(form(place(paris)).hasPickupPin, isFalse);
 
     // Mengetik saja tidak cukup: letaknya tidak bisa dicek.
@@ -92,7 +106,26 @@ void main() {
     expect(await typed.submitBooking(pickup: 'Depan halte'), isNotNull);
   });
 
-  testWidgets('Form: peta menampilkan jalur dan mengunci pin yang jauh', (
+  test('Yang agak jauh diarahkan ke titik jalur terdekat', () {
+    final home = place(north(start, 320));
+    final viewModel = form(home);
+    expect(viewModel.hasPickupPin, isFalse);
+    expect(viewModel.pickupHint, contains('dari jalur. Ketuk Peta'));
+    final suggestion = viewModel.suggestedPickup!.point;
+    expect(route.distanceTo(suggestion), lessThan(1));
+    expect(
+      home.point.distanceTo(suggestion),
+      closeTo(route.distanceTo(home.point), 2),
+    );
+    // Tanpa lokasi penumpang, mulai dari asal tebengan.
+    expect(form(null).suggestedPickup, ride.geography!.origin);
+    expect(
+      form(null).pickupHint,
+      'Titik jemput ada di jalan yang dilewati ${ride.driverName}.',
+    );
+  });
+
+  testWidgets('Form: di mana pun peta diketuk, titik jemputnya di jalur', (
     tester,
   ) async {
     final repository = LocalBookingRepository(delay: Duration.zero);
@@ -112,21 +145,22 @@ void main() {
       find.byType(OpenStreetMapView),
     );
     expect(map.geography, ride.geography);
-    expect(map.corridorMeters, routeCorridorMeters);
 
-    FilledButton confirm() =>
-        tester.widget(find.widgetWithText(FilledButton, 'Gunakan Pin Ini'));
-    map.onTap!(paris);
+    map.onTap!(north(middle, 400));
     await tester.pump(const Duration(milliseconds: 750));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Terlalu jauh dari jalur'), findsOneWidget);
-    expect(confirm().onPressed, isNull);
-
-    map.onTap!(middle);
-    await tester.pump(const Duration(milliseconds: 750));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('Terlalu jauh dari jalur'), findsNothing);
-    expect(confirm().onPressed, isNotNull);
+    expect(find.textContaining('Pin dipindah ke jalur'), findsOneWidget);
+    final moved = tester.widget<OpenStreetMapView>(
+      find.byType(OpenStreetMapView),
+    );
+    expect(route.distanceTo(moved.selected!), lessThan(1));
+    // Peta ikut ke pin, meski jalurnya tadi di luar layar.
+    expect(
+      moved.controller!.camera.visibleBounds.contains(
+        mapLatLng(moved.selected!),
+      ),
+      isTrue,
+    );
     await tester.tap(find.text('Gunakan Pin Ini'));
     await tester.pumpAndSettle();
     expect(find.text('Pin peta tersimpan'), findsOneWidget);

@@ -106,10 +106,9 @@ class BookingController extends Controller
 
         if (isset($validated['pickup_lat'], $validated['pickup_lng'])) {
             $meters = $ride->metersFromRoute((float) $validated['pickup_lat'], (float) $validated['pickup_lng']);
-            if ($meters > Ride::PICKUP_MAX_METERS) {
+            if ($meters > Ride::PICKUP_TOLERANCE_METERS) {
                 throw ValidationException::withMessages([
-                    'pickup_location' => 'Titik jemput terlalu jauh dari jalur tebengan. Pilih yang maksimal '
-                        .Ride::PICKUP_MAX_METERS.' m dari jalurnya, ya.',
+                    'pickup_location' => 'Titik jemput harus di jalan yang dilewati tebengan. Pilih lagi di peta, ya.',
                 ]);
             }
         }

@@ -80,7 +80,7 @@ class BookingRulesTest extends TestCase
         $this->assertSame('2026-12-16', $ride->nextRunDate()->toDateString());
     }
 
-    public function test_pickup_must_be_close_to_the_drivers_route(): void
+    public function test_pickup_must_be_on_the_drivers_route(): void
     {
         $ride = $this->ride();
         Sanctum::actingAs($this->passenger());
@@ -89,14 +89,14 @@ class BookingRulesTest extends TestCase
             'pickup_lat' => $lat, 'pickup_lng' => $lng,
         ]);
 
-        // Paris, lalu ± 1 km di utara titik awal jalur.
-        foreach ([[48.8566, 2.3522], [-0.9009, 100.3548088]] as [$lat, $lng]) {
+        // Paris, lalu ± 80 m di utara titik awal jalur.
+        foreach ([[48.8566, 2.3522], [-0.9092049, 100.3548088]] as [$lat, $lng]) {
             $book($lat, $lng)->assertUnprocessable()
-                ->assertJsonPath('errors.pickup_location.0', 'Titik jemput terlalu jauh dari jalur tebengan. Pilih yang maksimal 500 m dari jalurnya, ya.');
+                ->assertJsonPath('errors.pickup_location.0', 'Titik jemput harus di jalan yang dilewati tebengan. Pilih lagi di peta, ya.');
         }
         $this->assertSame(0, Booking::count());
-        // ± 300 m dari titik awal masih boleh.
-        $book(-0.9072, 100.3548088)->assertCreated();
+        // Di jalurnya, dengan beda pembulatan ± 10 m.
+        $book(-0.9098349, 100.3548088)->assertCreated();
     }
 
     public function test_booking_detail_carries_the_route_for_the_trip_estimate(): void

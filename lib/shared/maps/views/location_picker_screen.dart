@@ -8,7 +8,6 @@ import 'package:praktikum_mobile/theme/app_spacing.dart';
 import 'package:praktikum_mobile/theme/app_colors.dart';
 import 'package:praktikum_mobile/shared/widgets/app_button.dart';
 import 'package:praktikum_mobile/shared/widgets/app_text_field.dart';
-import 'package:praktikum_mobile/shared/widgets/state_views.dart';
 import 'package:praktikum_mobile/shared/maps/widgets/location_field.dart';
 import 'package:praktikum_mobile/shared/maps/widgets/open_street_map_view.dart';
 
@@ -25,7 +24,7 @@ class LocationPickerScreen extends StatefulWidget {
   final MapService service;
   final MapLocation? initialLocation;
 
-  /// Tebengan yang dituju: jalurnya digambar dan pin harus dekat jalur itu.
+  /// Tebengan yang dituju: jalurnya digambar dan pin menempel di situ.
   final RideGeography? geography;
   @override
   State<LocationPickerScreen> createState() => _LocationPickerScreenState();
@@ -47,6 +46,13 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
       initialLocation: widget.initialLocation,
       route: widget.geography?.route,
     );
+    // Titik usulan belum punya alamat: langsung dicarikan.
+    final initial = widget.initialLocation;
+    if (widget.geography != null &&
+        initial != null &&
+        initial.address.trim().isEmpty) {
+      _viewModel.placePin(initial.point);
+    }
     _label = TextEditingController(text: _viewModel.label);
     _address.text = _viewModel.address;
     _label.addListener(_labelChanged);
@@ -64,6 +70,14 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
     _search.dispose();
     _label.dispose();
     super.dispose();
+  }
+
+  void _placePin(GeoPoint target) {
+    _viewModel.placePin(target);
+    // Jalurnya bisa di luar layar bila peta digeser jauh; ikuti pinnya.
+    final pin = mapLatLng(_viewModel.selected!.point);
+    final camera = _controller.camera;
+    if (!camera.visibleBounds.contains(pin)) _controller.move(pin, camera.zoom);
   }
 
   void _labelChanged() {
@@ -97,7 +111,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
             Text(
               widget.geography == null
                   ? 'Ketuk peta untuk membuat atau memindahkan pin. Geser/zoom untuk mencari posisi.'
-                  : 'Ketuk titik jemputmu di area oranye, dekat jalur tebengannya.',
+                  : 'Ketuk jalan yang dilewati tebengan. Pin selalu menempel di jalur oranye.',
             ),
             const SizedBox(height: AppSpacing.sm),
             LocationField(
@@ -109,7 +123,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
               onSelected: (place) {
                 if (place == null) return;
                 _viewModel.selectPlace(place);
-                _controller.move(mapLatLng(place.point), 16);
+                _controller.move(mapLatLng(_viewModel.selected!.point), 16);
               },
             ),
             const SizedBox(height: AppSpacing.sm),
@@ -123,17 +137,16 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
                 center: widget.initialLocation?.point ?? MapConfig.padangCenter,
                 selected: _viewModel.selected?.point,
                 geography: widget.geography,
-                corridorMeters: widget.geography == null
-                    ? null
-                    : routeCorridorMeters,
-                onTap: _viewModel.placePin,
+                // Mulai dari dekat supaya jalannya terbaca dan mudah diketuk.
+                fitRoute: false,
+                onTap: _placePin,
               ),
             ),
-            if (_viewModel.distanceError case final message?) ...[
-              const SizedBox(height: AppSpacing.sm),
-              ErrorBanner(message: message),
-            ] else if (_viewModel.selected != null)
-              const Text('Pin sudah dipilih'),
+            if (_viewModel.selected != null)
+              Semantics(
+                liveRegion: true,
+                child: Text(_viewModel.snapNote ?? 'Pin sudah dipilih'),
+              ),
             const SizedBox(height: AppSpacing.sm),
             const Text('Alamat lokasi'),
             const SizedBox(height: AppSpacing.sm),

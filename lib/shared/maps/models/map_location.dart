@@ -52,11 +52,23 @@ class MapLocation {
     label: label?.trim().isNotEmpty == true ? label!.trim() : 'Lokasi di peta',
     point: point,
   );
+
+  /// Tempat yang sama dengan pin di [point].
+  MapLocation at(GeoPoint point) => MapLocation(
+    label: label,
+    address: address,
+    point: point,
+    sourceId: sourceId,
+  );
 }
 
-/// Jarak terjauh titik jemput/turun dari jalur tebengan, dipakai pencarian,
-/// pemilih titik jemput, dan server (`Ride::PICKUP_MAX_METERS`).
+/// Jarak terjauh Dari/Ke dari jalur agar tebengannya muncul di pencarian.
+/// Sejauh ini masih wajar ditempuh jalan kaki ke titik jemput.
 const routeCorridorMeters = 500.0;
+
+/// Sedekat ini dari garis jalur, sebuah tempat dianggap di tepi jalan yang
+/// sama, jadi nama dan alamatnya tetap dipakai setelah pin ditempel ke jalur.
+const roadsideMeters = 50.0;
 
 class RoadRoute {
   RoadRoute({
@@ -143,7 +155,10 @@ class RoadRoute {
     return points.last;
   }
 
-  bool isNear(GeoPoint target) => distanceTo(target) <= routeCorridorMeters;
+  /// Titik di jalur yang paling dekat dari [target]; titik jemput selalu di sini
+  /// supaya pengemudi tidak perlu keluar dari jalannya.
+  GeoPoint closestPointTo(GeoPoint target) =>
+      pointAt(nearestTo(target).fraction);
 }
 
 /// Lokasi dan geometry satu paket, supaya nama baru tidak memakai jalur lama.

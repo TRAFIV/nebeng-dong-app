@@ -32,8 +32,11 @@ class Ride extends Model
         return $this->belongsTo(Driver::class);
     }
 
-    /** Jarak terjauh titik jemput dari jalur; sama dengan `routeCorridorMeters` di aplikasi. */
-    public const PICKUP_MAX_METERS = 500;
+    /**
+     * Titik jemput harus di jalan yang dilewati tebengan. Aplikasi menempelkan
+     * pin ke jalur; sisanya hanya kelonggaran untuk pembulatan koordinat.
+     */
+    public const PICKUP_TOLERANCE_METERS = 30;
 
     /** Jarak lurus (meter) sebuah titik ke bagian jalur yang paling dekat. */
     public function metersFromRoute(float $lat, float $lng): float

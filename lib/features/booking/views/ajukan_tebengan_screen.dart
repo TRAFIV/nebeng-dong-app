@@ -106,8 +106,7 @@ class _AjukanTebenganScreenState extends State<AjukanTebenganScreen> {
           builder: (_) => LocationPickerScreen(
             title: 'Pilih Titik Jemput',
             service: service,
-            initialLocation:
-                _viewModel.pickupPin ?? widget.ride.geography?.origin,
+            initialLocation: _viewModel.pickupPin ?? _viewModel.suggestedPickup,
             geography: widget.ride.geography,
           ),
         ),
@@ -234,10 +233,7 @@ class _AjukanTebenganScreenState extends State<AjukanTebenganScreen> {
                           : () => _viewModel.setPickupPin(null),
                     ),
                   const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    'Maksimal 500 m dari jalur tebengan ${ride.driverName}.',
-                    style: AppTextStyles.caption,
-                  ),
+                  Text(_viewModel.pickupHint, style: AppTextStyles.caption),
                   const SizedBox(height: AppSpacing.md),
 
                   // 4. Catatan buat pengemudi
