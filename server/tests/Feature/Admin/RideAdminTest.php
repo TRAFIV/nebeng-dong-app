@@ -6,12 +6,16 @@ use App\Filament\Resources\Rides\Pages\CreateRide;
 use App\Filament\Resources\Rides\Pages\EditRide;
 use App\Filament\Resources\Rides\Pages\ListRides;
 use App\Models\Booking;
+use App\Models\Device;
 use App\Models\Driver;
 use App\Models\Ride;
 use App\Models\User;
+use App\Services\Push\PushSender;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
+use Tests\Support\FakePushSender;
 use Tests\TestCase;
 
 /** Admin memposting rute atas nama pengemudi (pemicu Modul 1). */
@@ -158,8 +162,12 @@ class RideAdminTest extends TestCase
         $this->assertSame([6, 7], $ride->schedule_days);
         $this->assertSame('Sabtu, Minggu', $ride->schedule);
 
+        // Motor: mengetik 3 kursi pun ditolak.
+        $motor = Driver::factory()->motor()->create();
         Livewire::test(CreateRide::class)
-            ->fillForm($this->validForm(Driver::factory()->motor()->create()))
+            ->fillForm($this->validForm($motor))
+            ->set('data.vehicle_type', Driver::VEHICLE_MOTOR)
+            ->set('data.seat_capacity', 3)
             ->call('create')
             ->assertHasFormErrors(['seat_capacity']);
 
@@ -312,5 +320,88 @@ class RideAdminTest extends TestCase
             ->assertHasNoFormErrors();
         $this->assertSame('2026-12-17', $ride->fresh()->run_date->toDateString());
         $this->assertSame(8000, $ride->fresh()->fare_per_person);
+    }
+
+    public function test_vehicle_is_chosen_per_ride_and_follows_the_usual_one(): void
+    {
+        $this->actingAs($this->admin());
+        $driver = Driver::factory()->motor()->create();
+
+        // Memilih pengemudi motor langsung mengisi motor dan 1 kursi.
+        $form = Livewire::test(CreateRide::class)
+            ->assertFormSet(['vehicle_type' => Driver::VEHICLE_CAR])
+            ->set('data.driver_id', $driver->id)
+            ->assertFormSet(['vehicle_type' => Driver::VEHICLE_MOTOR, 'seat_capacity' => 1]);
+        $rest = fn (array $changes) => [...Arr::except($this->validForm($driver), 'driver_id'), ...$changes];
+        $form->fillForm($rest(['seat_capacity' => 1]))->call('create')->assertHasNoFormErrors();
+
+        // Hari lain orang yang sama naik mobil; kendaraan biasanya tetap motor.
+        Livewire::test(CreateRide::class)
+            ->set('data.driver_id', $driver->id)
+            ->set('data.vehicle_type', Driver::VEHICLE_CAR)
+            ->assertFormSet(['seat_capacity' => null])
+            ->fillForm($rest(['seat_capacity' => 4, 'departure_time' => '09:00']))
+            ->call('create')->assertHasNoFormErrors();
+
+        $this->assertSame(Driver::VEHICLE_MOTOR, $driver->fresh()->vehicle_type);
+        $this->getJson('/api/v1/rides?date=2026-12-15')
+            ->assertJsonPath('data.0.driver.vehicle_type', 'motor')->assertJsonPath('data.0.seat_capacity', 1)
+            ->assertJsonPath('data.1.driver.vehicle_type', 'car')->assertJsonPath('data.1.seat_capacity', 4);
+
+        // Mengganti kendaraan biasa tidak mengubah tebengan yang sudah dibuat.
+        $driver->update(['vehicle_type' => Driver::VEHICLE_CAR]);
+        $this->assertSame(['motor', 'car'], Ride::orderBy('id')->pluck('vehicle_type')->all());
+    }
+
+    public function test_changing_the_vehicle_updates_and_tells_booked_passengers(): void
+    {
+        $push = new FakePushSender;
+        $this->app->instance(PushSender::class, $push);
+        $this->actingAs($this->admin());
+        $ride = Ride::factory()->for(Driver::factory()->create(['name' => 'Rizki']))->once('2026-12-17')->create(['seat_capacity' => 3]);
+        $booking = Booking::factory()->for($ride)->accepted()->create(['trip_date' => '2026-12-17', 'driver_name' => 'Rizki', 'vehicle_type' => 'car']);
+        $cancelled = Booking::factory()->for($ride)->create(['trip_date' => '2026-12-17', 'vehicle_type' => 'car', 'status' => Booking::STATUS_CANCELLED]);
+        foreach ([$booking, $cancelled] as $record) {
+            Device::create(['user_id' => $record->user_id, 'token' => "hp-{$record->id}"]);
+        }
+
+        Livewire::test(EditRide::class, ['record' => $ride->id])
+            ->set('data.vehicle_type', Driver::VEHICLE_MOTOR)
+            ->call('save')->assertHasNoFormErrors();
+
+        $this->assertSame(1, $ride->fresh()->seat_capacity);
+        $this->assertSame('motor', $booking->fresh()->vehicle_type);
+        $this->assertSame('car', $cancelled->fresh()->vehicle_type);
+        $this->assertCount(1, $push->sent);
+        $this->assertSame('Tebenganmu jadi naik motor', $push->sent[0]['title']);
+        $this->assertSame('Rizki memakai motor untuk Kam, 17 Des. Cek pesananmu, ya.', $push->sent[0]['body']);
+
+        // Menyimpan hal lain tidak mengirim kabar lagi.
+        Livewire::test(EditRide::class, ['record' => $ride->id])
+            ->fillForm(['fare_per_person' => 3000])->call('save')->assertHasNoFormErrors();
+        $this->assertCount(1, $push->sent);
+    }
+
+    public function test_vehicle_must_still_fit_accepted_passengers(): void
+    {
+        $this->actingAs($this->admin());
+        $ride = Ride::factory()->create(['seat_capacity' => 3, 'schedule_days' => [1, 2, 3, 4, 5, 6, 7]]);
+        Booking::factory()->for($ride)->accepted()->count(2)->create(['trip_date' => '2026-12-17']);
+        // Perjalanan yang sudah selesai tidak menghalangi.
+        Booking::factory()->for($ride)->accepted()->count(3)->create(['trip_date' => '2026-12-15', 'trip_status' => Booking::TRIP_COMPLETED]);
+
+        $message = 'Sudah ada 2 penumpang diterima untuk Kam, 17 Des. Batalkan dulu pesanan yang tidak muat.';
+        Livewire::test(EditRide::class, ['record' => $ride->id])
+            ->set('data.vehicle_type', Driver::VEHICLE_MOTOR)
+            ->call('save')
+            ->assertHasFormErrors(['seat_capacity'])
+            ->assertSee($message);
+        Livewire::test(EditRide::class, ['record' => $ride->id])
+            ->fillForm(['seat_capacity' => 1])->call('save')->assertHasFormErrors(['seat_capacity']);
+        $this->assertSame('car', $ride->fresh()->vehicle_type);
+
+        Livewire::test(EditRide::class, ['record' => $ride->id])
+            ->fillForm(['seat_capacity' => 2])->call('save')->assertHasNoFormErrors();
+        $this->assertSame(2, $ride->fresh()->seat_capacity);
     }
 }

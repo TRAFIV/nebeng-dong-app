@@ -15,7 +15,7 @@ use Illuminate\Support\Carbon;
 
 /** Rute tebengan yang diposting admin atas nama pengemudi (Modul 1). */
 #[Fillable([
-    'driver_id',
+    'driver_id', 'vehicle_type',
     'origin_label', 'origin_address', 'origin_lat', 'origin_lng',
     'destination_label', 'destination_address', 'destination_lat', 'destination_lng',
     'schedule', 'schedule_days', 'run_date', 'departure_time', 'seat_capacity', 'seats_available', 'fare_per_person',
@@ -100,14 +100,34 @@ class Ride extends Model
         return $this->run_date !== null && $this->departsAt($this->run_date)->isPast();
     }
 
-    /** Masih ada pesanan menunggu/diterima yang perjalanannya belum selesai. */
-    public function hasOpenBookings(): bool
+    /**
+     * Pesanan menunggu/diterima yang perjalanannya belum selesai.
+     *
+     * @return HasMany<Booking, $this>
+     */
+    public function openBookings(): HasMany
     {
         return $this->bookings()
             ->whereIn('status', [Booking::STATUS_WAITING, Booking::STATUS_ACCEPTED])
             ->where('trip_status', Booking::TRIP_SCHEDULED)
-            ->whereDate('trip_date', '>=', today())
-            ->exists();
+            ->whereDate('trip_date', '>=', today());
+    }
+
+    /** Alasan kapasitas tidak bisa jadi [$capacity]; null bila penumpangnya muat. */
+    public function capacityBlocker(int $capacity): ?string
+    {
+        $fullest = $this->openBookings()
+            ->where('status', Booking::STATUS_ACCEPTED)
+            ->get(['trip_date', 'seats'])
+            ->groupBy(fn (Booking $booking) => $booking->trip_date->toDateString())
+            ->map(fn ($bookings) => (int) $bookings->sum('seats'))
+            ->sortDesc();
+        if ($fullest->isEmpty() || $fullest->first() <= $capacity) {
+            return null;
+        }
+        $date = Carbon::parse($fullest->keys()->first())->translatedFormat('D, d M');
+
+        return "Sudah ada {$fullest->first()} penumpang diterima untuk {$date}. Batalkan dulu pesanan yang tidak muat.";
     }
 
     /** Apakah jalan pada [$date], menurut `run_date` atau `schedule_days`. */
@@ -156,10 +176,14 @@ class Ride extends Model
             ->modelKeys();
     }
 
-    /** Label jadwal selalu mengikuti tanggal atau hari yang dipilih admin. */
+    /** Kendaraan, kursi, dan label jadwal selalu cocok, dari mana pun disimpan. */
     protected static function booted(): void
     {
         static::saving(function (Ride $ride): void {
+            $ride->vehicle_type ??= $ride->driver?->vehicle_type ?? Driver::VEHICLE_CAR;
+            if ($ride->vehicle_type === Driver::VEHICLE_MOTOR) {
+                $ride->seat_capacity = 1;
+            }
             if ($ride->run_date !== null) {
                 $ride->schedule_days = null;
                 $ride->schedule = $ride->run_date->translatedFormat('D, d M');

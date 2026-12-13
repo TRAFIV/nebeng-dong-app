@@ -52,7 +52,7 @@ class RideForm
                         self::placeSection('origin'),
                         self::placeSection('destination'),
                     ]),
-                Section::make('Kursi dan ongkos')
+                Section::make('Kendaraan dan ongkos')
                     ->icon(Heroicon::OutlinedTicket)
                     ->columns(2)
                     ->columnSpanFull()
@@ -80,7 +80,7 @@ class RideForm
                         self::placeSection('destination'),
                     ]),
                 ]),
-            Step::make('Kursi dan ongkos')
+            Step::make('Kendaraan dan ongkos')
                 ->icon(Heroicon::OutlinedTicket)
                 ->columns(2)
                 ->schema(self::seatsAndFare()),
@@ -102,6 +102,14 @@ class RideForm
                 ->searchable()
                 ->preload()
                 ->live()
+                // Ikut kendaraan yang biasa dipakai; bisa diganti di bagian kendaraan.
+                ->afterStateUpdated(function (Get $get, Set $set, mixed $state): void {
+                    $vehicle = Driver::find($state)?->vehicle_type;
+                    if ($vehicle !== null && $vehicle !== $get('vehicle_type')) {
+                        $set('vehicle_type', $vehicle);
+                        self::fitSeats($set, $vehicle);
+                    }
+                })
                 ->required()
                 ->helperText('Belum ada pengemudinya? Tambahkan dulu di menu Pengemudi.'),
             ToggleButtons::make('schedule_kind')
@@ -183,7 +191,7 @@ class RideForm
     /** Tanggal pesanan yang sudah masuk tidak boleh berubah diam-diam. */
     private static function scheduleLocked(?Ride $record): bool
     {
-        return $record?->hasOpenBookings() ?? false;
+        return $record?->openBookings()->exists() ?? false;
     }
 
     /**
@@ -247,22 +255,44 @@ class RideForm
             ]);
     }
 
+    /** Motor selalu 1 kursi; kembali ke mobil berarti kapasitasnya diisi lagi. */
+    private static function fitSeats(Set $set, ?string $vehicle): void
+    {
+        $set('seat_capacity', $vehicle === Driver::VEHICLE_MOTOR ? 1 : null);
+    }
+
     private static function seatsAndFare(): array
     {
         return [
+            ToggleButtons::make('vehicle_type')
+                ->label('Kendaraan')
+                ->options([
+                    Driver::VEHICLE_CAR => '🚗 Mobil',
+                    Driver::VEHICLE_MOTOR => '🏍️ Motor',
+                ])
+                ->default(Driver::VEHICLE_CAR)
+                ->inline()
+                ->live()
+                ->afterStateUpdated(fn (Set $set, ?string $state) => self::fitSeats($set, $state))
+                ->required()
+                ->helperText('Hanya untuk tebengan ini. Penumpang yang sudah memesan dikabari kalau diganti.'),
             TextInput::make('seat_capacity')
                 ->label('Kapasitas kursi')
-                ->helperText('Tanpa pengemudi. Mobil 5 kursi isi 4, mobil 7 kursi isi 6, motor isi 1.')
+                ->readOnly(fn (Get $get) => $get('vehicle_type') === Driver::VEHICLE_MOTOR)
+                ->helperText(fn (Get $get) => $get('vehicle_type') === Driver::VEHICLE_MOTOR
+                    ? 'Motor hanya muat 1 penumpang.'
+                    : 'Tanpa pengemudi. Mobil 5 kursi isi 4, mobil 7 kursi isi 6.')
                 ->integer()
                 ->minValue(1)
                 ->maxValue(Driver::CAR_MAX_PASSENGERS)
                 ->validationMessages(['max' => 'Mobil paling banyak muat '.Driver::CAR_MAX_PASSENGERS.' penumpang.'])
                 ->required()
                 ->suffix('kursi')
-                ->rule(fn (Get $get) => function (string $attribute, mixed $value, Closure $fail) use ($get): void {
-                    $driver = Driver::find($get('driver_id'));
-                    if ($driver?->vehicle_type === Driver::VEHICLE_MOTOR && (int) $value > 1) {
+                ->rule(fn (Get $get, ?Ride $record): Closure => function (string $attribute, mixed $value, Closure $fail) use ($get, $record): void {
+                    if ($get('vehicle_type') === Driver::VEHICLE_MOTOR && (int) $value > 1) {
                         $fail('Motor hanya muat 1 penumpang.');
+                    } elseif (($blocker = $record?->capacityBlocker((int) $value)) !== null) {
+                        $fail($blocker);
                     }
                 }),
             TextInput::make('fare_per_person')

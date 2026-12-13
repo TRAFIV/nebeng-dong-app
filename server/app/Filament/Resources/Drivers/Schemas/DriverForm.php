@@ -35,7 +35,7 @@ class DriverForm
                     ->icon(Heroicon::OutlinedTruck)
                     ->schema([
                         ToggleButtons::make('vehicle_type')
-                            ->label('Jenis kendaraan')
+                            ->label('Kendaraan yang biasa dipakai')
                             ->options([
                                 Driver::VEHICLE_CAR => '🚗 Mobil',
                                 Driver::VEHICLE_MOTOR => '🏍️ Motor',
@@ -43,7 +43,7 @@ class DriverForm
                             ->default(Driver::VEHICLE_CAR)
                             ->inline()
                             ->required()
-                            ->helperText('Motor hanya muat 1 penumpang.'),
+                            ->helperText('Jadi pilihan awal saat membuat rute, dan bisa diganti di tiap rute.'),
                         TextInput::make('vehicle')
                             ->label('Detail kendaraan')
                             ->placeholder('Plat nomor dan warna, mis. BA 1234 XY, hitam')

@@ -32,7 +32,8 @@ docker compose exec app php artisan migrate --seed    # tabel + admin + data dem
 
 Membuat rute di admin: pilih **Sekali jalan** (satu tanggal, lalu hilang sendiri
 dari aplikasi) atau **Rutin tiap minggu** (centang harinya), cari asal dan tujuan di
-peta, lalu simpan. Jenis dan tanggalnya dikunci selama masih ada pesanan. Jalur jalan dihitung otomatis lewat layanan rute OSRM (atau
+peta, lalu simpan. Jenis dan tanggalnya dikunci selama masih ada pesanan. Mobil
+atau motor dipilih per rute; yang di data pengemudi hanya pilihan awalnya. Jalur jalan dihitung otomatis lewat layanan rute OSRM (atau
 tekan **Hitung jalur otomatis** untuk melihatnya dulu). Server perlu akses internet
 ke `routing.openstreetmap.de`; alamat lain bisa diatur dengan `ROUTING_URL` di `.env`.
 

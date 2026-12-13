@@ -32,7 +32,7 @@ class RidesTable
                     ->searchable(['origin_label', 'destination_label']),
                 TextColumn::make('driver.name')
                     ->label('Pengemudi')
-                    ->description(fn (Ride $record) => $record->driver?->vehicle_type === Driver::VEHICLE_MOTOR ? '🏍️ Motor' : '🚗 Mobil')
+                    ->description(fn (Ride $record) => $record->vehicle_type === Driver::VEHICLE_MOTOR ? '🏍️ Motor' : '🚗 Mobil')
                     ->searchable()
                     ->visibleFrom('md'),
                 TextColumn::make('departure_time')

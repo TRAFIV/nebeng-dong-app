@@ -130,7 +130,7 @@ berubah sendiri dari penilaian dan perjalanan selesai. Kolom lama `rides.seats_a
 |---|---|---|---|
 | `id` | angka/teks | ya | |
 | `driver.name`, `driver.rating`, `driver.trip_count` | teks, angka, bulat | ya | profil publik saja, tanpa email/HP |
-| `driver.vehicle_type` | `car` / `motor` | ya (server baru) | dipakai filter Mobil/Motor dan gambar kendaraan; motor = 1 penumpang. Aplikasi menebak dari kapasitas bila tidak ada |
+| `driver.vehicle_type` | `car` / `motor` | ya (server baru) | kendaraan untuk tebengan ini (`rides.vehicle_type`), bisa berbeda di tebengan lain pengemudi yang sama; dipakai filter Mobil/Motor dan gambar kendaraan; motor = 1 penumpang. Aplikasi menebak dari kapasitas bila tidak ada |
 | `origin`, `destination` | objek tempat | ya | `address` boleh tidak ada |
 | `schedule` | teks | ya | label dari hari jalan, contoh `Senin–Jumat`; tidak ditampilkan ke penumpang |
 | `schedule_days` | daftar bulat 1–7 / null | ya (server baru) | tebengan rutin: hari jalan ISO, 1 = Senin … 7 = Minggu; null = tidak diketahui atau sekali jalan |

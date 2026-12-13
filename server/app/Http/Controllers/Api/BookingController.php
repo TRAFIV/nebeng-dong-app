@@ -153,7 +153,7 @@ class BookingController extends Controller
             'driver_name' => $ride->driver->name,
             'driver_rating' => $ride->driver->rating,
             'driver_trip_count' => $ride->driver->trip_count,
-            'vehicle_type' => $ride->driver->vehicle_type ?? 'car',
+            'vehicle_type' => $ride->vehicle_type,
             'origin' => $ride->origin_label,
             'destination' => $ride->destination_label,
             'departure_time' => $ride->departure_time,

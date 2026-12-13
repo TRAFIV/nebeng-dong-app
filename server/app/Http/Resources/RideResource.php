@@ -23,8 +23,8 @@ class RideResource extends JsonResource
                 'name' => $this->driver->name,
                 'rating' => $this->driver->rating,
                 'trip_count' => $this->driver->trip_count,
-                // car | motor
-                'vehicle_type' => $this->driver->vehicle_type,
+                // car | motor, untuk tebengan ini (bukan selalu yang biasa dipakai).
+                'vehicle_type' => $this->vehicle_type,
             ],
             'origin' => [
                 'label' => $this->origin_label,
