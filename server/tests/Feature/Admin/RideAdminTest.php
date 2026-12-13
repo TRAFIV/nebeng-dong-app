@@ -162,7 +162,15 @@ class RideAdminTest extends TestCase
             ->fillForm($this->validForm(Driver::factory()->motor()->create()))
             ->call('create')
             ->assertHasFormErrors(['seat_capacity']);
+
+        // Mobil 7 kursi: paling banyak 6 penumpang.
+        $car = fn (int $seats) => Livewire::test(CreateRide::class)
+            ->fillForm([...$this->validForm(Driver::factory()->create()), 'seat_capacity' => $seats])
+            ->call('create');
+        $car(7)->assertHasFormErrors(['seat_capacity']);
         $this->assertSame(1, Ride::count());
+        $car(6)->assertHasNoFormErrors();
+        $this->assertSame(2, Ride::count());
     }
 
     public function test_empty_route_is_calculated_from_origin_and_destination(): void

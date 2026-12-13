@@ -21,6 +21,9 @@ class Driver extends Model
     /** Motor hanya muat satu penumpang. */
     public const VEHICLE_MOTOR = 'motor';
 
+    /** Penumpang terbanyak di mobil 7 kursi, tanpa pengemudi. */
+    public const CAR_MAX_PASSENGERS = 6;
+
     public const VEHICLE_TYPES = [
         self::VEHICLE_CAR => 'Mobil',
         self::VEHICLE_MOTOR => 'Motor',

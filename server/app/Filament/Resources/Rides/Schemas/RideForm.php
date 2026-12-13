@@ -252,10 +252,11 @@ class RideForm
         return [
             TextInput::make('seat_capacity')
                 ->label('Kapasitas kursi')
-                ->helperText('Tanpa pengemudi. Sisa kursi dihitung otomatis per tanggal dari pesanan yang diterima.')
+                ->helperText('Tanpa pengemudi. Mobil 5 kursi isi 4, mobil 7 kursi isi 6, motor isi 1.')
                 ->integer()
                 ->minValue(1)
-                ->maxValue(8)
+                ->maxValue(Driver::CAR_MAX_PASSENGERS)
+                ->validationMessages(['max' => 'Mobil paling banyak muat '.Driver::CAR_MAX_PASSENGERS.' penumpang.'])
                 ->required()
                 ->suffix('kursi')
                 ->rule(fn (Get $get) => function (string $attribute, mixed $value, Closure $fail) use ($get): void {
