@@ -13,6 +13,20 @@ import 'package:praktikum_mobile/core/di/map_service_scope.dart';
 
 LatLng mapLatLng(GeoPoint point) => LatLng(point.latitude, point.longitude);
 
+/// Penanda tambahan di peta, mis. titik jemput atau perkiraan kendaraan.
+class MapMarker {
+  const MapMarker({
+    required this.point,
+    required this.label,
+    required this.icon,
+    required this.color,
+  });
+  final GeoPoint point;
+  final String label;
+  final IconData icon;
+  final Color color;
+}
+
 class OpenStreetMapView extends StatefulWidget {
   const OpenStreetMapView({
     super.key,
@@ -22,6 +36,8 @@ class OpenStreetMapView extends StatefulWidget {
     this.geography,
     this.onTap,
     this.corridorMeters,
+    this.markers = const [],
+    this.interactive = true,
   });
   final MapController? controller;
   final GeoPoint center;
@@ -31,6 +47,10 @@ class OpenStreetMapView extends StatefulWidget {
 
   /// Bila diisi, area sejauh ini dari jalur diwarnai (titik jemput yang boleh).
   final double? corridorMeters;
+  final List<MapMarker> markers;
+
+  /// False bila peta ada di halaman yang digulir, agar gulirannya tidak macet.
+  final bool interactive;
   @override
   State<OpenStreetMapView> createState() => _OpenStreetMapViewState();
 }
@@ -137,6 +157,11 @@ class _OpenStreetMapViewState extends State<OpenStreetMapView> {
                     initialCenter: mapLatLng(widget.center),
                     initialZoom: 13,
                     minZoom: 3,
+                    interactionOptions: InteractionOptions(
+                      flags: widget.interactive
+                          ? InteractiveFlag.all
+                          : InteractiveFlag.none,
+                    ),
                     maxZoom: 19,
                     initialCameraFit: geography == null
                         ? null
@@ -190,6 +215,37 @@ class _OpenStreetMapViewState extends State<OpenStreetMapView> {
                             AppColors.accent,
                           ),
                         ],
+                        for (final item in widget.markers)
+                          Marker(
+                            point: mapLatLng(item.point),
+                            width: 36,
+                            height: 36,
+                            child: Semantics(
+                              label: item.label,
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: item.color,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: AppColors.surface,
+                                    width: 3,
+                                  ),
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: AppColors.cardShadow,
+                                      blurRadius: 6,
+                                      offset: Offset(0, 2),
+                                    ),
+                                  ],
+                                ),
+                                child: Icon(
+                                  item.icon,
+                                  size: 18,
+                                  color: AppColors.surface,
+                                ),
+                              ),
+                            ),
+                          ),
                         if (widget.selected != null)
                           marker(
                             widget.selected!,

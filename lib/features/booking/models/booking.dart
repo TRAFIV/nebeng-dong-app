@@ -139,6 +139,13 @@ class Booking {
   bool get isOnTheWay =>
       status == BookingStatus.diterima && !isTripCompleted && isDeparted;
 
+  /// Status yang ditampilkan ke penumpang, termasuk selesai dan berangkat.
+  (String, StatusTone) get displayStatus {
+    if (isTripCompleted) return (tripStatus.label, StatusTone.success);
+    if (isOnTheWay) return ('Berangkat', StatusTone.brand);
+    return (status.label, status.tone);
+  }
+
   /// Pesanan diterima tidak bisa dibatalkan lagi setelah berangkat, karena
   /// ongkosnya sudah jadi kewajiban.
   bool get canCancel => isActive && !isOnTheWay;

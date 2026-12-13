@@ -307,12 +307,8 @@ class _BookingCard extends StatelessWidget {
                           tone: StatusTone.brand,
                         ),
                       StatusBadge(
-                        label: booking.isTripCompleted
-                            ? booking.tripStatus.label
-                            : booking.status.label,
-                        tone: booking.isTripCompleted
-                            ? StatusTone.success
-                            : booking.status.tone,
+                        label: booking.displayStatus.$1,
+                        tone: booking.displayStatus.$2,
                       ),
                     ],
                   ),

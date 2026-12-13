@@ -5,6 +5,7 @@ import 'package:praktikum_mobile/core/di/booking_repository_scope.dart';
 import 'package:praktikum_mobile/features/booking/data/booking_repository.dart';
 import 'package:praktikum_mobile/features/booking/data/local_booking_repository.dart';
 import 'package:praktikum_mobile/features/booking/models/booking.dart';
+import 'package:praktikum_mobile/features/booking/widgets/trip_progress_card.dart';
 import 'package:praktikum_mobile/features/booking/viewmodels/detail_pesanan_view_model.dart';
 import 'package:praktikum_mobile/routes/app_routes.dart';
 import 'package:praktikum_mobile/shared/maps/widgets/route_endpoints.dart';
@@ -213,6 +214,14 @@ class _DetailPesananScreenState extends State<DetailPesananScreen> {
                 children: [
                   _StatusBannerCard(booking: booking),
                   const SizedBox(height: AppSpacing.ms),
+                  // Diterima dan belum selesai: perkiraan letak tebengannya.
+                  if (booking.status == BookingStatus.diterima &&
+                      !booking.isTripCompleted)
+                    TripProgressCard(
+                      key: ValueKey('perkiraan-${booking.id}'),
+                      booking: booking,
+                      repository: _repository,
+                    ),
                   _DriverTripCard(booking: booking),
                   const SizedBox(height: AppSpacing.ms),
                   _TimelineCard(booking: booking),
@@ -320,6 +329,12 @@ class _StatusBannerCard extends StatelessWidget {
             'Perjalanan selesai!',
             'Terima kasih udah nebeng bareng. Cek ongkos atau beri penilaian, ya.',
           )
+        : booking.isOnTheWay
+        ? (
+            'Tebenganmu berangkat',
+            'Menurut jadwal, ${booking.driverName} sudah jalan sejak jam '
+                '${booking.departureTime}.',
+          )
         : switch (booking.status) {
             BookingStatus.diterima => (
               'Yey, kamu dapet kursi!',
@@ -348,12 +363,8 @@ class _StatusBannerCard extends StatelessWidget {
           Row(
             children: [
               StatusBadge(
-                label: booking.isTripCompleted
-                    ? booking.tripStatus.label
-                    : booking.status.label,
-                tone: booking.isTripCompleted
-                    ? StatusTone.success
-                    : booking.status.tone,
+                label: booking.displayStatus.$1,
+                tone: booking.displayStatus.$2,
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(

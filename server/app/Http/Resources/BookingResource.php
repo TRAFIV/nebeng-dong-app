@@ -44,6 +44,12 @@ class BookingResource extends JsonResource
             'status' => $this->status,
             // scheduled | completed
             'trip_status' => $this->trip_status,
+            // Hanya di detail: jalur untuk perkiraan perjalanan di aplikasi.
+            'route' => $this->whenLoaded('ride', fn () => $this->ride?->route_coordinates === null ? null : [
+                'distance_m' => $this->ride->route_distance_m,
+                'duration_s' => $this->ride->route_duration_s,
+                'coordinates' => $this->ride->route_coordinates,
+            ]),
             'created_at' => $this->created_at?->toIso8601String(),
             'decided_at' => $this->decided_at?->toIso8601String(),
             'cancelled_at' => $this->cancelled_at?->toIso8601String(),

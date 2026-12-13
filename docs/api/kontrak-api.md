@@ -296,7 +296,11 @@ Pembaca JSON-nya: `lib/features/booking/data/booking_json.dart`.
 `GET /bookings` (wajib login): daftar pesanan milik penumpang yang masuk,
 terbaru dulu (`created_at DESC`, `id DESC`).
 
-`GET /bookings/{id}` (wajib login, pemilik saja): detail satu pesanan.
+`GET /bookings/{id}` (wajib login, pemilik saja): detail satu pesanan, ditambah
+`route` (`distance_m`, `duration_s`, `coordinates`, bentuknya sama dengan
+`GET /rides`; `null` bila rutenya belum punya jalur). Aplikasi memakainya untuk
+perkiraan perjalanan dari jadwal, bukan pelacakan GPS. Daftar `GET /bookings`
+tidak memuat `route`.
 Gagal: `403` bukan pemilik, `404` tidak ditemukan.
 
 `POST /bookings` (wajib login): mengajukan permintaan tebengan baru dengan

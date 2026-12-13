@@ -62,6 +62,19 @@ void main() {
         costShareId: '1',
         tripId: '2',
       );
+      // Jam tes 07.12: yang cabut 07.05 sedang di jalan.
+      final ride = demoRides.first;
+      final middle = ride
+          .geography!
+          .route
+          .points[ride.geography!.route.points.length ~/ 2];
+      Booking accepted(String departure) => demoBookings.first.copyWith(
+        ride: ride,
+        tripDate: DateTime(2026, 11, 24),
+        departureTime: departure,
+        pickupLat: middle.latitude,
+        pickupLng: middle.longitude,
+      );
       Widget detail(Booking booking) => DetailPesananScreen(
         booking: booking,
         repository: LocalBookingRepository(
@@ -96,6 +109,8 @@ void main() {
         ),
         '07-pesanan': PesananSayaScreen(repository: bookings),
         '08-detail': detail(demoBookings[1]),
+        '08b-detail-sebelum': detail(accepted('07.30')),
+        '08c-detail-jalan': detail(accepted('07.05')),
         '09-detail-selesai': detail(finished),
         '10-detail-dinilai': detail(finished.copyWith(ratingScore: 4)),
         '11-ongkos': CostHistoryScreen(repository: costs),

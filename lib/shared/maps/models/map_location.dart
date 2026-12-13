@@ -76,11 +76,20 @@ class RoadRoute {
   final double distanceMeters;
   final double durationSeconds;
 
-  /// Jarak lurus (meter) [target] ke bagian jalur yang paling dekat.
-  double distanceTo(GeoPoint target) {
+  /// Panjang garis jalur (meter), dipakai menghitung posisi sepanjang jalur.
+  late final double _length = [
+    for (var i = 0; i < points.length - 1; i++)
+      points[i].distanceTo(points[i + 1]),
+  ].fold(0, (total, part) => total + part);
+
+  /// Bagian jalur yang paling dekat dengan [target]: jaraknya (meter) dan
+  /// letaknya di sepanjang jalur (0 = asal, 1 = tujuan).
+  ({double meters, double fraction}) nearestTo(GeoPoint target) {
     const scale = 6371000 * math.pi / 180;
     final lonScale = scale * math.cos(target.latitude * math.pi / 180);
     var nearest = double.infinity;
+    var along = 0.0;
+    var nearestAlong = 0.0;
     for (var i = 0; i < points.length - 1; i++) {
       final ax = (points[i].longitude - target.longitude) * lonScale;
       final ay = (points[i].latitude - target.latitude) * scale;
@@ -94,14 +103,44 @@ class RoadRoute {
           : (-(ax * dx + ay * dy) / squared).clamp(0.0, 1.0);
       final x = ax + t * dx;
       final y = ay + t * dy;
-      nearest = math.min(nearest, math.sqrt(x * x + y * y));
+      final distance = math.sqrt(x * x + y * y);
+      final length = points[i].distanceTo(points[i + 1]);
+      if (distance < nearest) {
+        nearest = distance;
+        nearestAlong = along + t * length;
+      }
+      along += length;
     }
     // Bidang datar hanya teliti untuk jarak dekat; sejauh ini cukup ke titik
     // jalur terdekat di permukaan bumi.
     if (nearest > 50000) {
-      return points.map(target.distanceTo).reduce(math.min);
+      nearest = points.map(target.distanceTo).reduce(math.min);
     }
-    return nearest;
+    return (
+      meters: nearest,
+      fraction: _length == 0 ? 0 : (nearestAlong / _length).clamp(0.0, 1.0),
+    );
+  }
+
+  double distanceTo(GeoPoint target) => nearestTo(target).meters;
+
+  /// Titik di sepanjang jalur; 0 = asal, 1 = tujuan.
+  GeoPoint pointAt(double fraction) {
+    var remaining = fraction.clamp(0.0, 1.0) * _length;
+    for (var i = 0; i < points.length - 1; i++) {
+      final length = points[i].distanceTo(points[i + 1]);
+      if (remaining <= length && length > 0) {
+        final t = remaining / length;
+        return GeoPoint(
+          points[i].latitude +
+              (points[i + 1].latitude - points[i].latitude) * t,
+          points[i].longitude +
+              (points[i + 1].longitude - points[i].longitude) * t,
+        );
+      }
+      remaining -= length;
+    }
+    return points.last;
   }
 
   bool isNear(GeoPoint target) => distanceTo(target) <= routeCorridorMeters;

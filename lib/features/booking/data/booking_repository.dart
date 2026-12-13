@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:praktikum_mobile/shared/maps/models/map_location.dart';
 import 'package:praktikum_mobile/shared/models/ride.dart';
 import 'package:praktikum_mobile/features/booking/models/booking.dart';
 
@@ -25,6 +26,11 @@ abstract class BookingRepository extends ChangeNotifier {
   Future<bool> cancelBooking(String bookingId);
 
   Booking? getBookingById(String id);
+
+  /// Jalur tebengan sebuah pesanan untuk perkiraan perjalanan; `null` bila
+  /// tidak tersedia.
+  Future<RoadRoute?> fetchRoute(String bookingId) async =>
+      getBookingById(bookingId)?.ride?.geography?.route;
 
   /// Ada pesanan yang masih menunggu/diterima untuk tebengan dan tanggal ini.
   bool hasActiveBooking(String rideId, DateTime date) => bookings.any(

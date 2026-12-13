@@ -99,6 +99,22 @@ class BookingRulesTest extends TestCase
         $book(-0.9072, 100.3548088)->assertCreated();
     }
 
+    public function test_booking_detail_carries_the_route_for_the_trip_estimate(): void
+    {
+        $passenger = $this->passenger();
+        $booking = Booking::factory()->for($passenger)->for($this->ride())->create(['trip_date' => today()]);
+        Sanctum::actingAs($passenger);
+
+        // Tetap ada setelah tebengan berangkat, saat /rides sudah tidak memuatnya.
+        $this->at('07:40');
+        $this->getJson("/api/v1/bookings/{$booking->id}")
+            ->assertOk()
+            ->assertJsonPath('data.route.duration_s', 1168)
+            ->assertJsonPath('data.route.coordinates.0', [100.3548088, -0.9099249]);
+        // Daftar tidak memuat jalur supaya tetap ringan.
+        $this->assertArrayNotHasKey('route', $this->getJson('/api/v1/bookings')->json('data.0'));
+    }
+
     public function test_accept_button_is_off_when_seats_are_gone_or_the_ride_left(): void
     {
         $this->actingAs($this->admin());

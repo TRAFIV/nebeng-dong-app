@@ -3,6 +3,7 @@ import 'package:praktikum_mobile/core/network/json_reader.dart';
 import 'package:praktikum_mobile/features/booking/data/booking_json.dart';
 import 'package:praktikum_mobile/features/booking/data/booking_repository.dart';
 import 'package:praktikum_mobile/features/booking/models/booking.dart';
+import 'package:praktikum_mobile/shared/maps/models/map_location.dart';
 import 'package:praktikum_mobile/shared/models/ride.dart';
 
 /// Pesanan dari REST API kelompok (`GET /bookings`, `POST /bookings`,
@@ -82,6 +83,12 @@ class RemoteBookingRepository extends BookingRepository {
     notifyListeners();
     return true;
   }
+
+  @override
+  Future<RoadRoute?> fetchRoute(String bookingId) async => parseResponse(
+    await _api.get('bookings/$bookingId'),
+    bookingRouteFromJson,
+  );
 
   @override
   void clear() {

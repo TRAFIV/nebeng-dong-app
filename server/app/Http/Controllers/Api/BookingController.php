@@ -36,7 +36,7 @@ class BookingController extends Controller
     {
         abort_if($booking->user_id !== $request->user()->id, 403);
 
-        return new BookingResource($booking);
+        return new BookingResource($booking->load(['ride', 'trip.rating']));
     }
 
     /**

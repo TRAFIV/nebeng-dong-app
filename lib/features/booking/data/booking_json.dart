@@ -1,5 +1,6 @@
 import 'package:praktikum_mobile/core/network/json_reader.dart';
 import 'package:praktikum_mobile/features/booking/models/booking.dart';
+import 'package:praktikum_mobile/shared/maps/models/map_location.dart';
 import 'package:praktikum_mobile/shared/models/vehicle_kind.dart';
 
 /// Membaca satu pesanan dari JSON server. Bentuknya mengikuti
@@ -50,6 +51,17 @@ Booking bookingFromJson(Object? value) {
     updatedAtLabel: updatedAt == null
         ? '-'
         : 'Diperbarui ${_formatTime(updatedAt)}',
+  );
+}
+
+/// Jalur di `GET /bookings/{id}`; `null` bila server belum mengirimnya.
+RoadRoute? bookingRouteFromJson(Object? value) {
+  final route = asJsonMap(value).readOrNull<JsonMap>('route');
+  if (route == null) return null;
+  return RoadRoute(
+    points: route.read<List<Object?>>('coordinates').map(GeoPoint.fromGeoJson),
+    distanceMeters: route.readDouble('distance_m'),
+    durationSeconds: route.readDouble('duration_s'),
   );
 }
 
