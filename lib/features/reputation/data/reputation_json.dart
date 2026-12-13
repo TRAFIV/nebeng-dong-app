@@ -47,6 +47,9 @@ PassengerSummary summaryFromJson(Object? value) {
   if (status != 'completed' && status != 'scheduled') {
     throw const FormatException('Status perjalanan tidak valid.');
   }
+  final date = DateTime.parse(json.read<String>('trip_date'));
+  final fare = json.read<int>('fare');
+  if (fare < 0) throw const FormatException('Ongkos perjalanan tidak valid.');
   final trip = RatingTrip(
     id: _id(json, 'id'),
     driverId: _id(driver, 'id'),
@@ -54,7 +57,9 @@ PassengerSummary summaryFromJson(Object? value) {
     passengerId: _id(json, 'passenger_id'),
     origin: json.read<String>('origin'),
     destination: json.read<String>('destination'),
-    dateLabel: formatTripDate(DateTime.parse(json.read<String>('trip_date'))),
+    dateLabel: formatTripDate(date),
+    tripDate: date.toIso8601String().split('T').first,
+    fare: fare,
     completed: status == 'completed',
   );
   final rawRating = json['rating'];

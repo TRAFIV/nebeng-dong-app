@@ -6,15 +6,13 @@ import 'package:praktikum_mobile/theme/app_text_styles.dart';
 class ProfileMasthead extends StatelessWidget {
   const ProfileMasthead({super.key});
 
+  static const background = BoxDecoration(
+    gradient: LinearGradient(colors: [AppColors.brandStrong, AppColors.brand]),
+  );
+
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(
-      gradient: LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [AppColors.brandStrong, AppColors.brand],
-      ),
-    ),
+    decoration: background,
     child: CustomPaint(
       painter: const _JourneyLines(),
       child: Padding(

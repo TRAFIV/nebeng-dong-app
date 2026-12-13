@@ -3,12 +3,53 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:praktikum_mobile/features/reputation/data/remote_profile_repository.dart';
 import 'package:praktikum_mobile/features/reputation/data/remote_rating_repository.dart';
 import 'package:praktikum_mobile/features/reputation/views/profile_screen.dart';
+import 'package:praktikum_mobile/features/reputation/widgets/expense_chart.dart';
 import 'package:praktikum_mobile/theme/app_theme.dart';
 
 import '../../support/app_fonts.dart';
 import 'remote_reputation_test.dart' show apiWith, response, tripJson;
 
 void main() {
+  testWidgets('rentang inklusif, satu hari, dan reset pengeluaran', (
+    tester,
+  ) async {
+    final now = DateTime.now();
+    DateTime day(int d) => DateTime(now.year, now.month, d);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ExpenseChart(
+            days: {
+              day(5): (amount: 3000, missing: 0),
+              day(6): (amount: 5000, missing: 0),
+              day(7): (amount: 0, missing: 1),
+              day(8): (amount: 7000, missing: 0),
+            },
+          ),
+        ),
+      ),
+    );
+    Future<void> choose(int start, int end) async {
+      await tester.tap(find.text('Tanggal'));
+      await tester.pumpAndSettle();
+      for (final value in [start, end]) {
+        await tester.tap(find.text('$value').hitTestable().first);
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.text('Terapkan'));
+      await tester.pumpAndSettle();
+    }
+
+    expect(find.text('Rp15.000'), findsOneWidget);
+    await choose(5, 6);
+    expect(find.text('Rp8.000'), findsOneWidget);
+    await choose(7, 7);
+    expect(find.text('Belum diatur'), findsOneWidget);
+    await tester.tap(find.text('Reset'));
+    await tester.pumpAndSettle();
+    expect(find.text('Rp15.000'), findsOneWidget);
+  });
+
   testWidgets(
     'profile loads real identity and recap, opens ratings, and exposes logout',
     (tester) async {
@@ -39,6 +80,13 @@ void main() {
                 'driver': {'id': 5, 'name': 'Taris Rafivdean'},
                 'origin': 'Jl. Khatib Sulaiman',
                 'destination': 'Kampus Unand',
+              },
+              {
+                ...tripJson(score: 5),
+                'id': 13,
+                'driver': {'id': 6, 'name': 'Rusdi'},
+                'origin': 'Masjid Raya Sumatera Barat',
+                'destination': 'Andalas University',
               },
             ],
           });
@@ -72,13 +120,16 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Duha'), findsOneWidget);
-      expect(find.text('Total ongkos perjalanan: Rp10.000'), findsOneWidget);
-      expect(find.text('Rekap pembayaran belum tersedia.'), findsOneWidget);
+      expect(find.text('Rp10.000'), findsNWidgets(2));
+      expect(find.text('6 Des 2026'), findsNWidgets(2));
+      expect(find.text('Pembayaran terkonfirmasi'), findsNothing);
       expect(find.text('Ulangi demo rating'), findsNothing);
       await expectLater(
         find.byKey(const ValueKey('profile-capture')),
         matchesGoldenFile('goldens/profile.png'),
       );
+      await tester.ensureVisible(find.text('Lihat semua'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Lihat semua'));
       await tester.pumpAndSettle();
       expect(find.text('Penilaian pengemudi'), findsOneWidget);
@@ -113,7 +164,11 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(find.text('Keluar'), 200);
+      await tester.scrollUntilVisible(
+        find.text('Keluar'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(tester.takeException(), isNull);
     },
   );

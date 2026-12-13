@@ -11,6 +11,10 @@ void main() {
   testWidgets(
     'named driver card opens rating and refreshes local statistics on return',
     (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
       final repo = LocalRatingRepository(TestStorage(), delay: Duration.zero);
       await tester.pumpWidget(
         MaterialApp(
@@ -28,10 +32,25 @@ void main() {
       expect(find.text('NEBENG DONG'), findsNothing);
       expect(find.text('TEMAN SEPERJALANAN'), findsNothing);
       expect(find.text('Statistik'), findsOneWidget);
+      expect(find.text('Rp10.000'), findsOneWidget);
+      expect(find.text('Rp5.000'), findsOneWidget);
       expect(find.text('2'), findsOneWidget);
-      expect(find.text('0'), findsOneWidget);
+      expect(find.text('0').first, findsOneWidget);
       final card = find.byKey(const ValueKey('profile-trip-trip-30sep'));
-      await tester.scrollUntilVisible(card, 150);
+      await tester.scrollUntilVisible(
+        card,
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.drag(find.byType(ListView), const Offset(0, -350));
+      await tester.pumpAndSettle();
+      final second = find.text('Mikail Samyth');
+      final before = tester.getCenter(second).dx;
+      await tester.drag(card, const Offset(-220, 0));
+      await tester.pumpAndSettle();
+      expect(tester.getCenter(second).dx, lessThan(before));
+      await tester.drag(second, const Offset(220, 0));
+      await tester.pumpAndSettle();
       await tester.tap(
         find.descendant(of: card, matching: find.text('Taris Rafivdean')),
       );
@@ -46,7 +65,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(ProfileScreen), findsOneWidget);
       expect(find.text('Nilai Pengemudi'), findsNothing);
-      await tester.scrollUntilVisible(card, 150);
+      await tester.scrollUntilVisible(
+        card,
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(
         find.descendant(of: card, matching: find.text('4/5')),
         findsOneWidget,

@@ -8,10 +8,14 @@ class RatingTrip {
     required this.destination,
     required this.dateLabel,
     this.completed = true,
+    this.tripDate,
+    this.fare = 0,
   });
   final String id, driverId, driverName, origin, destination, dateLabel;
   final String passengerId;
   final bool completed;
+  final String? tripDate;
+  final int fare;
 }
 
 class TripRating {
