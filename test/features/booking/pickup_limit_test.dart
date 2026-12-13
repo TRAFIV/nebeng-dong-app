@@ -165,4 +165,40 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Pin peta tersimpan'), findsOneWidget);
   });
+
+  testWidgets('Peta menandai "Tempatmu" dan jaraknya ikut pin', (tester) async {
+    final home = place(north(middle, 320));
+    final repository = LocalBookingRepository(delay: Duration.zero);
+    addTearDown(repository.dispose);
+    await pumpTestWidget(
+      tester,
+      MaterialApp(
+        theme: AppTheme.light,
+        home: AjukanTebenganScreen(
+          ride: ride,
+          repository: repository,
+          initialPickup: home,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Peta'));
+    await tester.pump(const Duration(milliseconds: 750));
+    await tester.pumpAndSettle();
+
+    OpenStreetMapView map() => tester.widget(find.byType(OpenStreetMapView));
+    String note() =>
+        '± ${formatDistance(home.point.distanceTo(map().selected!))}';
+    expect(map().walkFrom, home.point);
+    expect(find.bySemanticsLabel('Tempatmu'), findsOneWidget);
+    final nearest = note();
+    expect(find.text(nearest), findsOneWidget);
+    expect(find.textContaining('$nearest dari tempatmu'), findsOneWidget);
+
+    map().onTap!(start);
+    await tester.pump(const Duration(milliseconds: 750));
+    await tester.pumpAndSettle();
+    expect(note(), isNot(nearest));
+    expect(find.textContaining('${note()} dari tempatmu'), findsOneWidget);
+  });
 }

@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:praktikum_mobile/shared/maps/services/open_map_service.dart';
 import 'package:praktikum_mobile/shared/maps/widgets/osm_tile_provider.dart';
 import 'package:praktikum_mobile/shared/maps/models/map_location.dart';
+import 'package:praktikum_mobile/shared/utils/distance_format.dart';
 import 'package:praktikum_mobile/theme/app_colors.dart';
 import 'package:praktikum_mobile/theme/app_spacing.dart';
 import 'package:praktikum_mobile/theme/app_text_styles.dart';
@@ -36,6 +37,7 @@ class OpenStreetMapView extends StatefulWidget {
     this.geography,
     this.onTap,
     this.markers = const [],
+    this.walkFrom,
     this.interactive = true,
     this.fitRoute = true,
   });
@@ -46,6 +48,21 @@ class OpenStreetMapView extends StatefulWidget {
   final ValueChanged<GeoPoint>? onTap;
 
   final List<MapMarker> markers;
+
+  /// Tempat penumpang; ditandai dan dihubungkan garis putus-putus berjarak ke
+  /// [selected], supaya terlihat harus jalan ke mana.
+  final GeoPoint? walkFrom;
+
+  /// Lebih jauh dari ini, peta tetap dekat di pin supaya jalannya terbaca.
+  static const _maxWalkFit = 2000.0;
+
+  /// Garis jalan kaki; `null` bila penumpang sudah di titik jemputnya.
+  (GeoPoint, GeoPoint)? get _walk {
+    final from = walkFrom;
+    final to = selected;
+    if (from == null || to == null || from.distanceTo(to) < 20) return null;
+    return (from, to);
+  }
 
   /// False bila peta ada di halaman yang digulir, agar gulirannya tidak macet.
   final bool interactive;
@@ -131,6 +148,7 @@ class _OpenStreetMapViewState extends State<OpenStreetMapView> {
   @override
   Widget build(BuildContext context) {
     final geography = widget.geography;
+    final walk = widget._walk;
     final enableTiles = MapServiceScope.maybeOf(context)?.enableTiles ?? true;
     Marker marker(GeoPoint point, String label, Color color) => Marker(
       point: mapLatLng(point),
@@ -167,7 +185,22 @@ class _OpenStreetMapViewState extends State<OpenStreetMapView> {
                     ),
                     maxZoom: 19,
                     initialCameraFit: geography == null || !widget.fitRoute
-                        ? null
+                        ? walk == null ||
+                                  walk.$1.distanceTo(walk.$2) >
+                                      OpenStreetMapView._maxWalkFit
+                              ? null
+                              : CameraFit.coordinates(
+                                  coordinates: [
+                                    mapLatLng(walk.$1),
+                                    mapLatLng(walk.$2),
+                                  ],
+                                  // Jarak dekat diperbesar supaya pin tidak
+                                  // menutupi tempat penumpang.
+                                  maxZoom: 18,
+                                  padding: const EdgeInsets.all(
+                                    AppSizes.touchTarget,
+                                  ),
+                                )
                         : CameraFit.bounds(
                             bounds: LatLngBounds.fromPoints(
                               geography.route.points.map(mapLatLng).toList(),
@@ -195,8 +228,58 @@ class _OpenStreetMapViewState extends State<OpenStreetMapView> {
                           ),
                         ],
                       ),
+                    if (walk != null)
+                      PolylineLayer(
+                        polylines: [
+                          Polyline(
+                            points: [mapLatLng(walk.$1), mapLatLng(walk.$2)],
+                            color: AppColors.textPrimary,
+                            strokeWidth: 3,
+                            pattern: StrokePattern.dashed(
+                              segments: const [10, 7],
+                            ),
+                          ),
+                        ],
+                      ),
                     MarkerLayer(
                       markers: [
+                        if (widget.walkFrom case final from?)
+                          Marker(
+                            point: mapLatLng(from),
+                            width: 28,
+                            height: 28,
+                            child: Semantics(
+                              container: true,
+                              label: 'Tempatmu',
+                              child: const DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: AppColors.textPrimary,
+                                  shape: BoxShape.circle,
+                                  border: Border.fromBorderSide(
+                                    BorderSide(
+                                      color: AppColors.surface,
+                                      width: 3,
+                                    ),
+                                  ),
+                                ),
+                                child: Icon(
+                                  Icons.person_rounded,
+                                  size: 16,
+                                  color: AppColors.surface,
+                                ),
+                              ),
+                            ),
+                          ),
+                        if (widget.walkFrom case final from?)
+                          _sideLabel(from, 'Tempatmu'),
+                        if (walk != null)
+                          _sideLabel(
+                            GeoPoint(
+                              (walk.$1.latitude + walk.$2.latitude) / 2,
+                              (walk.$1.longitude + walk.$2.longitude) / 2,
+                            ),
+                            '± ${formatDistance(walk.$1.distanceTo(walk.$2))}',
+                          ),
                         if (geography != null) ...[
                           marker(
                             geography.origin.point,
@@ -288,6 +371,42 @@ class _OpenStreetMapViewState extends State<OpenStreetMapView> {
     );
   }
 }
+
+/// Tulisan kecil di kanan sebuah titik, supaya tidak tertutup pin.
+Marker _sideLabel(GeoPoint point, String text) => Marker(
+  point: mapLatLng(point),
+  width: 120,
+  height: 28,
+  alignment: Alignment.centerRight,
+  child: ExcludeSemantics(
+    // Isinya juga tertulis di bawah peta atau dibacakan penandanya.
+    child: IgnorePointer(
+      child: Padding(
+        padding: const EdgeInsets.only(left: 20),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: const BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: AppRadius.pill,
+              border: Border.fromBorderSide(
+                BorderSide(color: AppColors.textPrimary),
+              ),
+            ),
+            child: Text(
+              text,
+              style: AppTextStyles.caption.copyWith(
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
+);
 
 /// Tulisan "© OpenStreetMap" di pojok peta; area sentuhnya tetap 48.
 class _MapCredit extends StatelessWidget {

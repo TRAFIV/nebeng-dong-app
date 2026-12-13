@@ -31,6 +31,7 @@ class AjukanTebenganViewModel extends ViewModel {
         orElse: () => availableDates.first,
       );
     }
+    searchedFrom = initialPickup?.point;
     if (initialPickup != null) {
       final route = ride.geography?.route;
       if (route == null) {
@@ -49,6 +50,9 @@ class AjukanTebenganViewModel extends ViewModel {
   /// Sudah punya pesanan aktif di tebengan dan tanggal ini; server menolak
   /// pesanan ganda, jadi tanggalnya tidak bisa dipilih lagi.
   bool isBooked(DateTime date) => repository.hasActiveBooking(ride.id, date);
+
+  /// "Dari" saat mencari; ditandai di peta titik jemput.
+  late final GeoPoint? searchedFrom;
 
   /// "Dari" penumpang bila letaknya bukan di tepi jalur.
   MapLocation? _walkFrom;

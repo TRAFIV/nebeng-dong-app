@@ -10,6 +10,7 @@ class LocationPickerViewModel extends ViewModel {
     required this.service,
     MapLocation? initialLocation,
     this.route,
+    this.walkFrom,
   }) : _selected = initialLocation == null || route == null
            ? initialLocation
            : initialLocation.at(route.closestPointTo(initialLocation.point)),
@@ -20,6 +21,9 @@ class LocationPickerViewModel extends ViewModel {
 
   /// Jalur tebengan; bila ada, pin selalu ditempel ke jalur ini.
   final RoadRoute? route;
+
+  /// Tempat penumpang ("Dari" saat mencari), untuk menghitung jalan kakinya.
+  final GeoPoint? walkFrom;
   Timer? _reverseDebounce;
   int _generation = 0;
   bool _resolving = false;
@@ -43,6 +47,17 @@ class LocationPickerViewModel extends ViewModel {
       : 'Pin dipindah ke jalur tebengan, ± ${formatDistance(_snapMeters)} '
             'dari titik pilihanmu.';
   static const _noticeableMeters = 20.0;
+
+  /// Jauhnya pin dari tempat penumpang; `null` bila tempatnya tidak diketahui.
+  String? get walkNote {
+    final from = walkFrom;
+    final pin = _selected?.point;
+    if (from == null || pin == null) return null;
+    final meters = from.distanceTo(pin);
+    return meters < _noticeableMeters
+        ? 'Titik jemput persis di dekat tempatmu.'
+        : 'Titik jemput ± ${formatDistance(meters)} dari tempatmu (garis lurus).';
+  }
 
   /// Dengan [route], pin hanya bisa berada di jalan yang dilewati tebengan.
   GeoPoint _snap(GeoPoint point) {

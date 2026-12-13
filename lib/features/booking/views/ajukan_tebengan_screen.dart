@@ -108,6 +108,7 @@ class _AjukanTebenganScreenState extends State<AjukanTebenganScreen> {
             service: service,
             initialLocation: _viewModel.pickupPin ?? _viewModel.suggestedPickup,
             geography: widget.ride.geography,
+            walkFrom: _viewModel.searchedFrom,
           ),
         ),
       );

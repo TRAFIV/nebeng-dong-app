@@ -19,6 +19,7 @@ class LocationPickerScreen extends StatefulWidget {
     required this.service,
     this.initialLocation,
     this.geography,
+    this.walkFrom,
   });
   final String title;
   final MapService service;
@@ -26,6 +27,9 @@ class LocationPickerScreen extends StatefulWidget {
 
   /// Tebengan yang dituju: jalurnya digambar dan pin menempel di situ.
   final RideGeography? geography;
+
+  /// "Dari" penumpang, ditandai di peta sebagai "Tempatmu".
+  final GeoPoint? walkFrom;
   @override
   State<LocationPickerScreen> createState() => _LocationPickerScreenState();
 }
@@ -45,6 +49,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
       service: widget.service,
       initialLocation: widget.initialLocation,
       route: widget.geography?.route,
+      walkFrom: widget.walkFrom,
     );
     // Titik usulan belum punya alamat: langsung dicarikan.
     final initial = widget.initialLocation;
@@ -137,6 +142,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
                 center: widget.initialLocation?.point ?? MapConfig.padangCenter,
                 selected: _viewModel.selected?.point,
                 geography: widget.geography,
+                walkFrom: widget.walkFrom,
                 // Mulai dari dekat supaya jalannya terbaca dan mudah diketuk.
                 fitRoute: false,
                 onTap: _placePin,
@@ -145,7 +151,11 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
             if (_viewModel.selected != null)
               Semantics(
                 liveRegion: true,
-                child: Text(_viewModel.snapNote ?? 'Pin sudah dipilih'),
+                child: Text(
+                  _viewModel.walkNote ??
+                      _viewModel.snapNote ??
+                      'Pin sudah dipilih',
+                ),
               ),
             const SizedBox(height: AppSpacing.sm),
             const Text('Alamat lokasi'),

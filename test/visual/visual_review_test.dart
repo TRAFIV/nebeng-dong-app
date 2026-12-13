@@ -144,6 +144,7 @@ void main() {
             const GeoPoint(-0.9245, 100.365),
           ),
         ),
+        walkFrom: const GeoPoint(-0.9245, 100.365),
       ),
       '11-hasil-loading': RideResultsScreen(
         request: request,
