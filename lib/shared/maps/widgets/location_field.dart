@@ -9,7 +9,6 @@ import 'package:praktikum_mobile/theme/app_spacing.dart';
 import 'package:praktikum_mobile/theme/app_text_styles.dart';
 import 'package:praktikum_mobile/shared/maps/widgets/route_endpoints.dart';
 
-/// Ketikan berbeda membatalkan koordinat lama; hanya pilihan eksplisit yang valid.
 class LocationField extends StatefulWidget {
   const LocationField({
     super.key,
@@ -63,8 +62,6 @@ class _LocationFieldState extends State<LocationField> {
     if (oldWidget.service != widget.service) {
       _viewModel.setService(widget.service);
     }
-    // A parent echoing onSelected(null) after typing must not cancel the
-    // fresh query. Only an externally changed selection (e.g. swap) resets it.
     if (!identical(oldWidget.initialLocation, widget.initialLocation) &&
         !identical(_viewModel.selected, widget.initialLocation)) {
       _viewModel.syncSelection(widget.initialLocation);

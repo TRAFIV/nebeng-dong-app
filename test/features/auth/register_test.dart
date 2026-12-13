@@ -18,7 +18,6 @@ http.Response _json(Object body, int status) => http.Response.bytes(
   headers: {'content-type': 'application/json; charset=utf-8'},
 );
 
-/// Server tiruan: "lama@…" sudah terdaftar, lainnya berhasil dengan token "t-9".
 RemoteAuthRepository _repository(TokenStore tokens, List<Map> sent) =>
     RemoteAuthRepository(
       ApiClient(
@@ -125,7 +124,6 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    // Bolak-balik: "Masuk saja" kembali ke Login.
     await tapText('Daftar dulu, yuk');
     expect(find.text('Bikin akun dulu, yuk!'), findsOneWidget);
     await tapText('Masuk saja');

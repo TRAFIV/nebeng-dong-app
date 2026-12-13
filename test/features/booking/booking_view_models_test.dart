@@ -70,7 +70,7 @@ void main() {
       vm = AjukanTebenganViewModel(
         ride: testRide,
         repository: repo,
-        today: DateTime(2026, 12, 11), // Jumat
+        today: DateTime(2026, 12, 11),
       );
     });
 

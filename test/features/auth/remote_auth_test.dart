@@ -28,7 +28,6 @@ http.Response _json(Object body, int status) => http.Response.bytes(
   headers: {'content-type': 'application/json; charset=utf-8'},
 );
 
-/// Server tiruan: kata sandi "benar123" diterima, token "t-1".
 MockClient _server({bool meExpired = false, List<String>? calls}) =>
     MockClient((request) async {
       calls?.add('${request.method} ${request.url.path}');

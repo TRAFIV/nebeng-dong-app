@@ -1,6 +1,5 @@
 import 'package:praktikum_mobile/shared/models/ride.dart';
 
-/// Nama hari sesuai [DateTime.weekday] (1 = Senin … 7 = Minggu).
 const _weekdays = [
   'senin',
   'selasa',
@@ -26,11 +25,6 @@ const _months = [
   'Des',
 ];
 
-/// Hari jalan dari teks jadwal rute, mis. "Senin–Jumat", "Senin, Rabu",
-/// "Setiap hari". `null` bila tidak terbaca: rute itu tidak disaring.
-///
-/// Sementara jadwal masih teks bebas dari admin; nanti server mengirim daftar
-/// hari dan pencarian per tanggal dihitung di server.
 Set<int>? scheduleWeekdays(String schedule) {
   final text = schedule.toLowerCase().replaceAll("jum'at", 'jumat');
   if (text.contains('setiap hari') || text.contains('tiap hari')) {
@@ -56,7 +50,6 @@ Set<int>? scheduleWeekdays(String schedule) {
   return listed.isEmpty ? null : listed;
 }
 
-/// Rute berjalan pada [date]: di tanggalnya (sekali jalan) atau harinya (rutin).
 bool rideRunsOn(Ride ride, DateTime date) {
   if (ride.runDate case final runDate?) {
     return runDate.year == date.year &&
@@ -67,7 +60,6 @@ bool rideRunsOn(Ride ride, DateTime date) {
   return days == null || days.contains(date.weekday);
 }
 
-/// "Hari ini", "Besok", atau "Kam, 26 Nov".
 String formatTripDay(DateTime date, DateTime today) {
   final day = DateTime(date.year, date.month, date.day);
   final difference = day.difference(today).inDays;
@@ -76,7 +68,6 @@ String formatTripDay(DateTime date, DateTime today) {
   return '${_shortDays[day.weekday - 1]}, ${day.day} ${_months[day.month - 1]}';
 }
 
-/// Versi panjang untuk ringkasan Hasil: "Hari ini, Sel 24 Nov".
 String formatTripDayLong(DateTime date, DateTime today) {
   final short =
       '${_shortDays[date.weekday - 1]} ${date.day} '

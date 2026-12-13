@@ -3,8 +3,6 @@ import 'package:praktikum_mobile/shared/maps/models/map_location.dart';
 import 'package:praktikum_mobile/shared/models/ride.dart';
 import 'package:praktikum_mobile/features/booking/models/booking.dart';
 
-/// Kontrak repository pemesanan tebengan dari sudut pandang penumpang (FR-05 s.d. FR-08).
-/// Keputusan diterima/ditolak berasal dari backend/admin, bukan aksi ACC penumpang di aplikasi mobile.
 abstract class BookingRepository extends ChangeNotifier {
   bool get isSimulation;
   List<Booking> get bookings;
@@ -27,12 +25,9 @@ abstract class BookingRepository extends ChangeNotifier {
 
   Booking? getBookingById(String id);
 
-  /// Jalur tebengan sebuah pesanan untuk perkiraan perjalanan; `null` bila
-  /// tidak tersedia.
   Future<RoadRoute?> fetchRoute(String bookingId) async =>
       getBookingById(bookingId)?.ride?.geography?.route;
 
-  /// Ada pesanan yang masih menunggu/diterima untuk tebengan dan tanggal ini.
   bool hasActiveBooking(String rideId, DateTime date) => bookings.any(
     (booking) =>
         booking.isActive &&
@@ -42,6 +37,5 @@ abstract class BookingRepository extends ChangeNotifier {
         booking.tripDate?.day == date.day,
   );
 
-  /// Lupakan data akun yang keluar. Data latihan tidak terikat akun.
   void clear() {}
 }

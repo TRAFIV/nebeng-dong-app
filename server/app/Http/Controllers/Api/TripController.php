@@ -39,7 +39,6 @@ class TripController extends Controller
             'comment.max' => 'Komentar maksimal 200 karakter.',
         ]);
         $saved = DB::transaction(function () use ($request, $trip, $input): Trip {
-            // Kunci perjalanan yang sama agar dua permintaan tidak membuat rating ganda.
             $record = Trip::where('passenger_id', $request->user()->id)->lockForUpdate()->findOrFail($trip);
             abort_unless($record->status === 'completed', 409, 'Perjalanan belum selesai.');
             abort_if($record->rating()->exists(), 409, 'Perjalanan ini sudah kamu nilai.');

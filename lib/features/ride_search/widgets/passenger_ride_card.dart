@@ -10,10 +10,6 @@ import 'package:praktikum_mobile/theme/app_colors.dart';
 import 'package:praktikum_mobile/theme/app_spacing.dart';
 import 'package:praktikum_mobile/theme/app_text_styles.dart';
 
-/// Kartu tebengan di Hasil Pencarian, tiga lapis:
-/// 1. jam cabut + perkiraan lewat titik jemput | ongkos,
-/// 2. DARI … KE … dengan jalan raya mini,
-/// 3. pengemudi | sisa kursi.
 class PassengerRideCard extends StatelessWidget {
   const PassengerRideCard({
     super.key,
@@ -25,10 +21,8 @@ class PassengerRideCard extends StatelessWidget {
   final Ride ride;
   final VoidCallback onTap;
 
-  /// Hasil pencocokan; tanpa ini baris perkiraan jam lewat disembunyikan.
   final MatchedRide? match;
 
-  /// Detik awal animasi jalan, agar kartu tidak bergerak serempak.
   final double phase;
 
   @override
@@ -169,7 +163,6 @@ class PassengerRideCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: AppSpacing.sm),
-                  // Boleh menyempit/turun baris saat teks diperbesar.
                   Flexible(
                     flex: 2,
                     child: Align(
@@ -186,7 +179,6 @@ class PassengerRideCard extends StatelessWidget {
     );
   }
 
-  /// Dibulatkan ke 50 m terdekat; di atas 1 km memakai koma.
   static String _walk(double meters) {
     if (meters < 1000) {
       final rounded = ((meters / 50).round() * 50).clamp(50, 950);

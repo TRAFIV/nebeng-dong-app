@@ -79,7 +79,6 @@ void main() {
     await tester.enterText(find.byKey(const ValueKey('place-query')), 'Lama');
     await tester.pump(const Duration(milliseconds: 750));
     await tester.pageBack();
-    // Tunggu transisi kembali selesai, apa pun durasi transisi halamannya.
     await tester.pumpAndSettle();
     await swap(tester);
     pending.complete([FakeMapService.place('Hasil lama')]);
@@ -97,7 +96,6 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      // Nama tempat panjang untuk menguji tata letak sempit.
       const ride = Ride(
         id: 'r1',
         driverName: 'Mikail',

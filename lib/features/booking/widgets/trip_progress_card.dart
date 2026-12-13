@@ -11,8 +11,6 @@ import 'package:praktikum_mobile/theme/app_motion.dart';
 import 'package:praktikum_mobile/theme/app_spacing.dart';
 import 'package:praktikum_mobile/theme/app_text_styles.dart';
 
-/// Perkiraan letak tebengan menurut jadwal: peta, garis kemajuan, dan kapan
-/// sampai di titik jemput. Tidak tampil bila jalurnya tidak tersedia.
 class TripProgressCard extends StatefulWidget {
   const TripProgressCard({
     super.key,
@@ -149,7 +147,6 @@ class _TripProgressCardState extends State<TripProgressCard> {
   }
 }
 
-/// Garis cabut → sampai dengan tanda titik jemput di tengahnya.
 class _ProgressLine extends StatelessWidget {
   const _ProgressLine({required this.progress, required this.pickup});
 

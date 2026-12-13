@@ -3,10 +3,6 @@ import 'package:praktikum_mobile/features/costs/data/fixtures/demo_cost_shares.d
 import 'package:praktikum_mobile/features/costs/models/cost_share.dart';
 import 'package:praktikum_mobile/features/costs/utils/payment_rules.dart';
 
-/// Adapter in-memory untuk praktikum, bukan backend.
-///
-/// Deklarasi tersimpan selama sesi aplikasi saja dan tidak pernah berubah
-/// sendiri menjadi terkonfirmasi.
 class LocalCostRepository extends CostRepository {
   LocalCostRepository({
     List<CostShare>? costShares,

@@ -36,7 +36,6 @@ class SendWeeklySummary extends Command
         foreach ($passengers->lazyById(200, 'users.id', 'id') as $passenger) {
             $key = ['passenger_id' => $passenger->id, 'week_start' => $start];
             try {
-                // Klaim sebelum mengirim agar dua proses tidak mengirim rekap yang sama.
                 DB::table('weekly_summaries')->insert($key);
             } catch (UniqueConstraintViolationException) {
                 continue;
@@ -44,7 +43,6 @@ class SendWeeklySummary extends Command
 
             $body = $this->message((int) $passenger->trip_count, (int) $passenger->total_fare, (int) $passenger->unset_count);
             if ($push->send($passenger, 'summary', $monday->format('Ymd'), 'Rekap perjalanan mingguan', $body) === 0) {
-                // Jika belum ada HP yang menerima, percobaan berikutnya tetap boleh berjalan.
                 DB::table('weekly_summaries')->where($key)->delete();
 
                 continue;

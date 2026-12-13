@@ -18,8 +18,6 @@ import 'package:praktikum_mobile/theme/app_colors.dart';
 import 'package:praktikum_mobile/theme/app_spacing.dart';
 import 'package:praktikum_mobile/theme/app_text_styles.dart';
 
-/// Layar Ongkos: Riwayat Ongkos pribadi (FR-12) dan estimasi perjalanan
-/// yang akan datang.
 class CostHistoryScreen extends StatefulWidget {
   const CostHistoryScreen({
     super.key,
@@ -93,8 +91,6 @@ class _CostHistoryScreenState extends State<CostHistoryScreen> {
 
   Widget _buildContent() {
     if (_viewModel.isEmpty) {
-      // AlwaysScrollable supaya tarik untuk muat ulang tetap jalan saat
-      // kontennya sendiri tidak memenuhi tinggi layar.
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
@@ -184,8 +180,6 @@ class _CostHistoryScreenState extends State<CostHistoryScreen> {
   }
 }
 
-/// Satu baris Riwayat Ongkos: tanggal + status pembayaran, rute, lalu bagian
-/// yang dibayar penumpang (total serombongan hanya keterangan).
 class _HistoryTripTile extends StatelessWidget {
   const _HistoryTripTile({
     required this.share,
@@ -202,8 +196,6 @@ class _HistoryTripTile extends StatelessWidget {
     final secondary = AppTextStyles.bodyMedium.copyWith(
       color: AppColors.textSecondary,
     );
-    // BoxDecoration menolak border tebal berbeda per sisi saat punya
-    // borderRadius; aksen oranye kiri digambar terpisah lewat Stack+Clip.
     return ClipRRect(
       borderRadius: AppRadius.mdAll,
       child: DecoratedBox(

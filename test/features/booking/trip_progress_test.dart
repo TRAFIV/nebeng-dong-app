@@ -19,7 +19,6 @@ import 'package:praktikum_mobile/theme/app_theme.dart';
 import '../../support/map_test_support.dart';
 import 'action_states_test.dart' show accepted, bookingJson, finished;
 
-/// Jalur lurus ke timur, 20 menit; titik jemput tepat di tengahnya.
 const routeJson = {
   'distance_m': 10000,
   'duration_s': 1200,
@@ -113,11 +112,9 @@ void main() {
     expect(find.text('Kira-kira jam 07.40 di titik jemputmu'), findsOneWidget);
     expect(find.text('Cabut 18 menit lagi.'), findsOneWidget);
     expect(find.textContaining('bukan posisi asli pengemudi'), findsOneWidget);
-    // Belum berangkat: belum ada kendaraan di peta.
     expect(markers(tester), ['Titik jemputmu']);
     expect(find.text('Batalkan Pesanan'), findsOneWidget);
 
-    // Layar tetap terbuka saat jam cabut lewat: kartu dan tombol ikut berganti.
     at(7, 32);
     await tester.pump(const Duration(minutes: 19));
     expect(
@@ -152,11 +149,10 @@ void main() {
     tester,
   ) async {
     at(7, 12);
-    await openDetail(tester, atMiddle); // masih menunggu
+    await openDetail(tester, atMiddle);
     expect(find.byType(TripProgressCard), findsNothing);
     await openDetail(tester, {...finished, ...atMiddle});
     expect(find.byType(TripProgressCard), findsNothing);
-    // Server lama belum mengirim jalur: halaman tetap utuh tanpa kartu.
     await openDetail(tester, {...accepted, ...atMiddle}, withRoute: false);
     expect(find.byType(OpenStreetMapView), findsNothing);
     expect(find.text('Batalkan Pesanan'), findsOneWidget);

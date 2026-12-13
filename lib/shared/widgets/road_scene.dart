@@ -6,11 +6,6 @@ import 'package:praktikum_mobile/shared/models/vehicle_kind.dart';
 import 'package:praktikum_mobile/theme/app_colors.dart';
 import 'package:praktikum_mobile/theme/app_motion.dart';
 
-/// Jalan raya mini di kartu tebengan: pemandangan bergeser dengan kecepatan
-/// berlapis, marka berlari, kendaraan bergetar dan rodanya berputar, pin
-/// asal (oranye) dan tujuan (hijau) di kedua ujung.
-///
-/// Hanya bergerak bila [AppMotion.ambientOf]; selain itu diam pada [phase].
 class RoadScene extends StatefulWidget {
   const RoadScene({
     super.key,
@@ -21,7 +16,6 @@ class RoadScene extends StatefulWidget {
 
   final VehicleKind vehicle;
 
-  /// Detik awal animasi, agar kartu berdekatan tidak bergerak serempak.
   final double phase;
   final double height;
 
@@ -31,7 +25,6 @@ class RoadScene extends StatefulWidget {
 
 class _RoadSceneState extends State<RoadScene>
     with SingleTickerProviderStateMixin {
-  /// Semua periode gerak membagi habis 18 detik, jadi putaran ulang mulus.
   static const _cycle = 18.0;
   late final AnimationController _clock = AnimationController(
     vsync: this,
@@ -93,12 +86,9 @@ class _RoadPainter extends CustomPainter {
     const roadHeight = 9.0;
     final roadTop = h - roadHeight;
 
-    // Gedung jauh: tinggi 26, satu putaran per 18 detik.
     _tiled(canvas, w, 26 / 46, 240, 46, roadTop, seconds / 18, _drawFar);
-    // Pohon dan rumah: tinggi 19, satu putaran per 6 detik.
     _tiled(canvas, w, 19 / 34, 200, 34, roadTop + 1, seconds / 6, _drawMid);
 
-    // Jalan dan marka putih yang berlari.
     canvas.drawRect(
       Rect.fromLTWH(0, roadTop, w, roadHeight),
       Paint()..color = _road,
@@ -114,8 +104,6 @@ class _RoadPainter extends CustomPainter {
     _drawPin(canvas, Offset(w - 8, h - 1), AppColors.successText);
   }
 
-  /// Ubin pemandangan ([tileWidth] × [tileHeight]) diskalakan dan diulang ke
-  /// kanan, digeser sebanyak [progress] ubin.
   void _tiled(
     Canvas canvas,
     double width,
@@ -177,12 +165,10 @@ class _RoadPainter extends CustomPainter {
       ..color = _building
       ..style = PaintingStyle.stroke;
     final glass = Paint()..color = _glass;
-    // Pohon 1
     canvas
       ..drawRect(const Rect.fromLTWH(13, 20, 3, 14), trunk)
       ..drawCircle(const Offset(14.5, 15), 9, leaf)
       ..drawCircle(const Offset(20, 20), 6, Paint()..color = _leafDark);
-    // Rumah atap oranye
     canvas
       ..drawRect(const Rect.fromLTWH(46, 16, 28, 18), white)
       ..drawRect(const Rect.fromLTWH(46, 16, 28, 18), outline)
@@ -199,11 +185,9 @@ class _RoadPainter extends CustomPainter {
         Paint()..color = const Color(0xFFF6B39C),
       )
       ..drawRect(const Rect.fromLTWH(49, 20, 6, 5), glass);
-    // Pohon 2
     canvas
       ..drawRect(const Rect.fromLTWH(108.5, 20, 3, 14), trunk)
       ..drawCircle(const Offset(110, 14), 10, leaf);
-    // Rumah atap kuning
     canvas
       ..drawRect(const Rect.fromLTWH(135, 14, 32, 20), white)
       ..drawRect(const Rect.fromLTWH(135, 14, 32, 20), outline)
@@ -217,7 +201,6 @@ class _RoadPainter extends CustomPainter {
       )
       ..drawRect(const Rect.fromLTWH(140, 19, 7, 6), glass)
       ..drawRect(const Rect.fromLTWH(155, 19, 7, 6), glass);
-    // Tiang lampu
     canvas
       ..drawRect(
         const Rect.fromLTWH(187, 6, 2, 28),
@@ -237,11 +220,9 @@ class _RoadPainter extends CustomPainter {
     final boxHeight = motor ? 50.0 : 46.0;
     final scale = drawWidth / boxWidth;
 
-    // Maju-mundur pelan di antara kedua pin (periode 9 detik).
     final wave = 1 - ((seconds / 4.5) % 2 - 1).abs();
     final progress = 0.12 + 0.46 * Curves.easeInOut.transform(wave);
     final left = (width - drawWidth) * progress;
-    // Getar halus (periode 0,15 detik).
     final shake = math.sin(seconds / 0.15 * 2 * math.pi);
     final dy = -0.6 * shake.abs();
     final dx = 0.3 * shake;
@@ -388,7 +369,6 @@ class _RoadPainter extends CustomPainter {
   }
 
   void _drawCar(Canvas canvas, double wheelAngle) {
-    // Bagasi pendek di kiri, kap mesin panjang di kanan (arah tujuan).
     canvas
       ..drawPath(
         Path()
@@ -432,7 +412,6 @@ class _RoadPainter extends CustomPainter {
     _drawWheel(canvas, const Offset(59, 37), wheelAngle);
   }
 
-  /// Pin lokasi berujung di [tip] (bawah), dengan lingkar putih tipis.
   void _drawPin(Canvas canvas, Offset tip, Color color) {
     const size = 18.0;
     canvas

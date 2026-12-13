@@ -5,7 +5,6 @@ namespace Tests\Unit;
 use App\Support\Schedule;
 use PHPUnit\Framework\TestCase;
 
-/** Teks jadwal lama ↔ daftar hari (sama dengan ride_schedule.dart di aplikasi). */
 class ScheduleTest extends TestCase
 {
     public function test_parse_reads_ranges_lists_and_every_day(): void

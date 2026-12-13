@@ -9,8 +9,6 @@ import 'package:praktikum_mobile/features/booking/utils/trip_estimate.dart';
 import 'package:praktikum_mobile/shared/maps/models/map_location.dart';
 import 'package:praktikum_mobile/shared/utils/departure.dart';
 
-/// Perkiraan perjalanan pesanan yang diterima, diperbarui tiap beberapa detik
-/// selama layarnya terbuka.
 class TripProgressViewModel extends ViewModel {
   TripProgressViewModel({required this.booking, required this.repository});
 
@@ -21,7 +19,6 @@ class TripProgressViewModel extends ViewModel {
   Timer? _timer;
   TripEstimate? _estimate;
 
-  /// `null` selama jalur belum ada; layar lalu tampil tanpa kartu perkiraan.
   TripEstimate? get estimate => _estimate;
 
   DateTime get now => AppClock.now();
@@ -48,12 +45,10 @@ class TripProgressViewModel extends ViewModel {
       _timer ??= Timer.periodic(_tick, (_) => publish());
       publish();
     } on Object catch (error) {
-      // Hanya pelengkap: status dan tombol pesanan tetap berfungsi.
       debugPrint('Perkiraan perjalanan tidak tersedia: $error');
     }
   }
 
-  /// Kalimat utama sesuai tahapnya, selalu dengan kata "kira-kira".
   String get headline {
     final estimate = _estimate;
     if (estimate == null) return '';

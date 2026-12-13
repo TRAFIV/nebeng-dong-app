@@ -38,7 +38,6 @@ abstract final class MapConfig {
   static const padangCenter = GeoPoint(-0.9471, 100.4172);
 }
 
-/// Layanan publik untuk demo kecil, bukan backend aplikasi atau SLA produksi.
 class OpenMapService implements MapService {
   OpenMapService({
     http.Client? client,
@@ -70,7 +69,6 @@ class OpenMapService implements MapService {
     final text = query.trim();
     if (text.length < 3) return Future.value([]);
     final result = _searchTail.then((_) => _search(text));
-    // Error tetap diterima caller; antrian berikutnya tetap boleh berjalan.
     _searchTail = result.then<void>((_) {}, onError: (Object error) {});
     return result;
   }
@@ -152,7 +150,6 @@ class OpenMapService implements MapService {
 
   @override
   Future<MapLocation?> reverseGeocode(GeoPoint point) {
-    // Forward and reverse share one Photon queue/rate limit.
     final result = _searchTail.then((_) => _reverse(point));
     _searchTail = result.then<void>((_) {}, onError: (Object error) {});
     return result;
@@ -163,7 +160,6 @@ class OpenMapService implements MapService {
     final key = point.coordinateLabel;
     if (_reverseCache.containsKey(key)) {
       final cached = _reverseCache[key];
-      // Retain the exact tapped point even for nearby cache hits.
       return cached == null
           ? null
           : MapLocation(

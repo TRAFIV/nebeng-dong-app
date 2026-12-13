@@ -1,6 +1,5 @@
 import '../models/trip_rating.dart';
 
-// Data demo tetap, bukan hasil API atau perjalanan nyata pengguna.
 const ratingDemoUserId = 'duha';
 const sampleRatingTrips = [
   RatingTrip(

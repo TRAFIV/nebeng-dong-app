@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 
-/// Shared lifecycle for presentation state. No widgets, navigation or context.
 abstract class ViewModel extends ChangeNotifier {
   bool _disposed = false;
   bool get isDisposed => _disposed;

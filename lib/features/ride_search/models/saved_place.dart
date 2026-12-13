@@ -1,19 +1,13 @@
 import 'package:praktikum_mobile/shared/maps/models/map_location.dart';
 
-/// Jenis tempat, menentukan ikon dan warnanya di Cari.
 enum SavedPlaceKind { campus, home, market, other }
 
-/// Tempat tujuan yang disimpan penumpang (mis. Kampus, Rumah, Kos).
-///
-/// Hanya disimpan di HP penumpang; tidak dikirim ke server.
 class SavedPlace {
   const SavedPlace({required this.name, required this.location});
 
-  /// Nama pendek pilihan penumpang, mis. "Rumah".
   final String name;
   final MapLocation location;
 
-  /// Ditebak dari nama/alamat; cukup untuk memilih ikon.
   SavedPlaceKind get kind {
     final text = '$name ${location.label}'.toLowerCase();
     if (text.contains('kampus') ||
@@ -39,7 +33,6 @@ class SavedPlace {
     if (location.sourceId != null) 'source_id': location.sourceId,
   };
 
-  /// `null` bila data tersimpan rusak (mis. versi lama); pemanggil melewatinya.
   static SavedPlace? fromJson(Object? value) {
     if (value is! Map) return null;
     final name = value['name'];

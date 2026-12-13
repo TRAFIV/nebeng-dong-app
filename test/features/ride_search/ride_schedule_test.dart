@@ -38,7 +38,7 @@ void main() {
     });
 
     test('label hari relatif', () {
-      final today = DateTime(2026, 11, 24); // Selasa
+      final today = DateTime(2026, 11, 24);
       expect(formatTripDay(today, today), 'Hari ini');
       expect(formatTripDay(DateTime(2026, 11, 25), today), 'Besok');
       expect(formatTripDay(DateTime(2026, 11, 26), today), 'Kam, 26 Nov');
@@ -66,7 +66,7 @@ void main() {
     test('HomeViewModel: tanggal dibatasi 7 hari, jam bisa dikosongkan', () {
       final vm = HomeViewModel();
       addTearDown(vm.dispose);
-      expect(vm.date, DateTime(2026, 11, 24)); // jam tes dipatok
+      expect(vm.date, DateTime(2026, 11, 24));
       expect(vm.dateOptions, hasLength(8));
       vm.setDate(DateTime(2026, 11, 25, 9));
       expect(vm.date, DateTime(2026, 11, 25));

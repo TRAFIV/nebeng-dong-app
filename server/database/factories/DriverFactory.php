@@ -2,10 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Models\Driver;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
-/** @extends Factory<Driver> */
 class DriverFactory extends Factory
 {
     public function definition(): array
@@ -20,7 +18,6 @@ class DriverFactory extends Factory
         ];
     }
 
-    /** Pengemudi motor (satu penumpang). */
     public function motor(): static
     {
         return $this->state(['vehicle_type' => 'motor', 'vehicle' => 'Beat merah']);

@@ -19,7 +19,6 @@ use Livewire\Livewire;
 use Tests\Support\FakePushSender;
 use Tests\TestCase;
 
-/** Alur antarmodul: pesan → terima → selesai → bayar → nilai (keputusan 15). */
 class BookingFlowTest extends TestCase
 {
     use RefreshDatabase;
@@ -43,7 +42,6 @@ class BookingFlowTest extends TestCase
         Device::create(['user_id' => $passenger->id, 'token' => 'hp-mikail']);
         $ride = $this->dailyRide(['fare_per_person' => 5000]);
 
-        // Penumpang memesan dari aplikasi.
         Sanctum::actingAs($passenger);
         $id = $this->postJson('/api/v1/bookings', [
             'ride_id' => $ride->id,
@@ -51,7 +49,6 @@ class BookingFlowTest extends TestCase
             'pickup_location' => 'Halte Ulak Karang',
         ])->assertCreated()->json('data.id');
 
-        // Admin menerima: perjalanan dan ongkos langsung ada.
         $this->actingAs($admin);
         Livewire::test(ListBookings::class)
             ->callTableAction('accept', $id)
@@ -61,7 +58,6 @@ class BookingFlowTest extends TestCase
         $this->assertSame([$id, 5000, 1], [$share->booking_id, $share->fare_per_person, $share->passenger_count]);
         $this->assertSame('scheduled', $trip->status);
 
-        // Admin menandai selesai satu kali: pesanan, ongkos, perjalanan ikut selesai.
         Livewire::test(ListCostShares::class)->callTableAction('markCompleted', $share);
 
         Sanctum::actingAs($passenger);
@@ -104,7 +100,6 @@ class BookingFlowTest extends TestCase
             ->assertJsonPath('data.cost_share_id', null)
             ->assertJsonPath('data.trip_id', null);
 
-        // Yang tersisa hanya milik penumpang lain, dan rombongannya berkurang.
         $this->assertSame($other->fresh()->cost_share_id, CostShare::sole()->id);
         $this->assertSame(1, CostShare::sole()->passenger_count);
         $this->assertSame($other->fresh()->trip_id, Trip::sole()->id);

@@ -7,11 +7,8 @@ import 'package:praktikum_mobile/theme/app_colors.dart';
 import 'package:praktikum_mobile/theme/app_spacing.dart';
 import 'package:praktikum_mobile/theme/app_text_styles.dart';
 
-/// Hasil lembar jam; [minute] `null` berarti "Semua jam".
 typedef DepartureTimeChoice = ({int? minute});
 
-/// Membuka jam digital untuk mengetik jam berangkat.
-/// Mengembalikan `null` bila ditutup tanpa memilih.
 Future<DepartureTimeChoice?> showDepartureTimeSheet(
   BuildContext context, {
   int? selected,
@@ -27,7 +24,6 @@ Future<DepartureTimeChoice?> showDepartureTimeSheet(
 class DepartureTimeSheet extends StatefulWidget {
   const DepartureTimeSheet({super.key, this.selected});
 
-  /// Jam yang sedang dipakai (menit-dalam-hari); `null` = semua jam.
   final int? selected;
 
   @override
@@ -61,7 +57,6 @@ class _DepartureTimeSheetState extends State<DepartureTimeSheet> {
     _hour.focus.requestFocus();
   }
 
-  /// Jam yang sudah lengkap langsung pindah ke kotak menit.
   void _hourChanged(String text) {
     if (text.length == 2 && clockError(text, '') == null) {
       _minute.focus.requestFocus();
@@ -69,7 +64,6 @@ class _DepartureTimeSheetState extends State<DepartureTimeSheet> {
   }
 
   Widget _clock() => MediaQuery.withClampedTextScaling(
-    // Angkanya sudah besar; dua kotak harus tetap muat berdampingan.
     maxScaleFactor: 1.5,
     child: Center(
       child: ConstrainedBox(
@@ -116,7 +110,6 @@ class _DepartureTimeSheetState extends State<DepartureTimeSheet> {
 
   @override
   Widget build(BuildContext context) => Padding(
-    // Naik bersama keyboard saat mengetik jam.
     padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
     child: ListView(
       shrinkWrap: true,

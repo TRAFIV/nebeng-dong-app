@@ -2,10 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:praktikum_mobile/theme/app_colors.dart';
 
-/// Hierarki teks dengan huruf Plus Jakarta Sans.
-///
-/// Layar baru cukup memakai tiga ukuran: [title] (14), [bodyMedium] (13–14)
-/// dan [caption] (12); ukuran heading untuk judul halaman.
 abstract final class AppTextStyles {
   static const fontFamily = 'PlusJakartaSans';
 
@@ -18,7 +14,6 @@ abstract final class AppTextStyles {
     color: AppColors.textPrimary,
   );
 
-  /// Angka di kotak jam digital (pemilih jam berangkat).
   static const clock = TextStyle(
     fontFamily: fontFamily,
     fontSize: 48,
@@ -37,7 +32,6 @@ abstract final class AppTextStyles {
     color: AppColors.textPrimary,
   );
 
-  /// Judul bagian dan nama penting (mis. "Tempat tujuan").
   static const title = TextStyle(
     fontFamily: fontFamily,
     fontSize: 14,
@@ -70,7 +64,6 @@ abstract final class AppTextStyles {
     color: AppColors.textPrimary,
   );
 
-  /// Keterangan kecil abu-abu (jam, rating, kursi).
   static const caption = TextStyle(
     fontFamily: fontFamily,
     fontSize: 12,
@@ -79,7 +72,6 @@ abstract final class AppTextStyles {
     color: AppColors.textSecondary,
   );
 
-  /// Label kecil huruf besar: DARI / KE.
   static const overline = TextStyle(
     fontFamily: fontFamily,
     fontSize: 11,

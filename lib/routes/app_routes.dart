@@ -82,7 +82,6 @@ abstract final class AppRoutes {
           settings: settings,
         );
       case pesananSaya:
-        // Argumen opsional: Ride untuk langsung membuka AjukanTebengan.
         final args = settings.arguments;
         return MaterialPageRoute<void>(
           builder: (_) =>
@@ -93,7 +92,6 @@ abstract final class AppRoutes {
         final arguments = settings.arguments;
         final trip = _rideTrip(arguments);
         if (trip == null) return null;
-        // Return type Booking? agar Navigator.pop(context, booking) diterima pemanggil.
         return MaterialPageRoute<Booking>(
           builder: (_) => AjukanTebenganScreen(
             ride: trip.ride,
@@ -152,15 +150,12 @@ abstract final class AppRoutes {
     }
   }
 
-  /// Info/Ajukan Tebengan menerima [RideTrip] atau [Ride] tanpa tanggal.
   static RideTrip? _rideTrip(Object? arguments) => switch (arguments) {
     final RideTrip trip => trip,
     final Ride ride => RideTrip(ride: ride),
     _ => null,
   };
 
-  /// `Never` cocok dengan `Route<T?>` apa pun, sehingga 404 tetap tampil saat
-  /// pemanggil memakai `pushNamed<T>` bertipe. Hasil baliknya selalu `null`.
   static Route<dynamic> onUnknownRoute(RouteSettings settings) {
     return MaterialPageRoute<Never>(
       builder: (_) => NotFoundScreen(routeName: settings.name),

@@ -5,7 +5,6 @@ import 'package:praktikum_mobile/theme/app_colors.dart';
 import 'package:praktikum_mobile/theme/app_spacing.dart';
 import 'package:praktikum_mobile/theme/app_text_styles.dart';
 
-/// ThemeData aplikasi yang dibangun dari design token Figma (tema terang).
 abstract final class AppTheme {
   static ThemeData get light {
     const inputBorder = OutlineInputBorder(
@@ -30,7 +29,6 @@ abstract final class AppTheme {
         onTertiary: AppColors.onAccentWarm,
       ),
       scaffoldBackgroundColor: AppColors.background,
-      // Halaman lanjutan masuk dari kanan; geser dari tepi kiri untuk kembali.
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
           TargetPlatform.android: CupertinoPageTransitionsBuilder(),

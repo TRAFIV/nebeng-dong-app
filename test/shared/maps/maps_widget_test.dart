@@ -211,10 +211,7 @@ void main() {
           .onPressed,
       isNull,
     );
-    expect(
-      find.byType(TileLayer),
-      findsNothing,
-    ); // Tidak mengakses server publik.
+    expect(find.byType(TileLayer), findsNothing);
     final map = find.byType(FlutterMap);
     await tester.tapAt(tester.getRect(map).center);
     await tester.pump(const Duration(milliseconds: 350));
@@ -328,7 +325,6 @@ void main() {
         geography: geography,
       );
       final rides = [
-        // Nama berbeda dari pencarian; cocok karena koordinat jalurnya.
         ride(
           'Pengemudi cocok',
           'Nama A',
@@ -339,7 +335,6 @@ void main() {
             route: road,
           ),
         ),
-        // Nama sama persis tetapi tanpa jalur, jadi tidak boleh cocok.
         ride('Tanpa koordinat', 'Air Tawar', 'Unand'),
       ];
       await pumpTestWidget(
@@ -348,11 +343,9 @@ void main() {
           theme: AppTheme.light,
           onGenerateRoute: AppRoutes.onGenerateRoute,
           home: HomeScreen(
-            // New results page uses the active typed router.
             userName: 'Mikail',
             rides: rides,
             loadDelay: Duration.zero,
-            // Tes ini menguji pencocokan jalur, bukan "Berangkat sebentar lagi".
             showUpcoming: false,
           ),
         ),
@@ -443,7 +436,6 @@ void main() {
       await tester.tapAt(visibleMap.center);
       await tester.pump(const Duration(milliseconds: 350));
       await tester.pumpAndSettle();
-      // Scroll the enclosing page, not the embedded map's own pan gesture.
       for (var i = 0; i < 3; i++) {
         final position = tester
             .state<ScrollableState>(find.byType(Scrollable).first)

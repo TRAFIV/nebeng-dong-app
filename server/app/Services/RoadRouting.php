@@ -6,18 +6,8 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
-/**
- * Menghitung jalur jalan mobil dari asal ke tujuan lewat OSRM (layanan rute
- * yang sama dengan aplikasi). Hanya menghitung; tidak ada data aplikasi yang
- * disimpan di layanan itu.
- */
 class RoadRouting
 {
-    /**
-     * @return array{coordinates: list<array{0: float, 1: float}>, distance_m: int, duration_s: int}
-     *
-     * @throws RuntimeException pesan Bahasa Indonesia untuk admin.
-     */
     public function between(float $fromLat, float $fromLng, float $toLat, float $toLng): array
     {
         $url = rtrim((string) config('services.routing.url'), '/')

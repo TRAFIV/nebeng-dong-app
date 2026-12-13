@@ -53,7 +53,6 @@ class MapLocation {
     point: point,
   );
 
-  /// Tempat yang sama dengan pin di [point].
   MapLocation at(GeoPoint point) => MapLocation(
     label: label,
     address: address,
@@ -62,12 +61,8 @@ class MapLocation {
   );
 }
 
-/// Jarak terjauh Dari/Ke dari jalur agar tebengannya muncul di pencarian.
-/// Sejauh ini masih wajar ditempuh jalan kaki ke titik jemput.
 const routeCorridorMeters = 500.0;
 
-/// Sedekat ini dari garis jalur, sebuah tempat dianggap di tepi jalan yang
-/// sama, jadi nama dan alamatnya tetap dipakai setelah pin ditempel ke jalur.
 const roadsideMeters = 50.0;
 
 class RoadRoute {
@@ -88,14 +83,11 @@ class RoadRoute {
   final double distanceMeters;
   final double durationSeconds;
 
-  /// Panjang garis jalur (meter), dipakai menghitung posisi sepanjang jalur.
   late final double _length = [
     for (var i = 0; i < points.length - 1; i++)
       points[i].distanceTo(points[i + 1]),
   ].fold(0, (total, part) => total + part);
 
-  /// Bagian jalur yang paling dekat dengan [target]: jaraknya (meter) dan
-  /// letaknya di sepanjang jalur (0 = asal, 1 = tujuan).
   ({double meters, double fraction}) nearestTo(GeoPoint target) {
     const scale = 6371000 * math.pi / 180;
     final lonScale = scale * math.cos(target.latitude * math.pi / 180);
@@ -123,8 +115,6 @@ class RoadRoute {
       }
       along += length;
     }
-    // Bidang datar hanya teliti untuk jarak dekat; sejauh ini cukup ke titik
-    // jalur terdekat di permukaan bumi.
     if (nearest > 50000) {
       nearest = points.map(target.distanceTo).reduce(math.min);
     }
@@ -136,7 +126,6 @@ class RoadRoute {
 
   double distanceTo(GeoPoint target) => nearestTo(target).meters;
 
-  /// Titik di sepanjang jalur; 0 = asal, 1 = tujuan.
   GeoPoint pointAt(double fraction) {
     var remaining = fraction.clamp(0.0, 1.0) * _length;
     for (var i = 0; i < points.length - 1; i++) {
@@ -155,13 +144,10 @@ class RoadRoute {
     return points.last;
   }
 
-  /// Titik di jalur yang paling dekat dari [target]; titik jemput selalu di sini
-  /// supaya pengemudi tidak perlu keluar dari jalannya.
   GeoPoint closestPointTo(GeoPoint target) =>
       pointAt(nearestTo(target).fraction);
 }
 
-/// Lokasi dan geometry satu paket, supaya nama baru tidak memakai jalur lama.
 class RideGeography {
   const RideGeography({
     required this.origin,

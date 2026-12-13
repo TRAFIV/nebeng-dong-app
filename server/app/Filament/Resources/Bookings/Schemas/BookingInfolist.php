@@ -8,11 +8,6 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 
-/**
- * Detail pesanan untuk admin, hanya-baca. Status berubah lewat tombol
- * "Terima" / "Tolak" supaya cek kuota dan notifikasi selalu berjalan;
- * perjalanan dan ongkosnya tersambung sendiri (BookingTripRecords).
- */
 class BookingInfolist
 {
     public static function configure(Schema $schema): Schema

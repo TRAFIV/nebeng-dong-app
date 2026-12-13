@@ -30,7 +30,6 @@ class RatingHistoryViewModel extends ViewModel {
     publish();
   }
 
-  // Return to Semua so the just-saved stars stay visible on the same trip card.
   void showSavedResult() => filter(false);
 
   Future<void> load() async {

@@ -14,16 +14,13 @@ class EditCostShare extends EditRecord
 
     protected ?int $farePerPersonBeforeSave = null;
 
-    /** Dicatat sebelum disimpan: sesudah save(), getOriginal() Eloquent sudah ikut berubah. */
     protected function beforeSave(): void
     {
         $this->farePerPersonBeforeSave = $this->getRecord()->fare_per_person;
     }
 
-    /** Ongkos baru diatur/diubah admin: kabari penumpang, kecuali dikosongkan atau tidak berubah. */
     protected function afterSave(): void
     {
-        /** @var CostShare $share */
         $share = $this->getRecord();
         $fare = $share->fare_per_person;
         if ($fare === null || $fare === $this->farePerPersonBeforeSave || $share->user === null) {
@@ -43,7 +40,6 @@ class EditCostShare extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            // Ongkos dari pesanan hilang sendiri kalau pesanannya dibatalkan.
             DeleteAction::make()->visible(fn (CostShare $record) => $record->booking_id === null),
         ];
     }

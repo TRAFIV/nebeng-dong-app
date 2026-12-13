@@ -16,7 +16,6 @@ class OverviewStatsWidget extends StatsOverviewWidget
 {
     protected static ?int $sort = 2;
 
-    // Langsung tampil, tanpa kerangka loading: datanya kecil.
     protected static bool $isLazy = false;
 
     protected ?string $heading = 'Ringkasan';

@@ -7,7 +7,6 @@ use App\Models\Ride;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
-/** @extends Factory<CostShare> Ongkos contoh Khatib Sulaiman → Unand. */
 class CostShareFactory extends Factory
 {
     public function definition(): array
@@ -29,7 +28,6 @@ class CostShareFactory extends Factory
         ];
     }
 
-    /** Perjalanan sudah selesai, kemarin. */
     public function completed(): static
     {
         return $this->state([
@@ -38,7 +36,6 @@ class CostShareFactory extends Factory
         ]);
     }
 
-    /** Sudah dilaporkan "Sudah bayar", menunggu konfirmasi admin. */
     public function awaitingConfirmation(): static
     {
         return $this->completed()->state([
@@ -47,7 +44,6 @@ class CostShareFactory extends Factory
         ]);
     }
 
-    /** Sudah dikonfirmasi admin — contoh hasil keputusan backend. */
     public function confirmed(): static
     {
         return $this->awaitingConfirmation()->state([
@@ -56,7 +52,6 @@ class CostShareFactory extends Factory
         ]);
     }
 
-    /** Ongkos belum diatur penyedia; tidak boleh dianggap gratis. */
     public function fareUnset(): static
     {
         return $this->state(['fare_per_person' => null]);

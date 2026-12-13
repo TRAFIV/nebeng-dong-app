@@ -20,7 +20,6 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\Support\FakePushSender;
 use Tests\TestCase;
 
-/** Admin membuat ongkos dan mengonfirmasi pembayaran (pemicu Modul 3). */
 class CostShareAdminTest extends TestCase
 {
     use RefreshDatabase;
@@ -156,7 +155,6 @@ class CostShareAdminTest extends TestCase
         Device::create(['user_id' => $share->user_id, 'token' => 'hp-a']);
 
         Livewire::test(ListCostShares::class)->callTableAction('markCompleted', $share);
-        // Ditekan lagi (mis. dua tab admin) tidak membuat perjalanan atau notifikasi ganda.
         app(CompleteCostShareTrip::class)->handle(auth()->user(), $share->fresh());
 
         $trip = Trip::sole();
@@ -176,7 +174,6 @@ class CostShareAdminTest extends TestCase
         $future = CostShare::factory()->for(Ride::factory())->create(['trip_date' => today()->addDay()]);
 
         Livewire::test(ListCostShares::class)->assertTableActionDisabled('markCompleted', $future);
-        // Dipaksa lewat jalan lain pun tetap ditolak server.
         try {
             app(CompleteCostShareTrip::class)->handle(auth()->user(), $future);
             $this->fail('Perjalanan yang belum tiba harus ditolak.');

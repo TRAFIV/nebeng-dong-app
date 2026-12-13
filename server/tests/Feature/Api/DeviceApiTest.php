@@ -8,7 +8,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
-/** Pendaftaran HP untuk notifikasi (POST/DELETE /devices). */
 class DeviceApiTest extends TestCase
 {
     use RefreshDatabase;
@@ -37,7 +36,6 @@ class DeviceApiTest extends TestCase
         $this->postJson('/api/v1/devices', ['fcm_token' => 'hp-bersama'])->assertNoContent();
 
         $this->assertSame($second->id, Device::sole()->user_id);
-        // Akun lain tidak bisa melepas token milik akun ini.
         Sanctum::actingAs($first);
         $this->deleteJson('/api/v1/devices', ['fcm_token' => 'hp-bersama'])->assertNoContent();
         $this->assertSame(1, Device::count());

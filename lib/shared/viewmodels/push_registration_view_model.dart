@@ -5,12 +5,6 @@ import 'package:praktikum_mobile/core/push/device_repository.dart';
 import 'package:praktikum_mobile/core/push/push_client.dart';
 import 'package:praktikum_mobile/core/view_model.dart';
 
-/// Menyambungkan notifikasi HP dengan akun yang sedang masuk.
-///
-/// [start] dipanggil setelah masuk: minta izin, kirim token ke server, dan
-/// dengarkan notifikasi yang diketuk. [stop] dipanggil sebelum Keluar agar HP
-/// ini tidak lagi menerima notifikasi akun tersebut. Notifikasi yang diketuk
-/// disimpan sebagai [pendingMessage] sampai View mengambilnya.
 class PushRegistrationViewModel extends ViewModel {
   PushRegistrationViewModel({
     required this.client,
@@ -21,7 +15,6 @@ class PushRegistrationViewModel extends ViewModel {
   final PushClient client;
   final DeviceRepository devices;
 
-  /// Dipanggil saat notifikasi masuk selagi aplikasi terbuka.
   final VoidCallback? onReceived;
   final List<StreamSubscription<Object?>> _subscriptions = [];
 
@@ -30,16 +23,12 @@ class PushRegistrationViewModel extends ViewModel {
   PushMessage? _pendingMessage;
   String? _error;
 
-  /// Token yang sudah terdaftar di server; `null` bila belum/ditolak.
   String? get registeredToken => _token;
 
-  /// Pesan gagal terakhir (untuk diagnosis); notifikasi bukan fitur wajib
-  /// sehingga kegagalan tidak menghalangi penumpang memakai aplikasi.
   String? get error => _error;
 
   PushMessage? get pendingMessage => _pendingMessage;
 
-  /// Ambil notifikasi yang diketuk, sekali pakai.
   PushMessage? takePendingMessage() {
     final message = _pendingMessage;
     _pendingMessage = null;
@@ -77,8 +66,6 @@ class PushRegistrationViewModel extends ViewModel {
     }
   }
 
-  /// Lepas token dari akun ini. Tetap lanjut bila server tak terjangkau,
-  /// karena token HP juga dihapus sehingga tidak bisa dipakai lagi.
   Future<void> stop() async {
     _cancelSubscriptions();
     final token = _token;
@@ -109,7 +96,6 @@ class PushRegistrationViewModel extends ViewModel {
     publish();
   }
 
-  /// Berhenti mendengarkan seketika; tidak perlu menunggu pembatalan selesai.
   void _cancelSubscriptions() {
     for (final subscription in _subscriptions) {
       unawaited(subscription.cancel());

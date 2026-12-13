@@ -13,12 +13,8 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 
-/**
- * Modul 2 (Taris). Kontrak: docs/api/kontrak-api.md bagian 4.2.
- */
 class BookingController extends Controller
 {
-    /** GET /api/v1/bookings — daftar pesanan milik penumpang yang masuk, terbaru dulu. */
     public function index(Request $request): AnonymousResourceCollection
     {
         $bookings = Booking::query()
@@ -31,7 +27,6 @@ class BookingController extends Controller
         return BookingResource::collection($bookings);
     }
 
-    /** GET /api/v1/bookings/{booking} — detail satu pesanan milik sendiri. */
     public function show(Request $request, Booking $booking): BookingResource
     {
         abort_if($booking->user_id !== $request->user()->id, 403);
@@ -39,10 +34,6 @@ class BookingController extends Controller
         return new BookingResource($booking->load(['ride', 'trip.rating']));
     }
 
-    /**
-     * POST /api/v1/bookings — mengajukan permintaan tebengan baru dengan status
-     * awal `waiting` (belum mengurangi kuota kursi sampai diterima admin).
-     */
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
@@ -75,7 +66,6 @@ class BookingController extends Controller
             'note.max' => 'Catatan maksimal 200 karakter.',
         ]);
 
-        /** @var Ride $ride */
         $ride = Ride::with('driver')->findOrFail($validated['ride_id']);
         if (! $ride->is_active) {
             throw ValidationException::withMessages([
@@ -165,7 +155,6 @@ class BookingController extends Controller
             ->setStatusCode(201);
     }
 
-    /** POST /api/v1/bookings/{booking}/cancel — penumpang membatalkan pesanan aktif. */
     public function cancel(Request $request, Booking $booking): BookingResource
     {
         abort_if($booking->user_id !== $request->user()->id, 403);

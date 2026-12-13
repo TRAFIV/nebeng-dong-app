@@ -19,10 +19,8 @@ class LocationPickerViewModel extends ViewModel {
 
   final MapService service;
 
-  /// Jalur tebengan; bila ada, pin selalu ditempel ke jalur ini.
   final RoadRoute? route;
 
-  /// Tempat penumpang ("Dari" saat mencari), untuk menghitung jalan kakinya.
   final GeoPoint? walkFrom;
   Timer? _reverseDebounce;
   int _generation = 0;
@@ -38,17 +36,14 @@ class LocationPickerViewModel extends ViewModel {
   bool get resolving => _resolving;
   String? get addressError => _addressError;
 
-  /// Jarak (meter) dari titik yang dipilih ke pin yang ditempel di jalur.
   double _snapMeters = 0;
 
-  /// Penjelasan bila pin dipindahkan ke jalur, bukan di titik yang dipilih.
   String? get snapNote => _snapMeters < _noticeableMeters
       ? null
       : 'Pin dipindah ke jalur tebengan, ± ${formatDistance(_snapMeters)} '
             'dari titik pilihanmu.';
   static const _noticeableMeters = 20.0;
 
-  /// Jauhnya pin dari tempat penumpang; `null` bila tempatnya tidak diketahui.
   String? get walkNote {
     final from = walkFrom;
     final pin = _selected?.point;
@@ -59,7 +54,6 @@ class LocationPickerViewModel extends ViewModel {
         : 'Titik jemput ± ${formatDistance(meters)} dari tempatmu (garis lurus).';
   }
 
-  /// Dengan [route], pin hanya bisa berada di jalan yang dilewati tebengan.
   GeoPoint _snap(GeoPoint point) {
     final snapped = route?.closestPointTo(point) ?? point;
     _snapMeters = point.distanceTo(snapped);
@@ -120,8 +114,6 @@ class LocationPickerViewModel extends ViewModel {
   }
 
   void selectPlace(MapLocation place) {
-    // Alamat tempat yang agak jauh bukan alamat titik jemputnya, jadi alamat
-    // pinnya dicari sendiri.
     if (route != null && route!.distanceTo(place.point) > roadsideMeters) {
       _labelEdited = false;
       return placePin(place.point);

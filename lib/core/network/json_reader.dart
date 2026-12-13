@@ -1,10 +1,7 @@
 import 'package:praktikum_mobile/core/network/api_exception.dart';
 
-/// Objek JSON dari server.
 typedef JsonMap = Map<String, Object?>;
 
-/// Pembaca kolom JSON yang tegas: kolom hilang atau bertipe salah langsung
-/// melempar [FormatException] dengan nama kolomnya, bukan error acak di layar.
 extension JsonRead on JsonMap {
   T read<T>(String key) {
     final value = this[key];
@@ -14,7 +11,6 @@ extension JsonRead on JsonMap {
 
   T? readOrNull<T>(String key) => this[key] == null ? null : read<T>(key);
 
-  /// JSON tidak membedakan 5 dan 5.0, jadi angka pecahan dibaca dari num.
   double readDouble(String key) => read<num>(key).toDouble();
 
   JsonMap readMap(String key) => read<JsonMap>(key);
@@ -33,9 +29,6 @@ List<JsonMap> asJsonMapList(Object? value) {
   throw FormatException('Harus daftar JSON, didapat $value');
 }
 
-/// Mengubah jawaban server menjadi model. Kesalahan bentuk data menjadi
-/// [ApiException] jenis [ApiErrorKind.invalidResponse], sehingga ViewModel
-/// cukup menangani satu jenis error.
 T parseResponse<T>(Object? json, T Function(Object? json) parse) {
   try {
     return parse(json);

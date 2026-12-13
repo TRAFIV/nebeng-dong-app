@@ -14,7 +14,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-/** Beranda, tema, dan form pengemudi panel admin. */
 class AdminDashboardTest extends TestCase
 {
     use RefreshDatabase;

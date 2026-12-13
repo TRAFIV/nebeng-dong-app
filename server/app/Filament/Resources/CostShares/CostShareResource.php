@@ -28,7 +28,6 @@ class CostShareResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'Keuangan';
 
-    /** Angka di menu: pembayaran yang menunggu konfirmasi admin. */
     public static function getNavigationBadge(): ?string
     {
         $count = CostShare::where('payment_status', CostShare::PAYMENT_AWAITING_CONFIRMATION)->count();
@@ -59,7 +58,6 @@ class CostShareResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
         ];
     }
 

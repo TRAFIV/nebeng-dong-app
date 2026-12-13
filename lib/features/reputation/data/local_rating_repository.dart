@@ -83,7 +83,6 @@ class LocalRatingRepository implements RatingRepository {
         'Rating sedang disimpan. Tunggu sebentar, ya.',
       );
     }
-    // Only repository-owned trip data can determine local eligibility.
     final matches = _trips.where((item) => item.id == trip.id);
     if (matches.length != 1 ||
         matches.single.passengerId != userId ||
@@ -127,7 +126,6 @@ class LocalRatingRepository implements RatingRepository {
       await storage.write(
         jsonEncode(updated.values.map((r) => r.toJson()).toList()),
       );
-      // State baru diterapkan setelah penyimpanan benar-benar berhasil.
       _ratings = updated;
       return rating;
     } finally {

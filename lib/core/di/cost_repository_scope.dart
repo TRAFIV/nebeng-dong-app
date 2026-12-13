@@ -4,12 +4,6 @@ import 'package:praktikum_mobile/features/costs/data/cost_repository.dart';
 import 'package:praktikum_mobile/features/costs/data/local_cost_repository.dart';
 import 'package:praktikum_mobile/features/costs/data/remote_cost_repository.dart';
 
-/// Satu repository ongkos per sesi aplikasi, supaya deklarasi "Sudah bayar"
-/// terlihat sama di Riwayat dan Rincian.
-///
-/// Owns only repositories created here; injected instances belong to callers.
-/// Tanpa repository suntikan: pakai server bila [ApiClientScope] berisi klien
-/// (`API_BASE_URL` diisi), selain itu data latihan lokal.
 class CostRepositoryProvider extends StatefulWidget {
   const CostRepositoryProvider({
     super.key,

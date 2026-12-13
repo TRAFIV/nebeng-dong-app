@@ -9,8 +9,6 @@ import 'package:praktikum_mobile/theme/app_colors.dart';
 import 'package:praktikum_mobile/theme/app_spacing.dart';
 import 'package:praktikum_mobile/theme/app_text_styles.dart';
 
-/// Membuka Filter sebagai lembar dari bawah di atas Hasil.
-/// Mengembalikan filter baru, atau `null` bila ditutup tanpa diterapkan.
 Future<RideFilter?> showRideFilterSheet(
   BuildContext context,
   RideFilter initialFilter,
@@ -23,8 +21,6 @@ Future<RideFilter?> showRideFilterSheet(
   builder: (_) => RideFilterSheet(initialFilter: initialFilter),
 );
 
-/// Isi Filter: kendaraan, minimal kursi dan batas ongkos. Jam dipilih di Cari
-/// (±15 menit), jadi tidak diulang di sini.
 class RideFilterSheet extends StatefulWidget {
   const RideFilterSheet({super.key, this.initialFilter = const RideFilter()});
   final RideFilter initialFilter;
@@ -103,7 +99,6 @@ class _RideFilterSheetState extends State<RideFilterSheet> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _viewModel,
     builder: (context, _) => Padding(
-      // Naik bersama keyboard saat mengetik ongkos.
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: Form(
         key: _formKey,

@@ -8,17 +8,12 @@ import 'package:praktikum_mobile/shared/models/ride.dart';
 
 enum UpcomingStatus { loading, success, error }
 
-/// Satu tebengan yang akan cabut, dengan sisa waktunya.
 class UpcomingRide {
   const UpcomingRide(this.ride, this.minutesUntil);
   final Ride ride;
   final int minutesUntil;
 }
 
-/// "Berangkat sebentar lagi" di Cari: tebengan hari ini yang belum cabut.
-///
-/// Terpisah dari HomeViewModel agar form Cari tidak pernah menunggu data
-/// rute. Sisa kursinya dihitung server untuk hari ini.
 class UpcomingRidesViewModel extends ViewModel {
   UpcomingRidesViewModel({
     required this.repository,
@@ -37,7 +32,6 @@ class UpcomingRidesViewModel extends ViewModel {
   UpcomingStatus get status => _status;
   List<UpcomingRide> get rides => List.unmodifiable(_rides);
 
-  /// Muat sekali saat bagiannya pertama kali tampil.
   void ensureLoaded() {
     if (_generation == 0) load();
   }
@@ -45,7 +39,6 @@ class UpcomingRidesViewModel extends ViewModel {
   Future<void> load() async {
     if (isDisposed) return;
     final generation = ++_generation;
-    // Status awal sudah loading: tanpa publish, aman dipanggil saat build.
     if (_status != UpcomingStatus.loading) {
       _status = UpcomingStatus.loading;
       publish();
@@ -63,7 +56,6 @@ class UpcomingRidesViewModel extends ViewModel {
     publish();
   }
 
-  /// Tebengan yang belum penuh dan cabut setelah [now], urut paling dekat.
   @visibleForTesting
   static List<UpcomingRide> upcomingFrom(
     Iterable<Ride> rides,

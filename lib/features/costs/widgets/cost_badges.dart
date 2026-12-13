@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:praktikum_mobile/features/costs/models/cost_share.dart';
 import 'package:praktikum_mobile/shared/widgets/status_badge.dart';
 
-/// Badge status pembayaran memakai komponen `Badge` bersama.
 class PaymentStatusBadge extends StatelessWidget {
   const PaymentStatusBadge({super.key, required this.status});
 
@@ -23,7 +22,6 @@ class PaymentStatusBadge extends StatelessWidget {
   }
 }
 
-/// Badge tahap ongkos: estimasi, final, atau belum diatur.
 class FareStageBadge extends StatelessWidget {
   const FareStageBadge({super.key, required this.stage});
 

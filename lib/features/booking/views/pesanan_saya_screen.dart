@@ -18,17 +18,11 @@ import 'package:praktikum_mobile/theme/app_colors.dart';
 import 'package:praktikum_mobile/theme/app_spacing.dart';
 import 'package:praktikum_mobile/theme/app_text_styles.dart';
 
-/// Layar Pesanan Saya: daftar pesanan aktif dan riwayat pesanan (FR-05, FR-07).
-///
-/// Dapat menerima [initialRide] sebagai argumen untuk langsung membuka form
-/// Ajukan Tebengan setelah frame pertama dirender.
 class PesananSayaScreen extends StatefulWidget {
   const PesananSayaScreen({super.key, this.repository, this.initialRide});
 
   final BookingRepository? repository;
 
-  /// Tebengan yang ingin diajukan. Jika ada, layar langsung membuka
-  /// AjukanTebengan saat pertama kali dimuat.
   final Ride? initialRide;
 
   @override
@@ -195,7 +189,6 @@ class _PesananSayaScreenState extends State<PesananSayaScreen> {
           ],
           const SizedBox(height: AppSpacing.lg),
 
-          // Section 1: Pesanan Aktif
           const SectionHeader(title: 'Pesanan Aktif'),
           const SizedBox(height: AppSpacing.sm),
           if (!_viewModel.hasActiveBookings)
@@ -220,7 +213,6 @@ class _PesananSayaScreenState extends State<PesananSayaScreen> {
 
           const SizedBox(height: AppSpacing.md),
 
-          // Section 2: Riwayat Pesanan
           const SectionHeader(title: 'Riwayat Pesanan'),
           const SizedBox(height: AppSpacing.sm),
           if (!_viewModel.hasPastBookings)

@@ -12,14 +12,12 @@ import 'package:praktikum_mobile/theme/app_theme.dart';
 
 import '../../support/map_test_support.dart';
 
-/// Titik jemput selalu di jalan yang dilewati tebengan, bukan di mana saja.
 void main() {
   final ride = demoRides.first;
   final route = ride.geography!.route;
   final start = route.points.first;
   final middle = route.points[route.points.length ~/ 2];
 
-  /// Titik [meters] di utara [from].
   GeoPoint north(GeoPoint from, double meters) =>
       GeoPoint(from.latitude + meters / 111195, from.longitude);
   MapLocation place(GeoPoint point) =>
@@ -41,23 +39,19 @@ void main() {
       viewModel.placePin(target);
       expect(route.distanceTo(viewModel.selected!.point), lessThan(1));
     }
-    // Geseran kecil tidak perlu dijelaskan, yang jauh disebut jaraknya.
     expect(viewModel.snapNote, isNull);
     viewModel.placePin(north(start, 320));
     expect(viewModel.snapNote, contains('Pin dipindah ke jalur tebengan, ± '));
 
-    // Tempat di tepi jalan: nama dan alamatnya tetap dipakai.
     viewModel.selectPlace(place(north(middle, 15)));
     expect(viewModel.confirm()?.label, 'Halte');
     expect(route.distanceTo(viewModel.confirm()!.point), lessThan(1));
 
-    // Tempat yang jauh: alamat titik jemputnya dicari sendiri.
     viewModel.selectPlace(place(paris));
     expect(viewModel.address, isEmpty);
     expect(viewModel.resolving, isTrue);
     expect(route.distanceTo(viewModel.selected!.point), lessThan(1));
 
-    // Pemilih Dari/Ke di Cari tidak punya jalur, jadi tetap bebas.
     final free = LocationPickerViewModel(service: FakeMapService());
     addTearDown(free.dispose);
     free.selectPlace(place(paris));
@@ -94,7 +88,6 @@ void main() {
     expect(form(place(north(start, 320))).hasPickupPin, isFalse);
     expect(form(place(paris)).hasPickupPin, isFalse);
 
-    // Mengetik saja tidak cukup: letaknya tidak bisa dicek.
     final typed = form(null);
     expect(
       typed.validatePickup('Depan halte'),
@@ -117,7 +110,6 @@ void main() {
       home.point.distanceTo(suggestion),
       closeTo(route.distanceTo(home.point), 2),
     );
-    // Tanpa lokasi penumpang, mulai dari asal tebengan.
     expect(form(null).suggestedPickup, ride.geography!.origin);
     expect(
       form(null).pickupHint,
@@ -154,7 +146,6 @@ void main() {
       find.byType(OpenStreetMapView),
     );
     expect(route.distanceTo(moved.selected!), lessThan(1));
-    // Peta ikut ke pin, meski jalurnya tadi di luar layar.
     expect(
       moved.controller!.camera.visibleBounds.contains(
         mapLatLng(moved.selected!),

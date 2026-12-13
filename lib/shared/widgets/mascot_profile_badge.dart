@@ -7,11 +7,6 @@ import 'package:praktikum_mobile/shared/widgets/user_avatar.dart';
 import 'package:praktikum_mobile/theme/app_colors.dart';
 import 'package:praktikum_mobile/theme/app_motion.dart';
 
-/// Lencana kanan atas Cari: Si Titik di depan, avatar profil di belakang.
-///
-/// Tiap [cycle] berputar seperti koin memperlihatkan avatar sebentar, lalu
-/// kembali ke Si Titik. Diam di sisi Si Titik bila gerak berulang dimatikan
-/// ([AppMotion.ambientOf]). Ketuk untuk membuka profil bila [onTap] ada.
 class MascotProfileBadge extends StatefulWidget {
   const MascotProfileBadge({
     super.key,
@@ -37,8 +32,6 @@ class _MascotProfileBadgeState extends State<MascotProfileBadge>
     duration: widget.cycle,
   );
 
-  // Bagian siklus 8 detik: depan ±5 detik, putar 0,6 detik, belakang ±2
-  // detik, putar balik 0,6 detik.
   static const _flipOutStart = 0.6;
   static const _flipOutEnd = 0.675;
   static const _flipBackStart = 0.9;
@@ -62,7 +55,6 @@ class _MascotProfileBadgeState extends State<MascotProfileBadge>
     super.dispose();
   }
 
-  /// Sudut putar (0 = Si Titik menghadap depan, π = avatar menghadap depan).
   double _angle(double t) {
     double eased(double from, double to) =>
         Curves.easeInOutBack.transform(((t - from) / (to - from)).clamp(0, 1));
@@ -88,7 +80,6 @@ class _MascotProfileBadgeState extends State<MascotProfileBadge>
             ..setEntry(3, 2, 0.0015)
             ..rotateY(angle),
           child: showBack
-              // Diputar balik sekali lagi agar huruf tidak terbalik.
               ? Transform(
                   alignment: Alignment.center,
                   transform: Matrix4.rotationY(math.pi),

@@ -354,7 +354,6 @@ class _RideResultsScreenState extends State<RideResultsScreen> {
                 _feedback(failed: false)
               else
                 _StaggeredCards(
-                  // Kunci baru tiap urutan/isi berubah: kartu muncul ulang.
                   key: ValueKey(
                     '${_viewModel.sort}-${_viewModel.results.map((r) => r.id).join()}',
                   ),
@@ -441,7 +440,6 @@ class _Meta extends StatelessWidget {
   );
 }
 
-/// Kartu muncul satu per satu dari bawah (sekali jalan).
 class _StaggeredCards extends StatefulWidget {
   const _StaggeredCards({super.key, required this.children});
 

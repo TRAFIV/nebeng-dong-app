@@ -36,7 +36,6 @@ class _LoginScreenState extends State<LoginScreen> {
       repository:
           AuthRepositoryScope.maybeOf(context) ?? const LocalAuthRepository(),
     );
-    // Token tersimpan masih berlaku: langsung masuk tanpa mengetik lagi.
     WidgetsBinding.instance.addPostFrameCallback((_) => _restore());
   }
 
@@ -63,7 +62,6 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _devLogin() async {
-    // Compile-time guard: never enable this shortcut in profile/release.
     if (!kDebugMode) return;
     final user = await _vm.devLogin();
     if (mounted && user != null) _enterHome(user);
@@ -191,7 +189,6 @@ class _LoginHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        // Simbol logo "ND" putih di kotak brand, sama dengan ikon aplikasi.
         Container(
           width: 64,
           height: 64,

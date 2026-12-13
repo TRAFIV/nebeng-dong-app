@@ -43,7 +43,6 @@ class AdminPanelProvider extends PanelProvider
             ->colors([
                 'primary' => self::brandPalette(),
             ])
-            // Tema terang saja, sama dengan aplikasi.
             ->darkMode(false)
             ->globalSearch(false)
             ->sidebarCollapsibleOnDesktop()
@@ -64,7 +63,6 @@ class AdminPanelProvider extends PanelProvider
                     .'<link rel="stylesheet" href="'.asset('nebeng-admin/admin.css').'">'
                 ),
             )
-            // Leaflet dimuat sebelum Alpine agar peta di form langsung bisa dibuat.
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
                 fn () => new HtmlString(
@@ -92,15 +90,8 @@ class AdminPanelProvider extends PanelProvider
             ]);
     }
 
-    /**
-     * Oranye logo (#E9461D) sebagai 500. Tombol memakai 600 yang sedikit lebih
-     * gelap (#C73A13) supaya teks putih terbaca (kontras 5,2:1, WCAG AA).
-     *
-     * @return array<int, string>
-     */
     public static function brandPalette(): array
     {
-        // array_replace, bukan spread: spread menomori ulang kunci 50, 100, ….
         return array_replace(Color::hex('#E9461D'), [
             500 => Color::convertToOklch('#E9461D'),
             600 => Color::convertToOklch('#C73A13'),

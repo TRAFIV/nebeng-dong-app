@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:praktikum_mobile/shared/maps/services/open_map_service.dart';
 
-/// Satu client/cache/antrian per sesi aplikasi. Test dapat menyuntikkan fake.
 class MapServiceProvider extends StatefulWidget {
   const MapServiceProvider({
     super.key,

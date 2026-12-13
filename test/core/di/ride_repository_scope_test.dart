@@ -21,14 +21,12 @@ class TrackingRepository extends LocalRideRepository {
   }
 }
 
-/// Tekan Cari, ambil repository yang diteruskan Home ke Hasil, lalu kembali.
 Future<RideRepository?> searchRepository(WidgetTester tester) async {
   await tester.tap(find.text('Cariin Tebengan!'));
   await tester.pumpAndSettle();
   final repository = tester
       .widget<RideResultsScreen>(find.byType(RideResultsScreen))
       .repository;
-  // Bukan pageBack(): tooltip-nya "Kembali" di aplikasi berbahasa Indonesia.
   await tester.tap(find.byType(BackButton));
   await tester.pumpAndSettle();
   return repository;

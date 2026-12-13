@@ -4,8 +4,6 @@ import 'package:praktikum_mobile/theme/app_colors.dart';
 import 'package:praktikum_mobile/theme/app_spacing.dart';
 import 'package:praktikum_mobile/theme/app_text_styles.dart';
 
-/// Kotak info dua baris: label di atas, nilai di bawah
-/// (komponen Figma `Info Tile`).
 class InfoTile extends StatelessWidget {
   const InfoTile({
     super.key,
@@ -18,7 +16,6 @@ class InfoTile extends StatelessWidget {
   final String label;
   final String value;
 
-  /// Kotak hijau untuk info yang bersifat positif, misalnya sisa kursi.
   final bool positive;
   final IconData? icon;
 

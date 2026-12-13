@@ -6,10 +6,6 @@ use App\Models\Booking;
 use App\Services\PushNotifier;
 use Illuminate\Console\Command;
 
-/**
- * Mengirim notifikasi pengingat berangkat ke penumpang untuk pesanan diterima
- * yang akan cabut dalam 30 menit ke depan (Modul 2 — Taris).
- */
 class RemindBookingsCommand extends Command
 {
     protected $signature = 'bookings:remind';
@@ -38,7 +34,6 @@ class RemindBookingsCommand extends Command
                 continue;
             }
 
-            // Klaim atomik supaya jadwal yang berjalan bersamaan tidak mengirim dua kali.
             $claimed = Booking::query()
                 ->whereKey($booking->id)
                 ->whereNull('reminded_at')
@@ -48,7 +43,6 @@ class RemindBookingsCommand extends Command
                 continue;
             }
 
-            // Pesanan bisa saja baru diterima beberapa menit sebelum berangkat.
             $minutes = max(1, (int) ceil($now->diffInSeconds($departureAt) / 60));
             if ($booking->user !== null) {
                 $notifier->send(

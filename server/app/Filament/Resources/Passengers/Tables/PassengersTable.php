@@ -73,7 +73,6 @@ class PassengersTable
                     ->action(function (User $record, array $data): void {
                         DB::transaction(function () use ($record, $data): void {
                             $record->update(['password' => $data['password']]);
-                            // Sesi lama tidak boleh tetap terbuka dengan kata sandi lama.
                             $record->tokens()->delete();
                         });
                         Notification::make()

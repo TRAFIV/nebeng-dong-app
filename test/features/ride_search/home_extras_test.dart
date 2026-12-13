@@ -30,7 +30,6 @@ void main() {
         demoRides,
         DateTime(2026, 11, 24, 7, 35),
       );
-      // Taris 07.30 sudah lewat, Shiddiq 08.00 penuh.
       expect(upcoming.map((u) => u.ride.driverName), [
         'Duha Alul Bariq',
         'Pengemudi contoh',

@@ -4,12 +4,6 @@ import 'package:praktikum_mobile/features/ride_search/data/ride_json.dart';
 import 'package:praktikum_mobile/features/ride_search/data/ride_repository.dart';
 import 'package:praktikum_mobile/shared/models/ride.dart';
 
-/// Tebengan dari REST API kelompok (`GET /rides`).
-///
-/// Contoh acuan untuk modul lain: repository cukup memanggil [ApiClient] dan
-/// membaca JSON; header, token, batas waktu dan pesan error sudah diurus
-/// ApiClient. Kegagalan dilempar sebagai `ApiException` dan ditampilkan
-/// ViewModel apa adanya.
 class RemoteRideRepository extends RideRepository {
   RemoteRideRepository(this._api);
 
@@ -22,7 +16,6 @@ class RemoteRideRepository extends RideRepository {
   @override
   List<Ride> get rides => _rides;
 
-  /// [simulateError] hanya untuk latihan dengan data lokal dan diabaikan di sini.
   @override
   Future<List<Ride>> fetchRides({
     DateTime? date,

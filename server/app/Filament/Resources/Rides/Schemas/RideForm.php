@@ -29,12 +29,6 @@ use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Carbon;
 use RuntimeException;
 
-/**
- * Form "Posting Rute" admin atas nama pengemudi (Modul 1).
- *
- * Bagian yang sama dipakai dua cara: wizard 4 langkah saat membuat rute
- * ({@see steps()}) dan bagian bertumpuk saat mengubah rute ({@see configure()}).
- */
 class RideForm
 {
     public static function configure(Schema $schema): Schema
@@ -64,7 +58,6 @@ class RideForm
             ]);
     }
 
-    /** Langkah wizard halaman "Buat rute". */
     public static function steps(): array
     {
         return [
@@ -102,7 +95,6 @@ class RideForm
                 ->searchable()
                 ->preload()
                 ->live()
-                // Ikut kendaraan yang biasa dipakai; bisa diganti di bagian kendaraan.
                 ->afterStateUpdated(function (Get $get, Set $set, mixed $state): void {
                     $vehicle = Driver::find($state)?->vehicle_type;
                     if ($vehicle !== null && $vehicle !== $get('vehicle_type')) {
@@ -152,8 +144,6 @@ class RideForm
                 ->label('Jam cabut')
                 ->seconds(false)
                 ->required()
-                // Disimpan sebagai "07.30" (format kontrak API); form memakai "07:30"
-                // (diubah di EditRide::mutateFormDataBeforeFill sebelum TimePicker membacanya).
                 ->dehydrateStateUsing(fn (?string $state) => $state === null ? null : str_replace(':', '.', substr($state, 0, 5)))
                 ->regex('/^([01]\d|2[0-3]):[0-5]\d(:00)?$/')
                 ->rule(fn (Get $get, ?Ride $record): Closure => function (string $attribute, mixed $value, Closure $fail) use ($get, $record): void {
@@ -162,7 +152,6 @@ class RideForm
                     }
                     $departure = Carbon::parse($get('run_date'))
                         ->setTimeFromTimeString(str_replace('.', ':', substr($value, 0, 5)));
-                    // Tebengan lama yang sudah lewat tetap bisa disunting.
                     $unchanged = $record?->run_date !== null
                         && $departure->equalTo($record->departsAt($record->run_date));
                     if ($departure->isPast() && ! $unchanged) {
@@ -188,16 +177,11 @@ class RideForm
         ];
     }
 
-    /** Tanggal pesanan yang sudah masuk tidak boleh berubah diam-diam. */
     private static function scheduleLocked(?Ride $record): bool
     {
         return $record?->openBookings()->exists() ?? false;
     }
 
-    /**
-     * Dipanggil halaman Buat/Ubah sebelum menyimpan: hanya salah satu jadwal
-     * yang dipakai, jadi yang lain dikosongkan.
-     */
     public static function withSchedule(array $data): array
     {
         $kind = $data['schedule_kind'] ?? null;
@@ -206,12 +190,10 @@ class RideForm
         return match ($kind) {
             Ride::KIND_ONCE => [...$data, 'schedule_days' => null],
             Ride::KIND_WEEKLY => [...$data, 'run_date' => null],
-            // Jadwalnya dikunci: biarkan seperti semula.
             default => $data,
         };
     }
 
-    /** Asal atau tujuan: cari/klik di peta, lalu nama dan koordinat terisi sendiri. */
     private static function placeSection(string $prefix): Section
     {
         $isOrigin = $prefix === 'origin';
@@ -255,7 +237,6 @@ class RideForm
             ]);
     }
 
-    /** Motor selalu 1 kursi; kembali ke mobil berarti kapasitasnya diisi lagi. */
     private static function fitSeats(Set $set, ?string $vehicle): void
     {
         $set('seat_capacity', $vehicle === Driver::VEHICLE_MOTOR ? 1 : null);
@@ -302,7 +283,6 @@ class RideForm
                 ->minValue(0)
                 ->placeholder('Belum ditentukan')
                 ->helperText('Kosongkan kalau ongkosnya belum ditentukan.')
-                // Kolom memakai 0 untuk "belum diatur"; form menampilkannya kosong.
                 ->formatStateUsing(fn ($state) => (int) $state === 0 ? null : $state)
                 ->dehydrateStateUsing(fn ($state) => blank($state) ? 0 : (int) $state),
         ];
@@ -346,7 +326,6 @@ class RideForm
                         ->helperText('Kosongkan supaya dihitung ulang dari asal dan tujuan saat disimpan.')
                         ->rows(3)
                         ->columnSpanFull()
-                        // Kolom disimpan sebagai array; form menampilkannya sebagai teks JSON.
                         ->formatStateUsing(fn ($state) => is_array($state) ? json_encode($state) : $state)
                         ->dehydrateStateUsing(fn (?string $state) => json_decode((string) $state, true))
                         ->rule(fn () => function (string $attribute, mixed $value, Closure $fail): void {
@@ -368,13 +347,6 @@ class RideForm
         ];
     }
 
-    /**
-     * Jalur dari koordinat asal/tujuan di form.
-     *
-     * @return array{coordinates: list<array{0: float, 1: float}>, distance_m: int, duration_s: int}
-     *
-     * @throws RuntimeException
-     */
     public static function routeFrom(Get|array $data): array
     {
         $value = fn (string $key) => is_array($data) ? ($data[$key] ?? null) : $data($key);
@@ -392,10 +364,6 @@ class RideForm
         );
     }
 
-    /**
-     * Dipanggil halaman Buat/Ubah sebelum menyimpan: jalur kosong dihitung
-     * otomatis. Gagal = notifikasi dan penyimpanan dibatalkan.
-     */
     public static function withRoute(array $data): ?array
     {
         if (filled($data['route_coordinates'] ?? null)

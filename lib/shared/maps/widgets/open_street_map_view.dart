@@ -14,7 +14,6 @@ import 'package:praktikum_mobile/core/di/map_service_scope.dart';
 
 LatLng mapLatLng(GeoPoint point) => LatLng(point.latitude, point.longitude);
 
-/// Penanda tambahan di peta, mis. titik jemput atau perkiraan kendaraan.
 class MapMarker {
   const MapMarker({
     required this.point,
@@ -49,14 +48,10 @@ class OpenStreetMapView extends StatefulWidget {
 
   final List<MapMarker> markers;
 
-  /// Tempat penumpang; ditandai dan dihubungkan garis putus-putus berjarak ke
-  /// [selected], supaya terlihat harus jalan ke mana.
   final GeoPoint? walkFrom;
 
-  /// Lebih jauh dari ini, peta tetap dekat di pin supaya jalannya terbaca.
   static const _maxWalkFit = 2000.0;
 
-  /// Garis jalan kaki; `null` bila penumpang sudah di titik jemputnya.
   (GeoPoint, GeoPoint)? get _walk {
     final from = walkFrom;
     final to = selected;
@@ -64,10 +59,8 @@ class OpenStreetMapView extends StatefulWidget {
     return (from, to);
   }
 
-  /// False bila peta ada di halaman yang digulir, agar gulirannya tidak macet.
   final bool interactive;
 
-  /// True: seluruh jalur terlihat. False: dekat di sekitar [center].
   final bool fitRoute;
   @override
   State<OpenStreetMapView> createState() => _OpenStreetMapViewState();
@@ -115,8 +108,6 @@ class _OpenStreetMapViewState extends State<OpenStreetMapView> {
     );
   }
 
-  /// Sumber peta dan jalur wajib disebut (lisensi ODbL); rinciannya dibuka
-  /// dari tulisan kecil di pojok peta agar tidak memakan layar.
   void _showCredits(RideGeography? geography) => showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
@@ -194,8 +185,6 @@ class _OpenStreetMapViewState extends State<OpenStreetMapView> {
                                     mapLatLng(walk.$1),
                                     mapLatLng(walk.$2),
                                   ],
-                                  // Jarak dekat diperbesar supaya pin tidak
-                                  // menutupi tempat penumpang.
                                   maxZoom: 18,
                                   padding: const EdgeInsets.all(
                                     AppSizes.touchTarget,
@@ -372,14 +361,12 @@ class _OpenStreetMapViewState extends State<OpenStreetMapView> {
   }
 }
 
-/// Tulisan kecil di kanan sebuah titik, supaya tidak tertutup pin.
 Marker _sideLabel(GeoPoint point, String text) => Marker(
   point: mapLatLng(point),
   width: 120,
   height: 28,
   alignment: Alignment.centerRight,
   child: ExcludeSemantics(
-    // Isinya juga tertulis di bawah peta atau dibacakan penandanya.
     child: IgnorePointer(
       child: Padding(
         padding: const EdgeInsets.only(left: 20),
@@ -408,7 +395,6 @@ Marker _sideLabel(GeoPoint point, String text) => Marker(
   ),
 );
 
-/// Tulisan "© OpenStreetMap" di pojok peta; area sentuhnya tetap 48.
 class _MapCredit extends StatelessWidget {
   const _MapCredit({required this.onTap});
   final VoidCallback onTap;
@@ -447,8 +433,6 @@ class _MapCredit extends StatelessWidget {
   );
 }
 
-/// Keep one HTTP/cache provider per tile layer, including when a pin moves.
-/// TileLayer disposes the provider; a retry creates a fresh layer/provider.
 class _OsmTiles extends StatefulWidget {
   const _OsmTiles({super.key, required this.onError});
   final VoidCallback onError;

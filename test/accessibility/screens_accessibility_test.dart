@@ -33,11 +33,6 @@ import 'package:praktikum_mobile/theme/app_theme.dart';
 import '../support/app_fonts.dart';
 import '../support/map_test_support.dart';
 
-/// Setiap layar penumpang: tombol minimal 48×48, semua yang bisa diketuk punya
-/// label, kontras teks WCAG AA, dan tidak ada yang meluber saat teks HP
-/// diperbesar. Layar baru cukup ditambahkan ke daftar di bawah.
-///
-/// Screenshot: --dart-define=SAVE_SCREENSHOTS=true (build/ux-audit/).
 void main() {
   for (final scale in [1.0, 1.3, 2.0]) {
     testWidgets('Semua layar mudah dibaca dan disentuh, teks ${scale}x', (
@@ -63,7 +58,6 @@ void main() {
         costShareId: '1',
         tripId: '2',
       );
-      // Jam tes 07.12: yang cabut 07.05 sedang di jalan.
       final ride = demoRides.first;
       final middle = ride
           .geography!
@@ -156,8 +150,6 @@ void main() {
 
         expect(tester.takeException(), isNull, reason: '$name meluber');
 
-        // Layar tinggi: bagian yang biasanya perlu digulir ikut diperiksa dan
-        // tidak ada teks yang setengah tertutup bar bawah.
         tester.view.physicalSize = const Size(360, 2400);
         await tester.pumpAndSettle();
         for (final guideline in [

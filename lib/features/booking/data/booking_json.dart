@@ -3,11 +3,6 @@ import 'package:praktikum_mobile/features/booking/models/booking.dart';
 import 'package:praktikum_mobile/shared/maps/models/map_location.dart';
 import 'package:praktikum_mobile/shared/models/vehicle_kind.dart';
 
-/// Membaca satu pesanan dari JSON server. Bentuknya mengikuti
-/// `docs/api/kontrak-api.md` bagian 4.2 (`GET /bookings`, `POST /bookings`).
-///
-/// Pembaca disimpan di folder data, bukan di model, supaya model tetap bebas
-/// dari detail server dan bisa dipakai data lokal maupun server.
 Booking bookingFromJson(Object? value) {
   final json = asJsonMap(value);
   final driver = json.readMap('driver');
@@ -54,7 +49,6 @@ Booking bookingFromJson(Object? value) {
   );
 }
 
-/// Jalur di `GET /bookings/{id}`; `null` bila server belum mengirimnya.
 RoadRoute? bookingRouteFromJson(Object? value) {
   final route = asJsonMap(value).readOrNull<JsonMap>('route');
   if (route == null) return null;
@@ -68,7 +62,6 @@ RoadRoute? bookingRouteFromJson(Object? value) {
 List<Booking> bookingsFromJson(Object? value) =>
     asJsonMapList(value).map(bookingFromJson).toList();
 
-/// Format tanggal keberangkatan untuk payload `trip_date` (`YYYY-MM-DD`).
 String formatTripDateApi(DateTime date) {
   final year = date.year.toString().padLeft(4, '0');
   final month = date.month.toString().padLeft(2, '0');
@@ -76,7 +69,6 @@ String formatTripDateApi(DateTime date) {
   return '$year-$month-$day';
 }
 
-/// Format ringkas jadwal untuk kartu & detail pesanan, mis. `Sab, 12 Des · 07.30`.
 String formatBookingSchedule(DateTime date, String departureTime) {
   const days = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
   const months = [

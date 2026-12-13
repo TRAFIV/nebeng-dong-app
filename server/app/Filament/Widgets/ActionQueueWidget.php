@@ -10,10 +10,6 @@ use App\Models\CostShare;
 use App\Models\Ride;
 use Filament\Widgets\Widget;
 
-/**
- * Daftar "Perlu ditindak" di Beranda: hanya hal yang menunggu admin, masing-
- * masing dengan tautan ke daftar yang sudah tersaring.
- */
 class ActionQueueWidget extends Widget
 {
     protected string $view = 'filament.admin.widgets.action-queue';
@@ -22,12 +18,8 @@ class ActionQueueWidget extends Widget
 
     protected static ?int $sort = 1;
 
-    // Langsung tampil, tanpa kerangka loading: datanya kecil.
     protected static bool $isLazy = false;
 
-    /**
-     * @return list<array{icon: string, title: string, hint: string, action: string, url: string}>
-     */
     public function items(): array
     {
         $items = [];

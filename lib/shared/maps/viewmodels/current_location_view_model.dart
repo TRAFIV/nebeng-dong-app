@@ -6,8 +6,6 @@ import 'package:praktikum_mobile/shared/maps/services/open_map_service.dart';
 
 enum CurrentLocationStatus { idle, locating, found, unavailable }
 
-/// Mengambil lokasi perangkat sekali lalu mengubahnya menjadi nama tempat,
-/// untuk mengisi "Dari" secara otomatis.
 class CurrentLocationViewModel extends ViewModel {
   CurrentLocationViewModel({required this.device, required this.maps});
 
@@ -18,7 +16,6 @@ class CurrentLocationViewModel extends ViewModel {
   CurrentLocationStatus get status => _status;
   bool get locating => _status == CurrentLocationStatus.locating;
 
-  /// Tempat sekarang, atau `null` bila tidak tersedia.
   Future<MapLocation?> locate() async {
     if (isDisposed || locating) return null;
     _status = CurrentLocationStatus.locating;
@@ -34,7 +31,6 @@ class CurrentLocationViewModel extends ViewModel {
     try {
       place = await maps.reverseGeocode(point);
     } catch (error) {
-      // Tanpa nama jalan, koordinat tetap bisa dipakai untuk mencari.
       debugPrint('Alamat lokasi sekarang tidak didapat: $error');
     }
     if (isDisposed) return null;

@@ -22,7 +22,6 @@ class CompleteTrip
             return $record;
         });
 
-        // Kabari HP penumpang setelah transaksi tersimpan (fondasi notifikasi bersama).
         if ($completed?->passenger !== null) {
             app(PushNotifier::class)->send(
                 $completed->passenger,

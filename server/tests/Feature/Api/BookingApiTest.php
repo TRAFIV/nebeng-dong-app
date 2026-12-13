@@ -9,7 +9,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
-/** Modul 2 (Taris). Kontrak: docs/api/kontrak-api.md bagian 4.2. */
 class BookingApiTest extends TestCase
 {
     use RefreshDatabase;
@@ -24,7 +23,6 @@ class BookingApiTest extends TestCase
         return $user->createToken('test')->plainTextToken;
     }
 
-    /** Membuat rute aktif yang jalan setiap hari (1..7) agar tes tanggal stabil. */
     private function dailyRide(array $overrides = []): Ride
     {
         return Ride::factory()->create(array_merge([
@@ -126,7 +124,6 @@ class BookingApiTest extends TestCase
             ->assertJsonPath('data.decided_at', null)
             ->assertJsonPath('data.cancelled_at', null);
 
-        // Pesanan waiting tidak mengurangi kuota kursi.
         $this->assertSame(2, $ride->seatsLeftOn($tripDate));
     }
 
@@ -135,7 +132,6 @@ class BookingApiTest extends TestCase
         $passenger = $this->passenger();
         $token = $this->tokenFor($passenger);
 
-        // Tanggal kemarin → 422.
         $ride = $this->dailyRide();
         $this->withToken($token)->postJson('/api/v1/bookings', [
             'ride_id' => $ride->id,
@@ -143,14 +139,12 @@ class BookingApiTest extends TestCase
             'pickup_location' => 'Gerbang Utama',
         ])->assertStatus(422)->assertJsonValidationErrors('trip_date');
 
-        // Lebih dari 7 hari ke depan → 422.
         $this->withToken($token)->postJson('/api/v1/bookings', [
             'ride_id' => $ride->id,
             'trip_date' => Carbon::today()->addDays(8)->toDateString(),
             'pickup_location' => 'Gerbang Utama',
         ])->assertStatus(422)->assertJsonValidationErrors('trip_date');
 
-        // Tidak sesuai hari jalan rute (`schedule_days`) → 422.
         $tomorrow = Carbon::tomorrow();
         $otherDay = ($tomorrow->dayOfWeekIso % 7) + 1;
         $restrictedRide = $this->dailyRide(['schedule_days' => [$otherDay]]);
@@ -160,7 +154,6 @@ class BookingApiTest extends TestCase
             'pickup_location' => 'Gerbang Utama',
         ])->assertStatus(422)->assertJsonValidationErrors('trip_date');
 
-        // Titik jemput terlalu pendek & koordinat pincang → 422.
         $this->withToken($token)->postJson('/api/v1/bookings', [
             'ride_id' => $ride->id,
             'trip_date' => $tomorrow->toDateString(),
@@ -175,7 +168,6 @@ class BookingApiTest extends TestCase
         $dateA = Carbon::today()->addDay()->toDateString();
         $dateB = Carbon::today()->addDays(2)->toDateString();
 
-        // 2 kursi diterima di tanggal A → tanggal A penuh (0), tanggal B masih utuh (2).
         Booking::factory()->for($ride)->accepted()->create([
             'trip_date' => $dateA,
             'seats' => 1,
@@ -184,7 +176,6 @@ class BookingApiTest extends TestCase
             'trip_date' => $dateA,
             'seats' => 1,
         ]);
-        // Pesanan waiting di tanggal B tidak mengurangi kuota tanggal B.
         Booking::factory()->for($ride)->create([
             'trip_date' => $dateB,
             'seats' => 1,
@@ -194,7 +185,6 @@ class BookingApiTest extends TestCase
         $this->assertSame(0, $ride->seatsLeftOn($dateA));
         $this->assertSame(2, $ride->seatsLeftOn($dateB));
 
-        // Penumpang baru ditolak 409 pada tanggal A, tetapi tetap bisa pesan di tanggal B.
         $passenger = $this->passenger();
         $token = $this->tokenFor($passenger);
 
@@ -259,7 +249,6 @@ class BookingApiTest extends TestCase
         ]);
         $this->assertSame(0, $ride->seatsLeftOn($tripDate));
 
-        // Pemilik membatalkan → 200 dan kuota tanggal itu kembali tersedia.
         $this->withToken($this->tokenFor($owner))
             ->postJson("/api/v1/bookings/{$accepted->id}/cancel")
             ->assertOk()
@@ -268,12 +257,10 @@ class BookingApiTest extends TestCase
         $this->assertNotNull($accepted->fresh()->cancelled_at);
         $this->assertSame(1, $ride->seatsLeftOn($tripDate));
 
-        // Dibatalkan ulang → 409.
         $this->withToken($this->tokenFor($owner))
             ->postJson("/api/v1/bookings/{$accepted->id}/cancel")
             ->assertStatus(409);
 
-        // Ditolak atau perjalanan selesai → 409.
         $rejected = Booking::factory()->for($owner)->for($ride)->rejected()->create();
         $completed = Booking::factory()->for($owner)->for($ride)->completed()->create();
 

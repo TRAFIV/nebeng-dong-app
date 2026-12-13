@@ -19,9 +19,7 @@ class PassengerSummaryController extends Controller
         return response()->json(['data' => [
             'completed_trips' => (clone $trips)->count(),
             'rated_trips' => (clone $trips)->whereHas('rating')->count(),
-            // Ongkos perjalanan selesai adalah tagihan, bukan pembayaran terkonfirmasi.
             'total_trip_fare' => (int) (clone $trips)->sum('fare'),
-            // Hanya pembayaran yang sudah dikonfirmasi admin (Modul 3).
             'confirmed_paid' => (int) CostShare::where('user_id', $request->user()->id)
                 ->where('payment_status', CostShare::PAYMENT_CONFIRMED)
                 ->sum('fare_per_person'),

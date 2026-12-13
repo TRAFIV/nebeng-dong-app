@@ -52,7 +52,6 @@ void main() {
               normalized(f).contains('/widgets/'),
         )
         .toList();
-    // Layar dan ViewModel memanggil repository; repository yang memanggil ApiClient.
     final forbidden = RegExp(
       r"""(?:import|export)\s+['"](?:package:http/|[^'"]*core/network/api_client\.dart)|\bApiClient\b""",
     );

@@ -9,17 +9,13 @@ class RouteMatch {
     this.pickupFraction = 0,
   });
 
-  /// Jarak lurus (meter) titik jemput penumpang ke jalur.
   final double pickupDeviation;
   final double dropoffDeviation;
 
-  /// Posisi titik jemput di sepanjang jalur: 0 = asal, 1 = tujuan pengemudi.
   final double pickupFraction;
   double get totalDeviation => pickupDeviation + dropoffDeviation;
 }
 
-/// Koridor geometry jalan + urutan jemput sebelum turun, bukan tujuan saja.
-/// Belum memodelkan akses pejalan kaki, detour aktual, atau kondisi lalu lintas.
 abstract final class RouteMatcher {
   static RouteMatch? match(
     RoadRoute route,
@@ -63,10 +59,6 @@ abstract final class RouteMatcher {
     return best;
   }
 
-  /// Hanya bagian jalur yang paling dekat dengan titiknya (ditambah toleransi).
-  /// Tanpa ini, perjalanan pendek bisa memakai bagian jalur yang salah,
-  /// sehingga arah terbalik ikut dianggap searah. Jalur yang melewati tempat
-  /// yang sama dua kali tetap tertangani karena keduanya sama-sama dekat.
   static List<_Projection> _nearest(
     List<_Projection> projections,
     double tolerance,

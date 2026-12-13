@@ -3,7 +3,6 @@ import 'package:praktikum_mobile/shared/models/ride.dart';
 import 'package:praktikum_mobile/shared/models/vehicle_kind.dart';
 import 'package:praktikum_mobile/shared/widgets/status_badge.dart';
 
-/// Status pemesanan tebengan oleh penumpang (FR-05, FR-08).
 enum BookingStatus {
   menunggu,
   diterima,
@@ -25,7 +24,6 @@ enum BookingStatus {
   };
 }
 
-/// Status perjalanan terkait pesanan (keputusan #15).
 enum BookingTripStatus {
   scheduled,
   completed;
@@ -36,8 +34,6 @@ enum BookingTripStatus {
   };
 }
 
-/// Riwayat linimasa status pesanan (FR-07).
-/// Waktu yang belum terjadi bernilai `null` dan ditampilkan `-` di UI.
 class BookingTimeline {
   const BookingTimeline({
     required this.requestSentTime,
@@ -62,7 +58,6 @@ class BookingTimeline {
   }
 }
 
-/// Entitas pemesanan tebengan dari sisi penumpang (FR-05 s.d. FR-08).
 class Booking {
   const Booking({
     required this.id,
@@ -114,13 +109,10 @@ class Booking {
   final double? pickupLng;
   final BookingTripStatus tripStatus;
 
-  /// ID baris ongkos Modul 3 (keputusan #15); `null` bila belum terbentuk.
   final String? costShareId;
 
-  /// ID perjalanan Modul 4 (`trips.id`); `null` bila belum terbentuk.
   final String? tripId;
 
-  /// Bintang yang sudah diberikan penumpang; `null` = belum dinilai.
   final int? ratingScore;
   final Ride? ride;
 
@@ -132,22 +124,17 @@ class Booking {
 
   bool get isPast => !isActive;
 
-  /// Jam cabut pada tanggal pesanan ini sudah lewat.
   bool get isDeparted => hasDeparted(tripDate, departureTime);
 
-  /// Diterima dan sudah berangkat, tinggal ditandai selesai oleh admin.
   bool get isOnTheWay =>
       status == BookingStatus.diterima && !isTripCompleted && isDeparted;
 
-  /// Status yang ditampilkan ke penumpang, termasuk selesai dan berangkat.
   (String, StatusTone) get displayStatus {
     if (isTripCompleted) return (tripStatus.label, StatusTone.success);
     if (isOnTheWay) return ('Berangkat', StatusTone.brand);
     return (status.label, status.tone);
   }
 
-  /// Pesanan diterima tidak bisa dibatalkan lagi setelah berangkat, karena
-  /// ongkosnya sudah jadi kewajiban.
   bool get canCancel => isActive && !isOnTheWay;
 
   bool get canViewCost =>
@@ -155,7 +142,6 @@ class Booking {
 
   bool get isRated => ratingScore != null;
 
-  /// Satu perjalanan hanya bisa dinilai sekali.
   bool get canRateDriver =>
       isTripCompleted && !isRated && tripId != null && tripId!.isNotEmpty;
 

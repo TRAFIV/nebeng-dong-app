@@ -16,9 +16,6 @@ const _months = [
 
 String _twoDigits(int value) => value.toString().padLeft(2, '0');
 
-/// Contoh: `DateTime(2026, 10, 13, 7, 30)` → "Sel, 13 Okt 2026 · 07.30".
-/// Server hanya mengirim tanggal perjalanan; tanpa jam, jamnya tidak ditulis
-/// (bukan "00.00").
 String formatTripDate(DateTime date) {
   final day = _days[date.weekday - 1];
   final month = _months[date.month - 1];

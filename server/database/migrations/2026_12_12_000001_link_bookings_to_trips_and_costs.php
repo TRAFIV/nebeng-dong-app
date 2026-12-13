@@ -5,15 +5,10 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * Sambungkan Pesanan, Ongkos, dan Perjalanan dengan kunci asing. Menghapus satu
- * catatan di panel mengosongkan tautannya, tidak meninggalkan ID yang menggantung.
- */
 return new class extends Migration
 {
     public function up(): void
     {
-        // booking_id dulu diisi bebas lewat form admin sebelum tabel pesanan ada.
         DB::table('cost_shares')
             ->whereNotNull('booking_id')
             ->whereNotIn('booking_id', DB::table('bookings')->select('id'))

@@ -14,19 +14,11 @@ use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 
-/**
- * Form ongkos admin. Sampai pesanan Modul 2 bisa memicunya otomatis, admin
- * membuat baris ini manual: pilih penumpang dan rute, sisanya terisi dari
- * rute tetapi tetap bisa diubah. Konfirmasi pembayaran lewat aksi tabel
- * "Konfirmasi Pembayaran", bukan field di form ini (lihat CostSharesTable).
- */
 class CostShareForm
 {
     public static function configure(Schema $schema): Schema
     {
-        // Ongkos dari pesanan mengikuti pesanannya; admin cukup mengatur nominal.
         $fromBooking = fn (?CostShare $record): bool => $record?->booking_id !== null;
-        // Nominal yang sudah dilaporkan/lunas tidak boleh berubah di belakang penumpang.
         $alreadyPaid = fn (?CostShare $record): bool => $record !== null
             && $record->payment_status !== CostShare::PAYMENT_UNREPORTED;
 

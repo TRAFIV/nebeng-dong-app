@@ -14,7 +14,6 @@ use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use Tests\TestCase;
 
-/** Pintu notifikasi bersama dan pengirim FCM HTTP v1. */
 class PushNotifierTest extends TestCase
 {
     use RefreshDatabase;
@@ -23,7 +22,6 @@ class PushNotifierTest extends TestCase
     {
         $sender = new class implements PushSender
         {
-            /** @var list<array{string, string, array<string, string>}> */
             public array $sent = [];
 
             public function send(string $token, string $title, string $body, array $data): PushResult

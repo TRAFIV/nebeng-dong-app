@@ -14,7 +14,6 @@ class ListBookings extends ListRecords
 
     public function getTabs(): array
     {
-        // Angka dihitung saat tampil, supaya ikut berubah setelah Terima/Tolak.
         return [
             'semua' => Tab::make('Semua'),
             'menunggu' => Tab::make('Menunggu jawaban')

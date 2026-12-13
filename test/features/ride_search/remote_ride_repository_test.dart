@@ -13,7 +13,6 @@ import 'package:praktikum_mobile/features/ride_search/data/local_ride_repository
 import 'package:praktikum_mobile/features/ride_search/data/remote_ride_repository.dart';
 import 'package:praktikum_mobile/features/ride_search/data/ride_repository.dart';
 
-/// Contoh satu tebengan sesuai `docs/api/kontrak-api.md`.
 const rideJson = {
   'id': 7,
   'driver': {'name': 'Taris Rafivdean', 'rating': 4.8, 'trip_count': 32},
@@ -43,7 +42,6 @@ const rideJson = {
   },
 };
 
-/// Jawaban server sungguhan dikirim sebagai byte UTF-8 (misalnya tanda "–").
 http.Response jsonOk(Object body) => http.Response.bytes(
   utf8.encode(jsonEncode(body)),
   200,
@@ -163,7 +161,6 @@ void main() {
       isA<RemoteRideRepository>(),
     );
     await tester.pumpWidget(const SizedBox());
-    // Tanpa API_BASE_URL (seperti saat tes), aplikasi tetap memakai data latihan.
     expect(await resolve(null), isA<LocalRideRepository>());
   });
 }

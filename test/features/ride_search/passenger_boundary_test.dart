@@ -78,7 +78,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Pesanan Saya'), findsOneWidget);
     expect(find.text('Pesanan Aktif'), findsOneWidget);
-    // Tab berganti di tempat: tidak ada halaman baru di navigator utama.
     expect(rootNavigator.canPop(), isFalse);
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.byType(HomeScreen, skipOffstage: false), findsOneWidget);
@@ -97,7 +96,6 @@ void main() {
     await tester.tap(navTab('Cari'));
     await tester.pumpAndSettle();
     expect(find.text('Hai, Mikail!'), findsOneWidget);
-    // Isi form Cari tetap ada setelah berkeliling tab.
     expect(
       find.descendant(
         of: find.byType(LocationSelectionTile),
@@ -114,7 +112,6 @@ void main() {
     await pumpShell(tester);
     int selectedIndex() =>
         tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex;
-    // Tab lain belum dibangun sebelum dibuka.
     expect(find.byType(PesananSayaScreen, skipOffstage: false), findsNothing);
 
     await tester.fling(find.byType(PageView), const Offset(-400, 0), 1500);
@@ -126,10 +123,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(selectedIndex(), 0);
     expect(find.text('Hai, Mikail!'), findsOneWidget);
-    // Pesanan tetap hidup setelah digeser keluar layar.
     expect(find.byType(PesananSayaScreen, skipOffstage: false), findsOneWidget);
 
-    // Ketuk navbar melompat langsung tanpa membangun tab di antaranya.
     await tester.tap(navTab('Profil'));
     await tester.pumpAndSettle();
     expect(selectedIndex(), 3);
@@ -139,7 +134,6 @@ void main() {
 
   testWidgets('Mascot badge on Cari opens the Profil tab', (tester) async {
     SharedPreferences.setMockInitialValues({});
-    // Seperti main.dart: provider tab dipasang di atas MaterialApp.
     await pumpTestWidget(
       tester,
       PassengerShellProvider(
@@ -190,7 +184,6 @@ void main() {
     );
   });
 
-  // Halaman pengemudi lama sudah dihapus; alamatnya harus berakhir di 404.
   for (final path in ['/post-route', '/my-routes']) {
     testWidgets(
       'Old driver route $path shows 404 even with arbitrary arguments',

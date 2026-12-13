@@ -6,15 +6,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:praktikum_mobile/core/push/push_client.dart';
 
-/// [PushClient] lewat Firebase Cloud Messaging.
-///
-/// Saat aplikasi di latar belakang/tertutup, Android sendiri yang menampilkan
-/// notifikasi FCM. Saat aplikasi terbuka, FCM tidak menampilkan apa pun, jadi
-/// notifikasi ditampilkan ulang lewat `flutter_local_notifications`.
 class FirebasePushClient implements PushClient {
   FirebasePushClient._(this._messaging, this._local);
 
-  /// Harus sama dengan `channel_id` di server dan meta-data di manifest.
   static const channelId = 'nebeng_dong';
 
   final FirebaseMessaging _messaging;
@@ -24,8 +18,6 @@ class FirebasePushClient implements PushClient {
   final List<StreamSubscription<Object?>> _subscriptions = [];
   PushMessage? _launchMessage;
 
-  /// Menyalakan Firebase. `null` bila bukan Android atau `google-services.json`
-  /// belum dipasang, sehingga aplikasi tetap jalan tanpa notifikasi.
   static Future<FirebasePushClient?> tryStart() async {
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return null;
     try {
@@ -94,7 +86,6 @@ class FirebasePushClient implements PushClient {
     final notification = remote.notification;
     if (notification == null) return;
     await _local.show(
-      // ID notifikasi Android harus muat 32 bit.
       id: (remote.messageId ?? '${remote.sentTime}').hashCode & 0x7fffffff,
       title: notification.title,
       body: notification.body,
@@ -117,15 +108,10 @@ class FirebasePushClient implements PushClient {
     if (settings.authorizationStatus == AuthorizationStatus.denied) {
       return null;
     }
-    // Server mengirim ke token FCM klasik (`message.token`, FCM HTTP v1).
-    // `register()` yang baru memberi Installation ID untuk mode kirim lain,
-    // jadi API token lama tetap dipakai sampai server ikut diganti.
-    // ignore: deprecated_member_use
     return _messaging.getToken();
   }
 
   @override
-  // ignore: deprecated_member_use
   Stream<String> get tokenRefreshes => _messaging.onTokenRefresh;
 
   @override
@@ -142,6 +128,5 @@ class FirebasePushClient implements PushClient {
   }
 
   @override
-  // ignore: deprecated_member_use
   Future<void> disable() => _messaging.deleteToken();
 }

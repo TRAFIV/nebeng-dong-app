@@ -3,8 +3,6 @@ import 'package:praktikum_mobile/core/di/api_client_scope.dart';
 import 'package:praktikum_mobile/features/auth/data/auth_repository.dart';
 import 'package:praktikum_mobile/features/auth/data/remote_auth_repository.dart';
 
-/// Menyediakan [AuthRepository]: server bila [ApiClientScope] berisi klien,
-/// selain itu versi lokal. Repository suntikan milik pemanggilnya.
 class AuthRepositoryProvider extends StatefulWidget {
   const AuthRepositoryProvider({
     super.key,

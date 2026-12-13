@@ -11,7 +11,6 @@ import 'package:praktikum_mobile/theme/app_colors.dart';
 import 'package:praktikum_mobile/theme/app_spacing.dart';
 import 'package:praktikum_mobile/theme/app_text_styles.dart';
 
-/// Daftar akun penumpang dengan email mahasiswa, lalu langsung masuk.
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 
@@ -60,7 +59,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
       ..showSnackBar(
         const SnackBar(content: Text('Akunmu sudah jadi. Yuk, cari tebengan!')),
       );
-    // Login di bawahnya ikut ditutup, jadi tombol kembali keluar aplikasi.
     Navigator.pushNamedAndRemoveUntil(
       context,
       AppRoutes.home,

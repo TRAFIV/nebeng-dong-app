@@ -4,19 +4,16 @@ import 'package:praktikum_mobile/features/booking/data/fixtures/demo_bookings.da
 import 'package:praktikum_mobile/features/booking/models/booking.dart';
 import 'package:praktikum_mobile/shared/models/ride.dart';
 
-/// Implementasi lokal in-memory untuk data latihan Modul 2 (bukan server nyata).
 class LocalBookingRepository extends BookingRepository {
   LocalBookingRepository({
     List<Booking>? initialBookings,
     this.delay = const Duration(milliseconds: 300),
-    // Simulasi, bukan backend: ubah ke true untuk memicu jalur gagal kirim.
     this.simulateSendError = false,
   }) : _bookings = List<Booking>.from(initialBookings ?? demoBookings);
 
   final List<Booking> _bookings;
   final Duration delay;
 
-  /// Jika true, createBooking akan melempar Exception (simulasi latihan).
   final bool simulateSendError;
 
   @override
@@ -130,7 +127,6 @@ class LocalBookingRepository extends BookingRepository {
     return null;
   }
 
-  /// Hook simulasi latihan: mengubah status pesanan dari luar (mewakili respon backend/admin).
   void simulateStatusChange(String bookingId, BookingStatus newStatus) {
     final index = _bookings.indexWhere((b) => b.id == bookingId);
     if (index == -1) return;

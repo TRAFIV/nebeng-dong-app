@@ -21,7 +21,6 @@ use Livewire\Livewire;
 use Tests\Support\FakePushSender;
 use Tests\TestCase;
 
-/** Kapan sebuah aksi boleh dilakukan; jam tes Selasa 15 Desember 2026. */
 class BookingRulesTest extends TestCase
 {
     use RefreshDatabase;
@@ -52,7 +51,6 @@ class BookingRulesTest extends TestCase
 
     public function test_today_follows_indonesian_time_just_after_midnight(): void
     {
-        // 00.30 WIB masih tanggal 14 di UTC; penumpang melihat tanggal 15.
         $this->at('00:30');
         $ride = $this->ride();
         Sanctum::actingAs($this->passenger());
@@ -89,13 +87,11 @@ class BookingRulesTest extends TestCase
             'pickup_lat' => $lat, 'pickup_lng' => $lng,
         ]);
 
-        // Paris, lalu ± 80 m di utara titik awal jalur.
         foreach ([[48.8566, 2.3522], [-0.9092049, 100.3548088]] as [$lat, $lng]) {
             $book($lat, $lng)->assertUnprocessable()
                 ->assertJsonPath('errors.pickup_location.0', 'Titik jemput harus di jalan yang dilewati tebengan. Pilih lagi di peta, ya.');
         }
         $this->assertSame(0, Booking::count());
-        // Di jalurnya, dengan beda pembulatan ± 10 m.
         $book(-0.9098349, 100.3548088)->assertCreated();
     }
 
@@ -105,13 +101,11 @@ class BookingRulesTest extends TestCase
         $booking = Booking::factory()->for($passenger)->for($this->ride())->create(['trip_date' => today()]);
         Sanctum::actingAs($passenger);
 
-        // Tetap ada setelah tebengan berangkat, saat /rides sudah tidak memuatnya.
         $this->at('07:40');
         $this->getJson("/api/v1/bookings/{$booking->id}")
             ->assertOk()
             ->assertJsonPath('data.route.duration_s', 1168)
             ->assertJsonPath('data.route.coordinates.0', [100.3548088, -0.9099249]);
-        // Daftar tidak memuat jalur supaya tetap ringan.
         $this->assertArrayNotHasKey('route', $this->getJson('/api/v1/bookings')->json('data.0'));
     }
 
@@ -172,7 +166,6 @@ class BookingRulesTest extends TestCase
         foreach ($bookings as [$booking, $score]) {
             app(CompleteCostShareTrip::class)->handle($admin, CostShare::findOrFail($booking->cost_share_id));
         }
-        // Dua penumpang, satu perjalanan pengemudi.
         $this->assertSame(1, $driver->fresh()->trip_count);
 
         foreach ($bookings as [$booking, $score]) {
@@ -190,7 +183,6 @@ class BookingRulesTest extends TestCase
     {
         $driver = Driver::factory()->create(['rating' => 4.8, 'trip_count' => 2]);
         $driver->addRating(1);
-        // (4,8 × 2 + 1) / 3 = 3,53
         $this->assertSame([3.5, 3], [$driver->rating, $driver->rating_count]);
     }
 

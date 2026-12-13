@@ -87,7 +87,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Ajukan Tebengan'), findsOneWidget);
 
-    // Kembali tanpa mengirim: tombol di Info Tebengan bisa dipakai lagi.
     await tester.tap(find.byIcon(Icons.arrow_back_rounded));
     await tester.pumpAndSettle();
     expect(find.text('Info Tebengan'), findsOneWidget);
@@ -98,7 +97,6 @@ void main() {
   testWidgets('Tanggal yang dicari terbawa sampai Ajukan Tebengan', (
     tester,
   ) async {
-    // Jam tes: Selasa 24 November 2026; yang dicari Kamis 26 November.
     final date = DateTime(2026, 11, 26);
     await pumpTestWidget(
       tester,

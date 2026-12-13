@@ -6,8 +6,6 @@ import 'package:praktikum_mobile/core/network/token_store.dart';
 import 'package:praktikum_mobile/features/auth/data/auth_repository.dart';
 import 'package:praktikum_mobile/features/auth/models/auth_user.dart';
 
-/// Login lewat server; token disimpan di [TokenStore] dan dipakai
-/// [ApiClient] untuk header `Authorization`.
 class RemoteAuthRepository implements AuthRepository {
   RemoteAuthRepository(this._api, this._tokens);
 
@@ -40,7 +38,6 @@ class RemoteAuthRepository implements AuthRepository {
     ),
   );
 
-  /// `{token, user}` dari masuk atau daftar: simpan token, kembalikan profil.
   Future<AuthUser> _openSession(Object? json) async {
     final data = asJsonMap(json);
     final user = parseResponse(data.read<Object>('user'), authUserFromJson);
@@ -56,9 +53,7 @@ class RemoteAuthRepository implements AuthRepository {
       final json = await _api.get('me');
       return parseResponse<AuthUser>(json, authUserFromJson);
     } on ApiException catch (error) {
-      // Token kedaluwarsa/dicabut: hapus agar layar Login tampil bersih.
       if (error.kind == ApiErrorKind.unauthorized) await _tokens.clear();
-      // Server tidak terjangkau: token disimpan, penumpang masuk lagi nanti.
       return null;
     }
   }
@@ -68,7 +63,6 @@ class RemoteAuthRepository implements AuthRepository {
     try {
       await _api.post('auth/logout');
     } on ApiException catch (error) {
-      // Tetap keluar di HP walau server tidak bisa dihubungi.
       debugPrint('Token belum dicabut di server: ${error.message}');
     } finally {
       await _tokens.clear();
@@ -76,7 +70,6 @@ class RemoteAuthRepository implements AuthRepository {
   }
 }
 
-/// `{id, name, email, role}` dari `UserResource` server.
 AuthUser authUserFromJson(Object? value) {
   final json = asJsonMap(value);
   return AuthUser(

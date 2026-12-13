@@ -11,10 +11,6 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
-/**
- * Akun penumpang. Mereka mendaftar sendiri di aplikasi, jadi admin hanya
- * melihat dan membantu yang lupa kata sandi.
- */
 class PassengerResource extends Resource
 {
     protected static ?string $model = User::class;
@@ -33,7 +29,6 @@ class PassengerResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
-    /** Akun admin tidak pernah muncul di sini. */
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()->where('role', User::ROLE_PASSENGER);

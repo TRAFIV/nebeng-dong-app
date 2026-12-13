@@ -3,10 +3,6 @@ import 'package:praktikum_mobile/core/di/api_client_scope.dart';
 import 'package:praktikum_mobile/core/push/device_repository.dart';
 import 'package:praktikum_mobile/core/push/push_client.dart';
 
-/// Menyediakan saluran notifikasi bila ada [PushClient] dan server REST.
-///
-/// Tanpa salah satunya (mode data latihan, tes, atau Firebase belum dipasang)
-/// scope kosong dan aplikasi berjalan tanpa notifikasi.
 class PushProvider extends StatefulWidget {
   const PushProvider({
     super.key,
@@ -17,7 +13,6 @@ class PushProvider extends StatefulWidget {
 
   final PushClient? client;
 
-  /// Repository suntikan untuk tes; tanpa ini dibuat dari [ApiClientScope].
   final DeviceRepository? devices;
   final Widget child;
 

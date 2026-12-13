@@ -35,7 +35,6 @@ class RideResource extends Resource
         return true;
     }
 
-    /** Judul halaman ubah dan breadcrumb: "Asal → Tujuan". */
     public static function getRecordTitle(?Model $record): string|Htmlable|null
     {
         return $record === null ? 'Rute' : "{$record->origin_label} → {$record->destination_label}";
@@ -54,7 +53,6 @@ class RideResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
         ];
     }
 

@@ -64,7 +64,6 @@ class ReputationApiTest extends TestCase
             ->assertOk()->assertJsonPath('data.rating.score', 4)->assertJsonPath('data.rating.comment', 'Ramah');
         $this->postJson($url, ['score' => 5])->assertConflict();
         $this->assertDatabaseCount('trip_ratings', 1);
-        // "Sudah dibayar" hanya dari ongkos yang dikonfirmasi admin (Modul 3).
         CostShare::factory()->for($user)->confirmed()->create(['fare_per_person' => 5000]);
         CostShare::factory()->for($user)->awaitingConfirmation()->create(['fare_per_person' => 7000]);
         CostShare::factory()->confirmed()->create(['fare_per_person' => 9000]);
@@ -92,7 +91,6 @@ class ReputationApiTest extends TestCase
         $trip = $this->trip($user, 'scheduled');
         $this->actingAs(User::factory()->create(['role' => User::ROLE_ADMIN]));
         $this->get('/admin/trips')->assertOk();
-        // Selesai ditandai dari menu Ongkos, bukan dari sini.
         Livewire::test(ListTrips::class)
             ->assertCanSeeTableRecords([$trip])
             ->assertTableActionDoesNotExist('complete');

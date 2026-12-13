@@ -8,7 +8,6 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** Modul 3 (Shiddiq). Kontrak: docs/api/kontrak-api.md bagian 4.1. */
 class CostShareApiTest extends TestCase
 {
     use RefreshDatabase;

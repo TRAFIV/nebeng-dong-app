@@ -8,16 +8,10 @@ use App\Models\User;
 use App\Support\Schedule;
 use Illuminate\Database\Seeder;
 
-/**
- * Data latihan yang sama dengan aplikasi (lib/features/ride_search/data/fixtures),
- * supaya hasil pencarian sama baik dari server maupun lokal.
- * Bisa dijalankan ulang tanpa membuat data ganda.
- */
 class DemoSeeder extends Seeder
 {
     public function run(): void
     {
-        // Akun penumpang contoh untuk mencoba login dari aplikasi.
         User::updateOrCreate(
             ['email' => 'mikail@student.unand.ac.id'],
             ['name' => 'Mikail', 'password' => 'nebengdong', 'role' => User::ROLE_PASSENGER],

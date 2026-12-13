@@ -7,7 +7,6 @@ use App\Filament\Resources\Rides\Schemas\RideForm;
 use Filament\Resources\Pages\CreateRecord;
 use Filament\Resources\Pages\CreateRecord\Concerns\HasWizard;
 
-/** "Buat rute" dalam 4 langkah: pengemudi, asal/tujuan, kursi/ongkos, jalur. */
 class CreateRide extends CreateRecord
 {
     use HasWizard;
@@ -19,7 +18,6 @@ class CreateRide extends CreateRecord
         return RideForm::steps();
     }
 
-    /** Kolom lama `seats_available` wajib terisi; jalur kosong dihitung otomatis. */
     protected function mutateFormDataBeforeCreate(array $data): array
     {
         $data['seats_available'] ??= $data['seat_capacity'];

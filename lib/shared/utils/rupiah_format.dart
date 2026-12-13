@@ -1,8 +1,5 @@
-/// Mengubah nominal menjadi teks rupiah, misalnya 5000 → "Rp5.000".
 String formatRupiah(int amount) => 'Rp${formatThousands(amount)}';
 
-/// Nominal dengan pemisah ribuan tanpa "Rp", misalnya 10000 → "10.000".
-/// Dipakai untuk mengisi kolom input yang dibaca kembali sebagai angka.
 String formatThousands(int amount) {
   final digits = amount.toString();
   final buffer = StringBuffer();

@@ -15,7 +15,6 @@ import 'package:praktikum_mobile/features/costs/data/remote_cost_repository.dart
 import 'package:praktikum_mobile/features/costs/models/cost_share.dart';
 import 'package:praktikum_mobile/features/costs/viewmodels/cost_share_view_model.dart';
 
-/// Contoh satu ongkos sesuai `docs/api/kontrak-api.md` bagian Ongkos.
 const costShareJson = {
   'id': 12,
   'booking_id': null,
@@ -64,7 +63,7 @@ void main() {
     expect(repository.costShares, same(shares));
     final share = shares.single;
     expect(share.id, '12');
-    expect(share.bookingId, ''); // belum tersambung ke Modul 2
+    expect(share.bookingId, '');
     expect(share.rideId, '7');
     expect(share.driverName, 'Taris Rafivdean');
     expect(share.origin, 'Jl. Khatib Sulaiman');
@@ -183,7 +182,6 @@ void main() {
       isA<RemoteCostRepository>(),
     );
     await tester.pumpWidget(const SizedBox());
-    // Tanpa API_BASE_URL (seperti saat tes), aplikasi tetap memakai data latihan.
     expect(await resolve(null), isA<LocalCostRepository>());
   });
 

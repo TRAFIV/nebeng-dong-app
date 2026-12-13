@@ -4,14 +4,6 @@ import 'package:praktikum_mobile/features/costs/data/cost_repository.dart';
 import 'package:praktikum_mobile/features/costs/data/cost_share_json.dart';
 import 'package:praktikum_mobile/features/costs/models/cost_share.dart';
 
-/// Ongkos dari REST API kelompok (`GET /cost-shares`,
-/// `POST /cost-shares/{id}/declare-payment`).
-///
-/// Mengikuti contoh `RemoteRideRepository`: repository cukup memanggil
-/// [ApiClient] dan membaca JSON; header, token, batas waktu dan pesan error
-/// sudah diurus ApiClient. Kegagalan dilempar sebagai `ApiException` dan
-/// ditampilkan ViewModel apa adanya — menggantikan `CostRepositoryException`
-/// lokal (lihat `docs/architecture/panduan-backend-flutter.md` bagian 4).
 class RemoteCostRepository extends CostRepository {
   RemoteCostRepository(this._api);
 
@@ -24,7 +16,6 @@ class RemoteCostRepository extends CostRepository {
   @override
   List<CostShare> get costShares => _costShares;
 
-  /// [simulateError] hanya untuk latihan dengan data lokal dan diabaikan di sini.
   @override
   Future<List<CostShare>> fetchCostShares({bool simulateError = false}) async {
     final json = await _api.get('cost-shares');

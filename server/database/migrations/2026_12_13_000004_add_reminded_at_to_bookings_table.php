@@ -4,10 +4,6 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * Penanda waktu notifikasi pengingat berangkat dikirim untuk satu pesanan
- * supaya setiap pesanan hanya diingatkan sekali (Modul 2).
- */
 return new class extends Migration
 {
     public function up(): void

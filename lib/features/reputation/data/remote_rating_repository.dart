@@ -12,7 +12,6 @@ class RemoteRatingRepository implements RatingRepository {
   Map<String, TripRating> _ratings = {};
   int _generation = 0;
 
-  // Server menentukan pemilik dari token, bukan parameter userId dari klien.
   @override
   List<RatingTrip> tripsFor(String userId) =>
       List.unmodifiable(_trips.where((trip) => trip.passengerId == userId));

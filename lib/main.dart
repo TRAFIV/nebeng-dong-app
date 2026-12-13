@@ -26,7 +26,6 @@ import 'package:praktikum_mobile/theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Notifikasi hanya berguna bila aplikasi tersambung ke server.
   final push = ApiConfig.isConfigured
       ? await FirebasePushClient.tryStart()
       : null;
@@ -47,7 +46,6 @@ class NebengDongApp extends StatefulWidget {
     this.enableMapTiles = true,
   });
 
-  /// Klien REST suntikan untuk tes; tanpa ini dibuat dari `API_BASE_URL`.
   final ApiClient? apiClient;
   final MapService? mapService;
   final RideRepository? rideRepository;
@@ -55,7 +53,6 @@ class NebengDongApp extends StatefulWidget {
   final CostRepository? costRepository;
   final RatingRepository? ratingRepository;
 
-  /// Saluran notifikasi; `null` = tanpa notifikasi (tes, data latihan).
   final PushClient? pushClient;
   final DeviceRepository? deviceRepository;
   final bool enableMapTiles;
@@ -68,9 +65,7 @@ class _NebengDongAppState extends State<NebengDongApp> {
   final _navigator = GlobalKey<NavigatorState>();
   final _messenger = GlobalKey<ScaffoldMessengerState>();
 
-  /// Token ditolak server: kembali ke Login dan beri tahu penumpang.
   void _sessionExpired() {
-    // Data akun ini tidak boleh terlihat oleh akun yang masuk berikutnya.
     final context = _navigator.currentContext;
     if (context != null) {
       BookingRepositoryScope.maybeOf(context)?.clear();

@@ -16,7 +16,6 @@ import 'package:praktikum_mobile/features/booking/models/booking.dart';
 import 'package:praktikum_mobile/shared/models/ride.dart';
 import 'package:praktikum_mobile/shared/models/vehicle_kind.dart';
 
-/// Contoh satu pesanan sesuai `docs/api/kontrak-api.md` bagian 4.2.
 const bookingJson = {
   'id': 21,
   'ride_id': 7,

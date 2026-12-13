@@ -4,10 +4,6 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * Pesanan tebengan milik penumpang per rute dan tanggal berangkat (Modul 2).
- * Bentuk JSON-nya: docs/api/kontrak-api.md bagian 4.2.
- */
 return new class extends Migration
 {
     public function up(): void
@@ -16,7 +12,6 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->foreignId('ride_id')->constrained()->cascadeOnDelete();
-            // Kunci silang modul (Ongkos & Rating); nullable tanpa FK sampai disambungkan.
             $table->unsignedBigInteger('cost_share_id')->nullable();
             $table->unsignedBigInteger('trip_id')->nullable();
 
@@ -27,12 +22,9 @@ return new class extends Migration
             $table->decimal('pickup_lng', 10, 7)->nullable();
             $table->string('note', 200)->nullable();
 
-            // waiting | accepted | rejected | cancelled.
             $table->string('status', 20)->default('waiting');
-            // scheduled | completed.
             $table->string('trip_status', 20)->default('scheduled');
 
-            // Salinan data rute & pengemudi saat pesanan dibuat agar riwayat tetap utuh.
             $table->string('driver_name');
             $table->decimal('driver_rating', 2, 1)->default(5.0);
             $table->unsignedInteger('driver_trip_count')->default(0);

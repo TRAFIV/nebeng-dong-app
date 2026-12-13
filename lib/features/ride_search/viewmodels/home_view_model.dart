@@ -4,7 +4,6 @@ import 'package:praktikum_mobile/features/ride_search/models/ride_filter.dart';
 import 'package:praktikum_mobile/features/ride_search/models/ride_search_request.dart';
 import 'package:praktikum_mobile/shared/maps/models/map_location.dart';
 
-/// Form state only. Fetch/matching/loading belong to RideResultsViewModel.
 class HomeViewModel extends ViewModel {
   MapLocation? _originPlace;
   MapLocation? _destinationPlace;
@@ -16,18 +15,14 @@ class HomeViewModel extends ViewModel {
   bool _originIsCurrent = false;
   MapLocation? get originPlace => _originPlace;
 
-  /// Dari terisi otomatis dari lokasi perangkat (belum diubah penumpang).
   bool get originIsCurrent => _originIsCurrent;
 
-  /// Tanggal berangkat; bawaan hari ini. Bisa dipilih sampai [maxDaysAhead].
   DateTime get date => _date;
 
-  /// Jam berangkat (menit-dalam-hari); `null` = semua jam.
   int? get time => _time;
 
   static const maxDaysAhead = 7;
 
-  /// Pilihan tanggal: hari ini sampai 7 hari ke depan.
   List<DateTime> get dateOptions {
     final today = AppClock.today();
     return [
@@ -36,8 +31,6 @@ class HomeViewModel extends ViewModel {
     ];
   }
 
-  /// Berapa kali Dari/Ke ditukar; View memutar ikon tukar setengah putaran
-  /// tiap kali.
   int get swapCount => _swapCount;
   MapLocation? get destinationPlace => _destinationPlace;
   RideFilter get filter => _filter;
@@ -78,14 +71,11 @@ class HomeViewModel extends ViewModel {
     publish();
   }
 
-  /// Dipakai saat ViewModel dibuat ulang (repository berganti).
   void restoreWhen(DateTime date, int? time) {
     _date = date;
     _time = time;
   }
 
-  /// Mengisi Dari dari lokasi perangkat, hanya bila Dari masih kosong agar
-  /// pilihan penumpang tidak tertimpa. `true` bila terisi.
   bool useCurrentLocation(MapLocation place) {
     if (isDisposed || _originPlace != null) return false;
     _originPlace = place;

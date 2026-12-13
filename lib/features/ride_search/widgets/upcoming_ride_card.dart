@@ -7,8 +7,6 @@ import 'package:praktikum_mobile/theme/app_colors.dart';
 import 'package:praktikum_mobile/theme/app_spacing.dart';
 import 'package:praktikum_mobile/theme/app_text_styles.dart';
 
-/// Kartu kecil "Berangkat sebentar lagi": jam + hitung mundur, ongkos,
-/// rute dua baris, lalu pengemudi dan sisa kursi.
 class UpcomingRideCard extends StatelessWidget {
   const UpcomingRideCard({
     super.key,
@@ -20,7 +18,6 @@ class UpcomingRideCard extends StatelessWidget {
   final UpcomingRide item;
   final VoidCallback onTap;
 
-  /// Kartu paling dekat jamnya: hitung mundur berwarna oranye.
   final bool highlight;
 
   @override

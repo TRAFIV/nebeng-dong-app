@@ -9,7 +9,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-/** Admin melihat akun penumpang dan mengganti kata sandi yang lupa (FR-17). */
 class PassengerAdminTest extends TestCase
 {
     use RefreshDatabase;

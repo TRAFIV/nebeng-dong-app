@@ -7,7 +7,6 @@ use Illuminate\Support\Carbon;
 
 abstract class TestCase extends BaseTestCase
 {
-    /** Selasa pagi WIB, sebelum jam cabut mana pun: hasil tes tidak bergantung jam laptop. */
     protected function setUp(): void
     {
         parent::setUp();

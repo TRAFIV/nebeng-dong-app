@@ -124,7 +124,6 @@ void main() {
 
       expect(find.text('Detail Pesanan'), findsOneWidget);
       expect(find.text('Menunggu konfirmasi...'), findsOneWidget);
-      // Waktu keputusan belum ada → tampil "-" bukan jam palsu.
       expect(find.text('-'), findsAtLeastNWidgets(1));
     });
 

@@ -38,8 +38,6 @@ import 'package:praktikum_mobile/theme/app_motion.dart';
 import 'package:praktikum_mobile/theme/app_spacing.dart';
 import 'package:praktikum_mobile/theme/app_text_styles.dart';
 
-/// M1 Cari. Form Cari tidak pernah menunggu data rute; "Berangkat sebentar
-/// lagi" dimuat terpisah di latar belakang.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
@@ -63,16 +61,12 @@ class HomeScreen extends StatefulWidget {
   final MapLocation? initialOrigin;
   final MapLocation? initialDestination;
 
-  /// Tampilkan "Berangkat sebentar lagi" (memuat data rute di latar belakang).
   final bool showUpcoming;
 
-  /// Penyimpanan "Tempat tujuan"; bawaan: SharedPreferences di HP.
   final SavedPlacesStore? savedPlaces;
 
-  /// Jam sekarang, untuk tes.
   final DateTime Function()? now;
 
-  /// Sumber lokasi perangkat untuk mengisi Dari otomatis; bawaan GPS.
   final DeviceLocation? deviceLocation;
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -115,8 +109,6 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    // Isi Dari dari lokasi perangkat setelah layar tampil (izin diminta
-    // sekali oleh sistem). Pilihan penumpang tidak pernah ditimpa.
     WidgetsBinding.instance.addPostFrameCallback((_) => _locateOrigin());
   }
 
@@ -199,7 +191,6 @@ class _HomeScreenState extends State<HomeScreen> {
       final result = await Navigator.push<MapLocation>(
         context,
         MaterialPageRoute(
-          // Pin peta tetap ada: "Pilih langsung di peta" di layar ini.
           builder: (_) => PlaceSearchScreen(
             label: label,
             service: _mapService!,
@@ -333,7 +324,6 @@ class _HomeScreenState extends State<HomeScreen> {
           padding: const EdgeInsets.only(bottom: AppSpacing.lg),
           children: [
             _Greeting(userName: widget.userName),
-            // Pita oranye 40 px di belakang bagian atas kartu rute.
             Stack(
               children: [
                 const Positioned(
@@ -438,7 +428,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ],
               ),
-              // Tombol tukar di dalam kotak, di antara Dari dan Ke.
               Positioned(
                 right: AppSpacing.sm,
                 top: 0,
@@ -589,8 +578,6 @@ class _HomeScreenState extends State<HomeScreen> {
   );
 }
 
-/// Sapaan di pita oranye bersama Si Titik yang sesekali berputar
-/// memperlihatkan avatar profil.
 class _Greeting extends StatelessWidget {
   const _Greeting({required this.userName});
 
@@ -630,7 +617,6 @@ class _Greeting extends StatelessWidget {
           ),
           MascotProfileBadge(
             name: userName,
-            // Di dalam shell penumpang, ketuk untuk membuka tab Profil.
             onTap: PassengerShellScope.maybeOf(context) == null
                 ? null
                 : () =>
@@ -642,7 +628,6 @@ class _Greeting extends StatelessWidget {
   );
 }
 
-/// "Berangkat sebentar lagi": dimuat terpisah agar form tidak menunggu.
 class _UpcomingSection extends StatefulWidget {
   const _UpcomingSection({required this.viewModel, required this.onOpen});
 
@@ -660,7 +645,6 @@ class _UpcomingSectionState extends State<_UpcomingSection> {
   @override
   void initState() {
     super.initState();
-    // Baru memuat saat bagian ini tampil (ListView membangunnya malas).
     viewModel.ensureLoaded();
   }
 
@@ -739,7 +723,6 @@ class _UpcomingSectionState extends State<_UpcomingSection> {
   );
 }
 
-/// Dialog memberi nama tempat tujuan baru (mis. Rumah, Kos).
 class _NamePlaceDialog extends StatefulWidget {
   const _NamePlaceDialog({required this.place, required this.validator});
 
@@ -803,7 +786,6 @@ class _NamePlaceDialogState extends State<_NamePlaceDialog> {
   );
 }
 
-/// Tombol pemilih tanggal/jam di kartu rute.
 class _WhenPicker extends StatelessWidget {
   const _WhenPicker({
     super.key,
@@ -817,7 +799,6 @@ class _WhenPicker extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
 
-  /// Tampil sebagai tanda silang; `null` berarti tidak bisa dikosongkan.
   final VoidCallback? onClear;
 
   @override

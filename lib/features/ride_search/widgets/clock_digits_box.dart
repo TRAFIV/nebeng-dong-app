@@ -4,10 +4,6 @@ import 'package:praktikum_mobile/theme/app_colors.dart';
 import 'package:praktikum_mobile/theme/app_spacing.dart';
 import 'package:praktikum_mobile/theme/app_text_styles.dart';
 
-/// Isi satu kotak jam digital.
-///
-/// Kotak yang diketuk langsung siap diganti: angka lamanya tinggal bayangan,
-/// dan kembali lagi bila tidak jadi diketik.
 class ClockDigitsController extends ChangeNotifier {
   ClockDigitsController({required this.max, int? initial})
     : _previous = initial == null ? '' : '$initial'.padLeft(2, '0') {
@@ -21,7 +17,6 @@ class ClockDigitsController extends ChangeNotifier {
   final focus = FocusNode();
   String _previous;
 
-  /// Angka yang dipakai: yang baru diketik, atau yang lama.
   String get value => text.text.isEmpty ? _previous : text.text;
 
   void _focusChanged() {
@@ -42,7 +37,6 @@ class ClockDigitsController extends ChangeNotifier {
   }
 }
 
-/// Satu kotak jam digital (jam atau menit) yang diketik lewat papan angka.
 class ClockDigitsBox extends StatelessWidget {
   const ClockDigitsBox({
     super.key,
@@ -81,7 +75,6 @@ class ClockDigitsBox extends StatelessWidget {
             inputFormatters: [ClockDigitsFormatter(controller.max)],
             textInputAction: textInputAction,
             onChanged: onChanged,
-            // Fokus diatur pemanggil, jadi tidak otomatis menutup keyboard.
             onEditingComplete: onSubmitted,
             textAlign: TextAlign.center,
             showCursor: false,

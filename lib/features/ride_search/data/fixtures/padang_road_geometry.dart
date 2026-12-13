@@ -1,5 +1,3 @@
-// OSRM/FOSSGIS + OpenStreetMap geometry captured once on 2026-10-08.
-// Deterministic practical fixtures, not live routing. See fixture README.
 import 'package:praktikum_mobile/shared/maps/models/map_location.dart';
 
 final khatibRoad = RoadRoute(

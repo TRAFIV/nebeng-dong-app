@@ -5,13 +5,11 @@ import 'package:praktikum_mobile/features/ride_search/data/saved_places_store.da
 import 'package:praktikum_mobile/features/ride_search/models/saved_place.dart';
 import 'package:praktikum_mobile/shared/maps/models/map_location.dart';
 
-/// Daftar "Tempat tujuan" di Cari: muat, tambah, hapus.
 class SavedPlacesViewModel extends ViewModel {
   SavedPlacesViewModel({required this.store});
 
   final SavedPlacesStore store;
 
-  /// Batas agar baris pintasan tetap muat satu layar.
   static const maxPlaces = 3;
   static const maxNameLength = 20;
 
@@ -23,7 +21,6 @@ class SavedPlacesViewModel extends ViewModel {
   bool get loaded => _loaded;
   bool get canAdd => _places.length < maxPlaces;
 
-  /// Pesan bila simpan/hapus gagal; dibaca View untuk SnackBar.
   String? get errorMessage => _errorMessage;
 
   Future<void> load() async {
@@ -39,7 +36,6 @@ class SavedPlacesViewModel extends ViewModel {
     publish();
   }
 
-  /// Label saran sesuai jam: kampus di pagi hari, rumah/kos di sore hari.
   String? hintFor(SavedPlace place) {
     final hour = AppClock.now().hour;
     return switch (place.kind) {
@@ -62,8 +58,6 @@ class SavedPlacesViewModel extends ViewModel {
     return null;
   }
 
-  /// `true` bila tersimpan. Gagal validasi atau penyimpanan mengisi
-  /// [errorMessage].
   Future<bool> add(String name, MapLocation location) async {
     if (isDisposed || !canAdd || validateName(name) != null) return false;
     final next = [

@@ -7,7 +7,6 @@ use App\Models\Driver;
 use App\Models\Ride;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
-/** @extends Factory<Ride> Rute contoh Khatib Sulaiman → Unand. */
 class RideFactory extends Factory
 {
     public function definition(): array
@@ -35,7 +34,6 @@ class RideFactory extends Factory
         ];
     }
 
-    /** Semua kursi pada tanggal jalan terdekat sudah dipesan dan diterima. */
     public function full(): static
     {
         return $this->afterCreating(fn (Ride $ride) => Booking::factory()->for($ride)->accepted()->create([
@@ -44,7 +42,6 @@ class RideFactory extends Factory
         ]));
     }
 
-    /** Sekali jalan pada [$date] (YYYY-MM-DD). */
     public function once(string $date): static
     {
         return $this->state(['run_date' => $date, 'schedule_days' => null]);

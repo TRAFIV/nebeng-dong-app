@@ -3,7 +3,6 @@ import 'package:praktikum_mobile/shared/models/ride.dart';
 import 'fixtures/demo_rides.dart';
 import 'ride_repository.dart';
 
-/// In-memory practical fixtures, not a production/backend adapter.
 class LocalRideRepository extends RideRepository {
   LocalRideRepository({
     List<Ride>? rides,

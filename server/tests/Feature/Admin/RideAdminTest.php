@@ -18,7 +18,6 @@ use Livewire\Livewire;
 use Tests\Support\FakePushSender;
 use Tests\TestCase;
 
-/** Admin memposting rute atas nama pengemudi (pemicu Modul 1). */
 class RideAdminTest extends TestCase
 {
     use RefreshDatabase;
@@ -28,7 +27,6 @@ class RideAdminTest extends TestCase
         return User::factory()->create(['role' => User::ROLE_ADMIN]);
     }
 
-    /** Isian form yang benar; tiap tes mengubah sebagian. */
     private function validForm(Driver $driver): array
     {
         return [
@@ -71,7 +69,6 @@ class RideAdminTest extends TestCase
 
         $ride = Ride::sole();
         $this->assertSame([[100.3548088, -0.9099249], [100.4627099, -0.9148733]], $ride->route_coordinates);
-        // Rute baru belum dipesan: sisa kursi = kapasitas; jam disimpan "07.30".
         $this->assertSame(3, $ride->seatsLeftOn($ride->nextRunDate()));
         $this->assertSame('07.30', $ride->departure_time);
         $this->getJson('/api/v1/rides')
@@ -104,7 +101,6 @@ class RideAdminTest extends TestCase
 
         Livewire::test(EditRide::class, ['record' => $ride->getRouteKey()])
             ->assertFormSet(['departure_time' => '16:00', 'fare_per_person' => null])
-            // Sisa kursi tidak diketik admin lagi; dihitung dari pesanan.
             ->assertFormFieldDoesNotExist('seats_available')
             ->fillForm(['departure_time' => '17:15', 'seat_capacity' => 2, 'fare_per_person' => null])
             ->call('save')
@@ -162,7 +158,6 @@ class RideAdminTest extends TestCase
         $this->assertSame([6, 7], $ride->schedule_days);
         $this->assertSame('Sabtu, Minggu', $ride->schedule);
 
-        // Motor: mengetik 3 kursi pun ditolak.
         $motor = Driver::factory()->motor()->create();
         Livewire::test(CreateRide::class)
             ->fillForm($this->validForm($motor))
@@ -171,7 +166,6 @@ class RideAdminTest extends TestCase
             ->call('create')
             ->assertHasFormErrors(['seat_capacity']);
 
-        // Mobil 7 kursi: paling banyak 6 penumpang.
         $car = fn (int $seats) => Livewire::test(CreateRide::class)
             ->fillForm([...$this->validForm(Driver::factory()->create()), 'seat_capacity' => $seats])
             ->call('create');
@@ -232,7 +226,6 @@ class RideAdminTest extends TestCase
         $this->assertSame(0, Ride::count());
     }
 
-    /** Isian "Sekali jalan" pada [date] jam [time]. */
     private function oneOffForm(string $date, string $time = '07:30'): array
     {
         $form = [...$this->validForm(Driver::factory()->create()), 'schedule_kind' => Ride::KIND_ONCE, 'run_date' => $date, 'departure_time' => $time];
@@ -243,7 +236,6 @@ class RideAdminTest extends TestCase
 
     public function test_admin_posts_a_one_off_ride_for_a_single_date(): void
     {
-        // Jam tes: Selasa, 15 Desember 2026 pukul 06.00.
         $this->actingAs($this->admin());
         Livewire::test(CreateRide::class)
             ->assertFormSet(['schedule_kind' => Ride::KIND_ONCE])
@@ -256,13 +248,11 @@ class RideAdminTest extends TestCase
         $this->assertNull($ride->schedule_days);
         $this->assertSame('Kam, 17 Des', $ride->schedule);
 
-        // Dibuka lagi: tanggalnya tidak bergeser, dan menyimpan ulang aman.
         $edit = Livewire::test(EditRide::class, ['record' => $ride->id]);
         $this->assertStringStartsWith('2026-12-17', $edit->get('data.run_date'));
         $edit->assertFormSet(['schedule_kind' => Ride::KIND_ONCE])->call('save')->assertHasNoFormErrors();
         $this->assertSame('2026-12-17', $ride->fresh()->run_date->toDateString());
 
-        // Berubah jadi rutin: tanggalnya hilang, harinya dipakai.
         Livewire::test(EditRide::class, ['record' => $ride->id])
             ->fillForm(['schedule_kind' => Ride::KIND_WEEKLY])
             ->fillForm(['schedule_days' => ['1', '3']])
@@ -271,7 +261,6 @@ class RideAdminTest extends TestCase
         $this->assertNull($ride->fresh()->run_date);
         $this->assertSame('Senin, Rabu', $ride->fresh()->schedule);
 
-        // Dan kembali lagi jadi sekali jalan.
         Livewire::test(EditRide::class, ['record' => $ride->id])
             ->fillForm(['schedule_kind' => Ride::KIND_ONCE])
             ->fillForm(['run_date' => '2026-12-18'])
@@ -291,7 +280,6 @@ class RideAdminTest extends TestCase
         $this->assertSame(0, Ride::count());
         $create('2026-12-15', '06:10')->assertHasNoFormErrors();
 
-        // Yang sudah lewat masih bisa disunting, mis. ongkosnya.
         $this->travelTo('2026-12-16 09:00');
         $ride = Ride::sole();
         Livewire::test(EditRide::class, ['record' => $ride->id])
@@ -327,7 +315,6 @@ class RideAdminTest extends TestCase
         $this->actingAs($this->admin());
         $driver = Driver::factory()->motor()->create();
 
-        // Memilih pengemudi motor langsung mengisi motor dan 1 kursi.
         $form = Livewire::test(CreateRide::class)
             ->assertFormSet(['vehicle_type' => Driver::VEHICLE_CAR])
             ->set('data.driver_id', $driver->id)
@@ -335,7 +322,6 @@ class RideAdminTest extends TestCase
         $rest = fn (array $changes) => [...Arr::except($this->validForm($driver), 'driver_id'), ...$changes];
         $form->fillForm($rest(['seat_capacity' => 1]))->call('create')->assertHasNoFormErrors();
 
-        // Hari lain orang yang sama naik mobil; kendaraan biasanya tetap motor.
         Livewire::test(CreateRide::class)
             ->set('data.driver_id', $driver->id)
             ->set('data.vehicle_type', Driver::VEHICLE_CAR)
@@ -348,7 +334,6 @@ class RideAdminTest extends TestCase
             ->assertJsonPath('data.0.driver.vehicle_type', 'motor')->assertJsonPath('data.0.seat_capacity', 1)
             ->assertJsonPath('data.1.driver.vehicle_type', 'car')->assertJsonPath('data.1.seat_capacity', 4);
 
-        // Mengganti kendaraan biasa tidak mengubah tebengan yang sudah dibuat.
         $driver->update(['vehicle_type' => Driver::VEHICLE_CAR]);
         $this->assertSame(['motor', 'car'], Ride::orderBy('id')->pluck('vehicle_type')->all());
     }
@@ -376,7 +361,6 @@ class RideAdminTest extends TestCase
         $this->assertSame('Tebenganmu jadi naik motor', $push->sent[0]['title']);
         $this->assertSame('Rizki memakai motor untuk Kam, 17 Des. Cek pesananmu, ya.', $push->sent[0]['body']);
 
-        // Menyimpan hal lain tidak mengirim kabar lagi.
         Livewire::test(EditRide::class, ['record' => $ride->id])
             ->fillForm(['fare_per_person' => 3000])->call('save')->assertHasNoFormErrors();
         $this->assertCount(1, $push->sent);
@@ -387,7 +371,6 @@ class RideAdminTest extends TestCase
         $this->actingAs($this->admin());
         $ride = Ride::factory()->create(['seat_capacity' => 3, 'schedule_days' => [1, 2, 3, 4, 5, 6, 7]]);
         Booking::factory()->for($ride)->accepted()->count(2)->create(['trip_date' => '2026-12-17']);
-        // Perjalanan yang sudah selesai tidak menghalangi.
         Booking::factory()->for($ride)->accepted()->count(3)->create(['trip_date' => '2026-12-15', 'trip_status' => Booking::TRIP_COMPLETED]);
 
         $message = 'Sudah ada 2 penumpang diterima untuk Kam, 17 Des. Batalkan dulu pesanan yang tidak muat.';

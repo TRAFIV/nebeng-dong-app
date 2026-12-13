@@ -20,7 +20,6 @@ class PlaceSearchScreen extends StatefulWidget {
   final MapService service;
   final MapLocation? initialLocation;
 
-  /// Tempat yang langsung ditawarkan tanpa menunggu layanan peta.
   final List<MapLocation> quickPlaces;
   @override
   State<PlaceSearchScreen> createState() => _PlaceSearchScreenState();
@@ -153,7 +152,6 @@ class _PlaceSearchScreenState extends State<PlaceSearchScreen> {
         ],
       );
     }
-    // Saran cepat sudah tampil di atas, jadi pesan kosong tidak perlu.
     if (_viewModel.quickMatches.isNotEmpty) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

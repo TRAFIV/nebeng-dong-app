@@ -9,7 +9,6 @@ class TripRating extends Model
 {
     protected $fillable = ['trip_id', 'score', 'comment'];
 
-    /** Setiap penilaian langsung masuk ke rata-rata pengemudinya. */
     protected static function booted(): void
     {
         static::created(fn (TripRating $rating) => $rating->trip?->driver?->addRating($rating->score));

@@ -28,7 +28,6 @@ RoadRoute road() => RoadRoute(
   durationSeconds: 600,
 );
 
-/// Tebengan uji di jalur Air Tawar → Unand.
 Ride testRide({String id = 'r1', int seats = 3, String departure = '07.30'}) =>
     Ride(
       id: id,
@@ -45,8 +44,6 @@ Ride testRide({String id = 'r1', int seats = 3, String departure = '07.30'}) =>
       geography: RideGeography(origin: from, destination: to, route: road()),
     );
 
-/// Repository uji: datanya bisa diganti dan setiap fetch bisa ditahan, untuk
-/// menguji urutan muat dan pembaruan data dari repository.
 class ControlledRepository extends RideRepository {
   List<Ride> _rides = [];
   final requests = <Completer<List<Ride>>>[];

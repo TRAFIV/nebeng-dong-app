@@ -4,7 +4,6 @@ import 'package:praktikum_mobile/theme/app_colors.dart';
 import 'package:praktikum_mobile/theme/app_spacing.dart';
 import 'package:praktikum_mobile/theme/app_text_styles.dart';
 
-/// Ajakan singkat dengan maskot bersama, khusus alur apresiasi pengemudi.
 class ReputationIntro extends StatelessWidget {
   const ReputationIntro({
     super.key,

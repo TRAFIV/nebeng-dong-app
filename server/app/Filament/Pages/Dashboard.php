@@ -8,7 +8,6 @@ use Filament\Pages\Dashboard as BaseDashboard;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Htmlable;
 
-/** Beranda admin: yang perlu ditindak dulu, angka ringkasan di bawahnya. */
 class Dashboard extends BaseDashboard
 {
     protected static ?string $title = 'Beranda';

@@ -3,8 +3,6 @@ import 'package:praktikum_mobile/theme/app_colors.dart';
 import 'package:praktikum_mobile/theme/app_spacing.dart';
 import 'package:praktikum_mobile/theme/app_text_styles.dart';
 
-/// Membuka kalender "Kapan berangkat?". Mengetuk tanggal langsung memilihnya;
-/// `null` bila ditutup tanpa memilih.
 Future<DateTime?> showTripDateSheet(
   BuildContext context, {
   required DateTime selected,
@@ -31,7 +29,6 @@ class TripDateSheet extends StatelessWidget {
   final DateTime selected;
   final DateTime today;
 
-  /// Tanggal terakhir yang bisa dipesan (batas yang sama dengan server).
   final DateTime lastDate;
 
   @override

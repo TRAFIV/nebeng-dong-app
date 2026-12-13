@@ -6,16 +6,6 @@ import 'package:praktikum_mobile/core/network/api_config.dart';
 import 'package:praktikum_mobile/core/network/api_exception.dart';
 import 'package:praktikum_mobile/core/network/token_store.dart';
 
-/// Satu pintu ke REST API kelompok untuk semua modul.
-///
-/// Mengurus hal yang sama di setiap permintaan, supaya repository modul cukup
-/// menulis alamat endpoint dan cara membaca datanya:
-/// - header JSON dan `Authorization: Bearer <token>` bila sudah masuk;
-/// - batas waktu [ApiConfig.timeout];
-/// - membuka amplop `{"data": ...}` dari jawaban sukses;
-/// - mengubah kegagalan menjadi [ApiException] dengan pesan ramah.
-///
-/// Kontrak lengkapnya ada di `docs/api/kontrak-api.md`.
 class ApiClient {
   ApiClient({
     required this.baseUrl,
@@ -28,8 +18,6 @@ class ApiClient {
   final Uri baseUrl;
   final TokenStore _tokens;
 
-  /// Dipanggil saat server menolak token yang dikirim (401): sesi habis.
-  /// Tidak dipanggil untuk 401 tanpa token (mis. login salah).
   void Function()? onUnauthorized;
   final http.Client _http;
   final Duration timeout;
@@ -51,7 +39,6 @@ class ApiClient {
 
   void close() => _http.close();
 
-  /// `rides` + `https://server/api/v1` → `https://server/api/v1/rides`.
   Uri _uri(String path, Map<String, String>? query) {
     final base = baseUrl.path.endsWith('/') ? baseUrl.path : '${baseUrl.path}/';
     final relative = path.startsWith('/') ? path.substring(1) : path;
@@ -95,7 +82,6 @@ class ApiClient {
       onUnauthorized?.call();
     }
     if (status >= 200 && status < 300) {
-      // Jawaban sukses dibungkus `{"data": ...}`; tanpa amplop dipakai apa adanya.
       return json is Map && json.containsKey('data') ? json['data'] : json;
     }
     throw _failure(status, json);
@@ -107,7 +93,6 @@ class ApiClient {
     try {
       return jsonDecode(text);
     } on FormatException {
-      // Halaman error HTML dari server/proxy tetap diperlakukan sesuai kodenya.
       if (response.statusCode >= 400) return null;
       throw _error(
         ApiErrorKind.invalidResponse,
@@ -118,7 +103,6 @@ class ApiClient {
     }
   }
 
-  /// Error dari server berbentuk `{"message": "...", "errors": {"kolom": ["..."]}}`.
   ApiException _failure(int status, Object? json) {
     final kind = switch (status) {
       401 => ApiErrorKind.unauthorized,

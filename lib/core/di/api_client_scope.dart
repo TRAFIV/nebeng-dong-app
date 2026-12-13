@@ -3,11 +3,6 @@ import 'package:praktikum_mobile/core/network/api_client.dart';
 import 'package:praktikum_mobile/core/network/api_config.dart';
 import 'package:praktikum_mobile/core/network/token_store.dart';
 
-/// Menyediakan satu [ApiClient] untuk seluruh aplikasi.
-///
-/// Bila `API_BASE_URL` tidak diisi dan tidak ada klien yang disuntikkan,
-/// scope berisi `null`; provider repository lalu memakai data lokal.
-/// Hanya klien yang dibuat di sini yang ditutup di sini.
 class ApiClientProvider extends StatefulWidget {
   const ApiClientProvider({
     super.key,
@@ -20,7 +15,6 @@ class ApiClientProvider extends StatefulWidget {
   final ApiClient? client;
   final TokenStore? tokenStore;
 
-  /// Server menolak token (401): token sudah dihapus, tinggal arahkan ke Login.
   final VoidCallback? onSessionExpired;
   final Widget child;
 
@@ -49,7 +43,6 @@ class _ApiClientProviderState extends State<ApiClientProvider> {
 
   bool _handlingExpiry = false;
 
-  /// Beberapa permintaan bisa gagal bersamaan; tangani sekali saja.
   Future<void> _expired() async {
     if (_handlingExpiry) return;
     _handlingExpiry = true;
@@ -80,10 +73,8 @@ class ApiClientScope extends InheritedWidget {
     required super.child,
   });
 
-  /// `null` berarti aplikasi berjalan dengan data lokal.
   final ApiClient? client;
 
-  /// Dipakai alur Login untuk menyimpan dan menghapus token.
   final TokenStore tokenStore;
 
   static ApiClient? maybeOf(BuildContext context) =>

@@ -22,7 +22,6 @@ class ListCostShares extends ListRecords
 
     public function getTabs(): array
     {
-        // Angka dihitung saat tampil, supaya ikut berubah setelah aksi baris.
         return [
             'semua' => Tab::make('Semua'),
             'menunggu' => Tab::make('Perlu dikonfirmasi')

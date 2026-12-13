@@ -73,7 +73,6 @@ class _RatingScreenState extends State<RatingScreen> {
     final viewModel = _viewModel;
     final result = await viewModel.submit(_comment.text);
     if (!mounted || viewModel != _viewModel || result == null) return;
-    // Rebuild PopScope after the save lock is released before returning a result.
     await WidgetsBinding.instance.endOfFrame;
     if (mounted && viewModel == _viewModel) {
       Navigator.of(context).pop<TripRating>(result);
@@ -89,7 +88,6 @@ class _RatingScreenState extends State<RatingScreen> {
         canPop: !_viewModel.saving,
         child: GestureDetector(
           behavior: HitTestBehavior.translucent,
-          // Hanya menutup keyboard, bukan tombol untuk pembaca layar.
           excludeFromSemantics: true,
           onTap: () => FocusScope.of(context).unfocus(),
           child: Stack(

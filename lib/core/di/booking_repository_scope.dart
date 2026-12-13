@@ -4,11 +4,6 @@ import 'package:praktikum_mobile/features/booking/data/booking_repository.dart';
 import 'package:praktikum_mobile/features/booking/data/local_booking_repository.dart';
 import 'package:praktikum_mobile/features/booking/data/remote_booking_repository.dart';
 
-/// Provider siklus hidup BookingRepository di level root aplikasi.
-///
-/// Tanpa repository suntikan: memakai [RemoteBookingRepository] bila
-/// [ApiClientScope] berisi klien (`API_BASE_URL` diisi), selain itu memakai
-/// [LocalBookingRepository] (data latihan).
 class BookingRepositoryProvider extends StatefulWidget {
   const BookingRepositoryProvider({
     super.key,

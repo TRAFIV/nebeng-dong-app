@@ -3,11 +3,6 @@ import 'package:praktikum_mobile/shared/maps/models/map_location.dart';
 import 'package:praktikum_mobile/shared/models/ride.dart';
 import 'package:praktikum_mobile/shared/models/vehicle_kind.dart';
 
-/// Membaca satu tebengan dari JSON server. Bentuknya mengikuti
-/// `docs/api/kontrak-api.md` bagian Rute (`GET /rides`).
-///
-/// Pembaca disimpan di folder data, bukan di model, supaya model tetap bebas
-/// dari detail server dan bisa dipakai data lokal maupun server.
 Ride rideFromJson(Object? value) {
   final json = asJsonMap(value);
   final driver = json.readMap('driver');
@@ -37,7 +32,6 @@ Ride rideFromJson(Object? value) {
       origin: origin,
       destination: destination,
       route: RoadRoute(
-        // Urutan koordinat GeoJSON: [lng, lat].
         points: route
             .read<List<Object?>>('coordinates')
             .map(GeoPoint.fromGeoJson),
@@ -51,14 +45,12 @@ Ride rideFromJson(Object? value) {
 List<Ride> ridesFromJson(Object? value) =>
     asJsonMapList(value).map(rideFromJson).toList();
 
-/// Tanggal "2026-12-15" tanpa jam, sama dengan tanggal perjalanan lain.
 DateTime? _date(String? value) {
   if (value == null) return null;
   final date = DateTime.parse(value);
   return DateTime(date.year, date.month, date.day);
 }
 
-/// Hari ISO 1–7; nilai lain membuat JSON dianggap tidak sah.
 Set<int>? _days(List<Object?>? values) {
   if (values == null) return null;
   return {

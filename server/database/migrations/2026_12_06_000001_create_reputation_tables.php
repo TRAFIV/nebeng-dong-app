@@ -29,7 +29,6 @@ return new class extends Migration
             $table->string('comment', 200)->default('');
             $table->timestamps();
         });
-        // Token HP memakai tabel `devices` bersama (fondasi notifikasi).
     }
 
     public function down(): void

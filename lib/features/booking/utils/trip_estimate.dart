@@ -1,12 +1,7 @@
 import 'package:praktikum_mobile/shared/maps/models/map_location.dart';
 
-/// Tahap perjalanan menurut jadwal.
 enum TripPhase { beforeDeparture, toPickup, toDestination, arrived }
 
-/// Perkiraan perjalanan dari jam cabut dan lama tempuh rute.
-///
-/// Bukan GPS: pengemudi tidak memakai aplikasi, jadi posisi aslinya tidak
-/// diketahui. Kecepatan dianggap rata sepanjang jalur.
 class TripEstimate {
   TripEstimate({required this.route, required this.departure, GeoPoint? pickup})
     : pickupFraction = pickup == null ? null : route.nearestTo(pickup).fraction;
@@ -14,7 +9,6 @@ class TripEstimate {
   final RoadRoute route;
   final DateTime departure;
 
-  /// Letak titik jemput di sepanjang jalur; `null` bila tidak punya pin.
   final double? pickupFraction;
 
   Duration _after(double fraction) =>
@@ -25,7 +19,6 @@ class TripEstimate {
   DateTime? get pickupTime =>
       pickupFraction == null ? null : departure.add(_after(pickupFraction!));
 
-  /// Bagian perjalanan yang sudah ditempuh, 0 sampai 1.
   double progressAt(DateTime now) {
     if (route.durationSeconds <= 0) return now.isBefore(departure) ? 0 : 1;
     final elapsed = now.difference(departure).inSeconds;

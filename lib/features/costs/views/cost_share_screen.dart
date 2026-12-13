@@ -15,15 +15,6 @@ import 'package:praktikum_mobile/theme/app_colors.dart';
 import 'package:praktikum_mobile/theme/app_spacing.dart';
 import 'package:praktikum_mobile/theme/app_text_styles.dart';
 
-/// Ongkos satu perjalanan (FR-09, FR-10, FR-11): rincian, total vs bagian
-/// per penumpang, deklarasi "Sudah bayar" dan konfirmasi dua arah.
-///
-/// Rincian Ongkos dan Status Pembayaran digabung menjadi satu layar karena
-/// isinya hampir sama (rute, ongkos, pengemudi) — usulan Mikail saat
-/// integrasi server, 10 Desember 2026. Tata letak dan salinan mengikuti
-/// revisi Figma Shiddiq (11 Desember 2026), dengan "Bagian tiap penumpang"
-/// disederhanakan jadi "Kamu" saja — API cuma mengirim ongkos milik sendiri,
-/// bukan data penumpang lain.
 class CostShareScreen extends StatefulWidget {
   const CostShareScreen({
     super.key,
@@ -217,8 +208,6 @@ class _CostShareScreenState extends State<CostShareScreen> {
     );
   }
 
-  /// Tombol lapor bayar menempel di bawah, jadi langsung terlihat tanpa
-  /// menggulir. Setelah dilaporkan tidak ada lagi yang perlu ditekan.
   Widget? _buildBottomBar(CostShare? share) {
     if (share == null || share.paymentStatus != PaymentStatus.unreported) {
       return null;
@@ -281,8 +270,6 @@ class _CostShareScreenState extends State<CostShareScreen> {
   }
 }
 
-/// Yang harus dibayar penumpang, paling menonjol di layar. Total serombongan
-/// hanya keterangan supaya tidak dikira tagihannya.
 class _AmountCard extends StatelessWidget {
   const _AmountCard({required this.share});
 
@@ -314,7 +301,6 @@ class _AmountCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
-          // Nominal tidak boleh patah di tengah angka saat teks diperbesar.
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
@@ -336,7 +322,6 @@ class _AmountCard extends StatelessWidget {
   }
 }
 
-/// Garis titik-titik vertikal antara asal dan tujuan di kartu perjalanan.
 class _RouteDotDivider extends StatelessWidget {
   const _RouteDotDivider();
 
@@ -364,8 +349,6 @@ class _RouteDotDivider extends StatelessWidget {
   }
 }
 
-/// Bar info berwarna dengan ikon, dipakai untuk penjelasan status
-/// pembayaran (tenang/brand) dan konfirmasi selesai (hijau/success).
 class _StatusInfoBanner extends StatelessWidget {
   const _StatusInfoBanner({required this.message, required this.tone});
 
@@ -417,8 +400,6 @@ class _StatusInfoBanner extends StatelessWidget {
   }
 }
 
-/// Dua langkah konfirmasi (FR-11): kamu lapor bayar, lalu driver/admin
-/// mengonfirmasi penerimaan. "Lunas" tercapai saat keduanya selesai.
 class _TwoWayConfirmation extends StatelessWidget {
   const _TwoWayConfirmation({required this.status});
 

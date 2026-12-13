@@ -133,7 +133,6 @@ void main() {
       ),
       isNotNull,
     );
-    // Titik di diagonal lurus bukan berada di geometry jalan yang belok.
     expect(
       RouteMatcher.match(
         road,
@@ -145,7 +144,6 @@ void main() {
   });
 
   test('Perjalanan pendek arah terbalik tidak dianggap searah', () {
-    // Jalan lurus ke selatan ±1,1 km, titik tiap ±111 m.
     final road = RoadRoute(
       points: [
         for (var i = 0; i <= 10; i++) GeoPoint(-0.900 - i * 0.001, 100.35),
@@ -154,10 +152,9 @@ void main() {
       durationSeconds: 120,
     );
     const nearEnd = GeoPoint(-0.909, 100.35);
-    const before = GeoPoint(-0.906, 100.35); // ±333 m sebelum nearEnd
+    const before = GeoPoint(-0.906, 100.35);
     expect(RouteMatcher.match(road, before, nearEnd), isNotNull);
     expect(RouteMatcher.match(road, nearEnd, before), isNull);
-    // Titik agak jauh dari jalan (±200 m) tetap cocok searah.
     expect(
       RouteMatcher.match(road, const GeoPoint(-0.906, 100.3518), nearEnd),
       isNotNull,

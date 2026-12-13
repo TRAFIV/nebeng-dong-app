@@ -7,7 +7,6 @@ use App\Models\Ride;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
-/** @extends Factory<Booking> Pesanan contoh Khatib Sulaiman → Unand. */
 class BookingFactory extends Factory
 {
     public function definition(): array

@@ -11,7 +11,6 @@ import 'package:praktikum_mobile/shared/utils/departure.dart';
 
 enum SearchResultsStatus { loading, success, error }
 
-/// Urutan hasil yang bisa dipilih penumpang.
 enum RideSort {
   earliest('Paling cepat'),
   cheapest('Termurah'),
@@ -27,8 +26,6 @@ class RideResultsViewModel extends ViewModel {
     required this.request,
     this.simulateError = false,
   }) : _filter = request.filter {
-    // Kalau data repository berubah (misalnya pembaruan dari backend nanti,
-    // FR-07), hasil dihitung ulang tanpa memuat ulang layar.
     repository.addListener(refresh);
   }
   final RideRepository repository;
@@ -45,7 +42,6 @@ class RideResultsViewModel extends ViewModel {
   SearchResultsStatus get status => _status;
   RideSort get sort => _sort;
 
-  /// Hasil beserta perkiraan jam lewat dan jarak jalan kaki, sudah diurutkan.
   List<MatchedRide> get matches => List.unmodifiable(_matches);
   List<Ride> get results =>
       List.unmodifiable(_matches.map((item) => item.ride));
@@ -72,7 +68,6 @@ class RideResultsViewModel extends ViewModel {
     publish();
   }
 
-  /// Toleransi jam pilihan penumpang terhadap perkiraan jam lewat.
   static const timeToleranceMinutes = 15;
 
   void _rematch() {
@@ -91,7 +86,6 @@ class RideResultsViewModel extends ViewModel {
     _matches = _sorted(matches);
   }
 
-  /// Urutan stabil: yang setara tetap memakai urutan kecocokan jalur.
   List<MatchedRide> _sorted(List<MatchedRide> items) {
     final indexed = items.indexed.toList();
     int byEarliest(MatchedRide a, MatchedRide b) {
@@ -99,14 +93,12 @@ class RideResultsViewModel extends ViewModel {
           a.pickupEtaMinute ?? parseDepartureMinute(a.ride.departureTime);
       final mb =
           b.pickupEtaMinute ?? parseDepartureMinute(b.ride.departureTime);
-      // Jam yang tidak terbaca ditaruh paling akhir.
       if (ma == null || mb == null) {
         return (ma == null ? 1 : 0) - (mb == null ? 1 : 0);
       }
       return ma.compareTo(mb);
     }
 
-    // Ongkos 0 = belum diatur, ditaruh paling akhir.
     int fareKey(MatchedRide m) =>
         m.ride.farePerPerson == 0 ? 1 << 30 : m.ride.farePerPerson;
     indexed.sort((x, y) {
@@ -139,7 +131,6 @@ class RideResultsViewModel extends ViewModel {
       _status = SearchResultsStatus.success;
     } catch (error, stackTrace) {
       if (isDisposed || generation != _generation) return;
-      // Detail teknis untuk debugging; pengguna hanya melihat pesan ramah.
       debugPrint('Gagal memuat tebengan: $error\n$stackTrace');
       _status = SearchResultsStatus.error;
       final reason = error is ApiException

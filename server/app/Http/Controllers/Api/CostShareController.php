@@ -9,12 +9,8 @@ use App\Models\CostShare;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
-/**
- * Modul 3 (Shiddiq). Kontrak: docs/api/kontrak-api.md bagian 4.1.
- */
 class CostShareController extends Controller
 {
-    /** GET /api/v1/cost-shares — ongkos milik penumpang yang masuk, terbaru dulu. */
     public function index(Request $request): AnonymousResourceCollection
     {
         $shares = CostShare::query()
@@ -25,11 +21,6 @@ class CostShareController extends Controller
         return CostShareResource::collection($shares);
     }
 
-    /**
-     * POST /api/v1/cost-shares/{costShare}/declare-payment — deklarasi
-     * "Sudah bayar" di luar aplikasi. Idempotent saat sudah menunggu
-     * konfirmasi; konfirmasi sesungguhnya wewenang admin di panel.
-     */
     public function declarePayment(Request $request, CostShare $costShare): CostShareResource
     {
         abort_if($costShare->user_id !== $request->user()->id, 403);

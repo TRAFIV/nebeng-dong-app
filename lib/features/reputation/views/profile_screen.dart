@@ -32,7 +32,6 @@ class ProfileScreen extends StatefulWidget {
   final Future<void> Function() onLogout;
   final ProfileRepository? repository;
 
-  /// Dipanggil setelah penumpang menilai, agar modul lain memuat ulang.
   final VoidCallback? onRatingsChanged;
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();

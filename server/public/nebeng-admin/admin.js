@@ -1,7 +1,3 @@
-/*
- * Peta di form Rute (Leaflet + OpenStreetMap, pencarian Photon seperti aplikasi).
- * Nilai form disambungkan lewat $wire.$entangle sehingga tetap tersimpan oleh Filament.
- */
 (() => {
   const PADANG = [-0.9300, 100.4000];
   const PHOTON = 'https://photon.komoot.io';
@@ -18,7 +14,6 @@
   const baseMap = (el, center, zoom) => {
     const map = L.map(el, { scrollWheelZoom: false }).setView(center, zoom);
     L.tileLayer(TILE, { maxZoom: 19, attribution: ATTRIBUTION }).addTo(map);
-    // Peta di langkah wizard/tab yang tersembunyi perlu diukur ulang saat tampil.
     new ResizeObserver(() => map.invalidateSize()).observe(el);
     return map;
   };

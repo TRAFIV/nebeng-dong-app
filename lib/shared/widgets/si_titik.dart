@@ -5,16 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:praktikum_mobile/theme/app_colors.dart';
 import 'package:praktikum_mobile/theme/app_motion.dart';
 
-/// Ekspresi Si Titik.
 enum SiTitikMood { greet, search, happy, sad }
 
-/// Gerak Si Titik. [jump] sekali jalan (dua lompatan); lainnya berulang.
 enum SiTitikMotion { none, idle, sway, jump }
 
-/// Maskot Nebeng Dong: titik pada logo yang dihidupkan.
-///
-/// Digambar dengan [CustomPainter], tanpa aset gambar. [onBrand] dipakai di
-/// atas latar oranye (tubuh putih); selain itu tubuhnya oranye.
 class SiTitik extends StatefulWidget {
   const SiTitik({
     super.key,
@@ -30,7 +24,6 @@ class SiTitik extends StatefulWidget {
   final double size;
   final bool onBrand;
 
-  /// Label pembaca layar; `null` berarti hiasan saja.
   final String? semanticLabel;
 
   @override
@@ -129,10 +122,8 @@ class _SiTitikState extends State<SiTitik> with TickerProviderStateMixin {
     _ => 0,
   };
 
-  /// Pipih saat mendarat, memanjang saat melayang.
   static double _squash(double t) => 0.07 * math.cos(2 * math.pi * t);
 
-  /// Mata tertutup sebentar sekitar 95% siklus.
   static double _blinkAmount(double t) {
     const center = 0.95;
     const half = 0.03;
@@ -160,7 +151,6 @@ class _SiTitikPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Semua koordinat dalam kotak 64 × 64.
     final k = size.width / 64;
     canvas
       ..save()

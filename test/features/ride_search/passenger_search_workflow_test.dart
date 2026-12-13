@@ -47,7 +47,6 @@ class _RetryRepository extends RideRepository {
   }
 }
 
-/// Salinan tebengan yang sama dengan sisa satu kursi.
 Ride _withOneSeat(Ride ride) => Ride(
   id: '${ride.id}-satu-kursi',
   driverName: ride.driverName,
@@ -74,13 +73,11 @@ List<LocationSelectionTile> _locations(WidgetTester tester) => tester
     .widgetList<LocationSelectionTile>(find.byType(LocationSelectionTile))
     .toList();
 
-/// Tombol Filter di AppBar berupa ikon; dikenali dari tooltip-nya.
 Future<void> _tapFilter(WidgetTester tester, {bool active = false}) async {
   await tester.tap(find.byTooltip(active ? 'Filter aktif' : 'Filter'));
   await tester.pumpAndSettle();
 }
 
-/// Pin peta dibuka lewat layar pencarian tempat ("Pilih langsung di peta").
 Future<void> _openPin(WidgetTester tester, String endpoint) async {
   await tester.tap(find.byKey(ValueKey('select-$endpoint')));
   await tester.pumpAndSettle();
@@ -136,12 +133,11 @@ void main() {
         HomeScreen(
           userName: 'Mikail',
           repository: repository,
-          // Bagian ini memuat data sendiri; tes ini menguji form saja.
           showUpcoming: false,
         ),
       ),
     );
-    expect(repository.calls, 0); // Form never waits for route data.
+    expect(repository.calls, 0);
     await selectHomeLocation(tester, 'Ke', 'Universitas Andalas');
     final destination = _locations(tester)[1].location;
     expect(_locations(tester)[0].location, isNull);
@@ -205,13 +201,11 @@ void main() {
     expect(locations[1].location!.address, contains('Sumatera Barat'));
     expect(locations[1].location!.point, same(unandPlace.point));
     expect(find.text(locations[1].location!.address), findsOneWidget);
-    // An unconfirmed replacement pin must not mutate the committed point.
     final selected = locations[1].location;
     await _openPin(tester, 'Ke');
     tester.widget<OpenStreetMapView>(find.byType(OpenStreetMapView)).onTap!(
       veteranPlace.point,
     );
-    // Kembali dari peta lalu dari pencarian tempat tanpa memilih.
     await tester.pageBack();
     await tester.pumpAndSettle();
     await tester.pageBack();
@@ -324,7 +318,6 @@ void main() {
     expect(find.text('2 tebengan searah'), findsOneWidget);
     await _tapFilter(tester);
     await _tap(tester, '2 kursi');
-    // Tutup tanpa menerapkan: hasil tidak berubah.
     await tester.tap(find.byTooltip('Tutup'));
     await tester.pumpAndSettle();
     expect(find.text('2 tebengan searah'), findsOneWidget);

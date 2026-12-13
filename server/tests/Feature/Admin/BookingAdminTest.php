@@ -11,7 +11,6 @@ use Illuminate\Support\Carbon;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-/** Admin menerima atau menolak pesanan dengan pemeriksaan kuota per tanggal (Modul 2). */
 class BookingAdminTest extends TestCase
 {
     use RefreshDatabase;
@@ -64,17 +63,14 @@ class BookingAdminTest extends TestCase
             'status' => Booking::STATUS_WAITING,
         ]);
 
-        // Terima pesanan pertama di tanggal A → berhasil, sisa kursi tanggal A = 0.
         Livewire::test(ListBookings::class)->callTableAction('accept', $firstOnA);
         $this->assertSame(Booking::STATUS_ACCEPTED, $firstOnA->fresh()->status);
         $this->assertNotNull($firstOnA->fresh()->decided_at);
         $this->assertSame(0, $ride->seatsLeftOn($dateA));
 
-        // Pesanan kedua di tanggal A ditolak karena kursi habis (tetap waiting).
         Livewire::test(ListBookings::class)->callTableAction('accept', $secondOnA);
         $this->assertSame(Booking::STATUS_WAITING, $secondOnA->fresh()->status);
 
-        // Pesanan di tanggal B tetap bisa diterima karena beda tanggal tidak saling mengurangi kuota.
         Livewire::test(ListBookings::class)->callTableAction('accept', $firstOnB);
         $this->assertSame(Booking::STATUS_ACCEPTED, $firstOnB->fresh()->status);
         $this->assertSame(0, $ride->seatsLeftOn($dateB));

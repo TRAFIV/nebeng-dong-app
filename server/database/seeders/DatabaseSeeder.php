@@ -11,10 +11,6 @@ class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
-    /**
-     * Akun admin pertama dari ADMIN_EMAIL/ADMIN_PASSWORD di .env.
-     * Di luar production juga diisi data demo (DemoSeeder).
-     */
     public function run(): void
     {
         $password = env('ADMIN_PASSWORD');

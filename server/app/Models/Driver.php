@@ -2,26 +2,21 @@
 
 namespace App\Models;
 
-use Database\Factories\DriverFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 
-/** Penyedia tebengan; dikelola admin, bukan akun aplikasi. */
 #[Fillable(['name', 'phone', 'vehicle_type', 'vehicle', 'rating', 'trip_count'])]
 class Driver extends Model
 {
-    /** @use HasFactory<DriverFactory> */
     use HasFactory;
 
     public const VEHICLE_CAR = 'car';
 
-    /** Motor hanya muat satu penumpang. */
     public const VEHICLE_MOTOR = 'motor';
 
-    /** Penumpang terbanyak di mobil 7 kursi, tanpa pengemudi. */
     public const CAR_MAX_PASSENGERS = 6;
 
     public const VEHICLE_TYPES = [
@@ -29,16 +24,11 @@ class Driver extends Model
         self::VEHICLE_MOTOR => 'Motor',
     ];
 
-    /** @return HasMany<Ride, $this> */
     public function rides(): HasMany
     {
         return $this->hasMany(Ride::class);
     }
 
-    /**
-     * Masukkan satu penilaian penumpang ke rata-rata. Rating awal dari data
-     * contoh dianggap rata-rata dari perjalanan yang sudah tercatat.
-     */
     public function addRating(int $score): void
     {
         DB::transaction(function () use ($score): void {

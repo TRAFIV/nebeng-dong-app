@@ -4,10 +4,8 @@ import 'package:praktikum_mobile/theme/app_colors.dart';
 import 'package:praktikum_mobile/theme/app_spacing.dart';
 import 'package:praktikum_mobile/theme/app_text_styles.dart';
 
-/// Nada warna badge, sama dengan varian komponen Figma `Badge`.
 enum StatusTone { success, brand, neutral, warning }
 
-/// Label status kecil (komponen Figma `Badge`).
 class StatusBadge extends StatelessWidget {
   const StatusBadge({
     super.key,

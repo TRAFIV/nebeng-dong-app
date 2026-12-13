@@ -3,7 +3,6 @@ import 'package:praktikum_mobile/core/view_model.dart';
 import 'package:praktikum_mobile/features/booking/data/booking_repository.dart';
 import 'package:praktikum_mobile/features/booking/models/booking.dart';
 
-/// ViewModel untuk layar Pesanan Saya (FR-05, FR-07).
 class PesananSayaViewModel extends ViewModel {
   PesananSayaViewModel({required this.repository}) {
     repository.addListener(_onRepositoryChanged);
@@ -13,8 +12,6 @@ class PesananSayaViewModel extends ViewModel {
   bool _isLoading = false;
   String? _errorMessage;
 
-  /// ID pesanan yang baru saja dikirim dari AjukanTebengan.
-  /// Dipakai View untuk menampilkan penanda "Baru" tanpa setState.
   String? _newBookingId;
 
   bool get isLoading => _isLoading;
@@ -27,10 +24,8 @@ class PesananSayaViewModel extends ViewModel {
   bool get hasPastBookings => pastBookings.isNotEmpty;
   bool get isEmpty => activeBookings.isEmpty && pastBookings.isEmpty;
 
-  /// Kembalikan true jika [bookingId] adalah pesanan yang baru saja dikirim.
   bool isNew(String bookingId) => bookingId == _newBookingId;
 
-  /// Tandai [bookingId] sebagai pesanan baru; publish agar View ikut rebuild.
   void markNewBooking(String bookingId) {
     _newBookingId = bookingId;
     publish();
@@ -60,7 +55,6 @@ class PesananSayaViewModel extends ViewModel {
     }
   }
 
-  /// Muat ulang lewat tarik layar tanpa mengganti isi dengan loading penuh.
   Future<void> refresh() async {
     try {
       await repository.fetchBookings();

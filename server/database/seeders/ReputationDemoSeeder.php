@@ -8,7 +8,6 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 use RuntimeException;
 
-/** Fixture lokal, bukan pengganti keputusan penerimaan pesanan. */
 class ReputationDemoSeeder extends Seeder
 {
     public function run(): void

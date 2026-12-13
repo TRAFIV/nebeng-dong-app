@@ -13,7 +13,6 @@ use Illuminate\Support\Carbon;
 use Tests\Support\FakePushSender;
 use Tests\TestCase;
 
-/** Pengingat berangkat 30 menit sebelum cabut untuk pesanan diterima (Modul 2). */
 class RemindBookingsCommandTest extends TestCase
 {
     use RefreshDatabase;
@@ -41,7 +40,6 @@ class RemindBookingsCommandTest extends TestCase
             'pickup_location' => 'Halte Trans Padang Ulak Karang',
         ]);
 
-        // Tepat 30 menit ke depan (07.35) juga termasuk jendela pengingat.
         $atBoundary = Booking::factory()->for($ride)->for($user)->accepted()->create([
             'trip_date' => '2026-12-14',
             'departure_time' => '07.35',
@@ -63,7 +61,6 @@ class RemindBookingsCommandTest extends TestCase
         $this->assertNotNull($dueSoon->fresh()->reminded_at);
         $this->assertNotNull($atBoundary->fresh()->reminded_at);
 
-        // Jalan lagi tidak boleh mengirim pengingat kedua untuk pesanan yang sama.
         $this->artisan('bookings:remind')->assertExitCode(0);
         $this->assertCount(2, $push->sent);
     }

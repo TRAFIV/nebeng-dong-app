@@ -4,7 +4,6 @@ import 'package:praktikum_mobile/theme/app_colors.dart';
 import 'package:praktikum_mobile/theme/app_spacing.dart';
 import 'package:praktikum_mobile/theme/app_text_styles.dart';
 
-/// Shared pill surface for editable and read-only locations.
 class LocationPill extends StatelessWidget {
   const LocationPill({super.key, required this.child});
   final Widget child;
@@ -25,8 +24,6 @@ class LocationPill extends StatelessWidget {
   );
 }
 
-/// Penanda Dari (titik) dan Ke (pin) yang disambung garis titik-titik.
-/// Garisnya ikut memanjang sesuai tinggi isi Dari.
 class RouteEndpoints extends StatelessWidget {
   const RouteEndpoints({
     super.key,
@@ -104,9 +101,6 @@ class RouteEndpoints extends StatelessWidget {
   );
 }
 
-/// Ringkasan rute Dari → Ke di layar Detail Tebengan.
-/// Ringkasan Dari/Ke bergaya "Garis & Titik": pin oranye/hijau, label
-/// DARI/KE berwarna, nama tebal dan alamat kecil.
 class RouteLocationSummary extends StatelessWidget {
   const RouteLocationSummary({
     super.key,
@@ -165,7 +159,6 @@ class RouteLocationSummary extends StatelessWidget {
         value: origin,
         address: originAddress,
       ),
-      // Garis penghubung tipis di bawah pin asal.
       Align(
         alignment: Alignment.centerLeft,
         child: Container(

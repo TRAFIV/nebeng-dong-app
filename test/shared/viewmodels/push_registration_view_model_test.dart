@@ -72,7 +72,6 @@ void main() {
     expect(client.disabled, isTrue);
     expect(viewModel.registeredToken, isNull);
 
-    // Setelah berhenti, ketukan lama tidak diteruskan lagi.
     client.tap(const PushMessage(type: 'booking'));
     await pumpEventQueue();
     expect(viewModel.pendingMessage, isNull);
@@ -83,7 +82,6 @@ void main() {
     expect(shell.openForPush('booking'), isTrue);
     expect(shell.selectedTab, PassengerTab.pesanan);
     expect(shell.generationOf(PassengerTab.pesanan), 1);
-    // Satu kejadian di server bisa mengubah tiga modul, jadi semua dimuat ulang.
     expect(shell.generationOf(PassengerTab.ongkos), 1);
     expect(shell.generationOf(PassengerTab.profil), 1);
     expect(shell.generationOf(PassengerTab.cari), 0);

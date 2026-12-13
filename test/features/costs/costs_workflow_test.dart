@@ -12,7 +12,6 @@ Future<LocalCostRepository> pumpCosts(
   WidgetTester tester, {
   bool simulateError = false,
 }) async {
-  // Layar tinggi supaya semua kartu ListView ikut dibangun.
   tester.view.physicalSize = const Size(1080, 3200);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -62,7 +61,6 @@ void main() {
     'Workflow: Riwayat → Rincian Ongkos (gabung status) → Sudah Bayar → menunggu konfirmasi',
     (tester) async {
       final repository = await pumpCosts(tester);
-      // cost-1 dan cost-4 belum bayar, cost-2 menunggu, cost-3 lunas.
       final unpaid = find.widgetWithText(StatusBadge, 'Belum bayar');
       expect(unpaid, findsNWidgets(2));
       expect(
@@ -70,14 +68,11 @@ void main() {
         findsOneWidget,
       );
 
-      // Riwayat: buka perjalanan terbaru yang belum lunas (cost-1).
       await tester.tap(unpaid.first);
       await tester.pumpAndSettle();
 
-      // Rincian Ongkos: rute, ongkos final dan status pembayaran satu layar.
       expect(find.text('Rincian Ongkos'), findsOneWidget);
       expect(find.text('Rp5.000'), findsOneWidget);
-      // Bagian penumpang paling menonjol; total hanya keterangan.
       expect(find.text('Yang kamu bayar'), findsOneWidget);
       expect(
         find.text('Satu rombongan: total Rp15.000 untuk 3 penumpang.'),
@@ -85,7 +80,6 @@ void main() {
       );
       expect(find.text('Konfirmasi dua arah'), findsOneWidget);
 
-      // Batal di dialog tidak mengubah apa pun.
       await tester.tap(find.text('Udah Bayar!'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Belum'));
@@ -95,7 +89,6 @@ void main() {
         PaymentStatus.unreported,
       );
 
-      // Konfirmasi deklarasi.
       await tester.tap(find.text('Udah Bayar!'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Iya, Udah'));
@@ -112,10 +105,8 @@ void main() {
         PaymentStatus.pendingConfirmation,
       );
 
-      // Kembali: Riwayat ikut diperbarui dari repository sesi.
       await tester.pageBack();
       await tester.pumpAndSettle();
-      // cost-1 dan cost-2 kini menunggu konfirmasi, cost-4 tetap belum bayar.
       expect(
         find.widgetWithText(StatusBadge, 'Menunggu konfirmasi'),
         findsNWidgets(2),

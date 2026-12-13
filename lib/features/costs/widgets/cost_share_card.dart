@@ -8,14 +8,9 @@ import 'package:praktikum_mobile/theme/app_colors.dart';
 import 'package:praktikum_mobile/theme/app_spacing.dart';
 import 'package:praktikum_mobile/theme/app_text_styles.dart';
 
-/// Teks nominal ongkos; "Belum diatur" tidak pernah ditampilkan sebagai Rp0.
 String fareText(CostShare share) =>
     share.isFareSet ? formatRupiah(share.farePerPerson!) : 'Belum diatur';
 
-/// Keterangan total serombongan, mis. "total Rp15.000 untuk 3 penumpang".
-///
-/// Hanya keterangan: yang dibayar penumpang adalah [fareText]. `null` bila
-/// belum diatur admin atau penumpangnya sendirian (totalnya sama).
 String? tripTotalText(CostShare share) {
   final total = share.totalFare;
   final count = share.passengerCount;
@@ -23,7 +18,6 @@ String? tripTotalText(CostShare share) {
   return 'total ${formatRupiah(total)} untuk $count penumpang';
 }
 
-/// Kartu satu perjalanan pada layar Ongkos.
 class CostShareCard extends StatelessWidget {
   const CostShareCard({super.key, required this.share, required this.onTap});
 

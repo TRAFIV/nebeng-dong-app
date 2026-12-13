@@ -4,7 +4,6 @@ import 'package:praktikum_mobile/core/view_model.dart';
 import 'package:praktikum_mobile/shared/maps/services/open_map_service.dart';
 import 'package:praktikum_mobile/shared/maps/models/map_location.dart';
 
-/// Autocomplete state independent of TextEditingController and navigation.
 class LocationSearchViewModel extends ViewModel {
   factory LocationSearchViewModel({
     required MapService service,
@@ -14,8 +13,6 @@ class LocationSearchViewModel extends ViewModel {
   LocationSearchViewModel._(this._service, this._selected, this._quickPlaces);
   MapService _service;
 
-  /// Tempat yang sudah dikenal aplikasi. Dicocokkan langsung tanpa internet,
-  /// jadi tetap bisa dipilih walau layanan peta sedang lambat.
   final List<MapLocation> _quickPlaces;
   String _query = '';
   Timer? _debounce;
@@ -31,7 +28,6 @@ class LocationSearchViewModel extends ViewModel {
   String? get error => _error;
   bool get searched => _searched;
 
-  /// Saran cepat yang nama atau alamatnya memuat teks ketikan; semua jika kosong.
   List<MapLocation> get quickMatches {
     final query = _query.toLowerCase();
     return List.unmodifiable(

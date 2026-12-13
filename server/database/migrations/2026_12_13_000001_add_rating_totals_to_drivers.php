@@ -7,10 +7,6 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * Jumlah dan banyaknya penilaian disimpan utuh, karena kolom `rating` hanya
- * satu angka di belakang koma: merata-ratakan dari sana membuat angkanya macet.
- */
 return new class extends Migration
 {
     public function up(): void
@@ -20,7 +16,6 @@ return new class extends Migration
             $table->unsignedInteger('rating_count')->default(0)->after('rating_total');
         });
 
-        // Penilaian dan perjalanan yang sudah ada belum pernah dihitung.
         TripRating::with('trip')->orderBy('id')->get()
             ->each(fn (TripRating $rating) => Driver::find($rating->trip?->driver_id)?->addRating($rating->score));
         Trip::where('status', 'completed')->get()

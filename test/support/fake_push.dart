@@ -6,7 +6,6 @@ import 'package:praktikum_mobile/core/push/push_client.dart';
 class FakePushClient implements PushClient {
   FakePushClient({this.token = 'token-hp-1', this.launchMessage});
 
-  /// `null` = penumpang menolak izin notifikasi.
   String? token;
   PushMessage? launchMessage;
   int enableCalls = 0;

@@ -1,5 +1,3 @@
-# Server Nebeng Dong: PHP 8.4 + Apache untuk Laravel.
-# Dipakai sama persis di laptop (pengembangan) dan VPS.
 FROM php:8.4-apache
 
 RUN apt-get update \
@@ -8,7 +6,6 @@ RUN apt-get update \
     && a2enmod rewrite headers \
     && rm -rf /var/lib/apt/lists/*
 
-# Apache melayani folder public/ milik Laravel.
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' \
         /etc/apache2/sites-available/*.conf \

@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:praktikum_mobile/theme/app_colors.dart';
 
-/// Tampilan navbar penumpang. Perpindahan tab diatur oleh
-/// `PassengerShellScreen`; widget ini hanya menampilkan dan melapor ketukan.
 class PassengerNavigation extends StatelessWidget {
   const PassengerNavigation({
     super.key,
@@ -25,7 +23,6 @@ class PassengerNavigation extends StatelessWidget {
         height: 72,
         selectedIndex: selectedIndex,
         onDestinationSelected: onDestinationSelected,
-        // Ganti tab langsung, seperti navbar aplikasi pada umumnya.
         animationDuration: Duration.zero,
         destinations: const [
           NavigationDestination(

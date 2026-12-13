@@ -20,8 +20,6 @@ import 'package:praktikum_mobile/theme/app_colors.dart';
 import 'package:praktikum_mobile/theme/app_spacing.dart';
 import 'package:praktikum_mobile/theme/app_text_styles.dart';
 
-/// Layar Ajukan Tebengan: pilih tanggal berangkat, tentukan titik jemput
-/// (manual atau pin peta), tulis catatan, lalu kirim permintaan (FR-05, FR-06).
 class AjukanTebenganScreen extends StatefulWidget {
   const AjukanTebenganScreen({
     super.key,
@@ -34,7 +32,6 @@ class AjukanTebenganScreen extends StatefulWidget {
   final Ride ride;
   final BookingRepository? repository;
 
-  /// "Dari" hasil pencarian; dipakai bila dekat jalur tebengan ini.
   final MapLocation? initialPickup;
   final DateTime? initialTripDate;
 
@@ -162,11 +159,9 @@ class _AjukanTebenganScreenState extends State<AjukanTebenganScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // 1. Ringkasan kecil (tidak mengulang kartu pengemudi + peta besar Info Tebengan)
                   _CompactRideSummary(ride: ride),
                   const SizedBox(height: AppSpacing.md),
 
-                  // 2. Pilih tanggal berangkat (maks. 7 hari ke depan sesuai hari jalan)
                   Text('Tanggal berangkat', style: AppTextStyles.labelLarge),
                   const SizedBox(height: AppSpacing.sm),
                   SingleChildScrollView(
@@ -212,7 +207,6 @@ class _AjukanTebenganScreenState extends State<AjukanTebenganScreen> {
                   ],
                   const SizedBox(height: AppSpacing.md),
 
-                  // 3. Titik jemput: ketik patokan atau isi dari peta
                   AppTextField(
                     label: 'Titik jemput',
                     controller: _pickupController,
@@ -239,7 +233,6 @@ class _AjukanTebenganScreenState extends State<AjukanTebenganScreen> {
                   Text(_viewModel.pickupHint, style: AppTextStyles.caption),
                   const SizedBox(height: AppSpacing.md),
 
-                  // 4. Catatan buat pengemudi
                   AppTextField(
                     label: 'Catatan buat ${ride.driverName}',
                     hint: 'Contoh: pakai jaket hijau, tunggu di halte',
@@ -357,7 +350,6 @@ class _CompactRideSummary extends StatelessWidget {
   }
 }
 
-/// Penanda titik jemput sudah dipasangi pin peta, bisa dilepas lagi.
 class _PinnedNote extends StatelessWidget {
   const _PinnedNote({required this.onClear});
 

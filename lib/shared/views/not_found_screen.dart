@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:praktikum_mobile/routes/app_routes.dart';
 import 'package:praktikum_mobile/theme/app_spacing.dart';
 
-/// Halaman cadangan ketika route tidak dikenal atau argument tidak valid.
 class NotFoundScreen extends StatelessWidget {
   const NotFoundScreen({
     super.key,

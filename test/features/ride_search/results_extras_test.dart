@@ -9,7 +9,7 @@ import 'package:praktikum_mobile/shared/models/vehicle_kind.dart';
 
 void main() {
   test('Perkiraan lewat = jam cabut + durasi × posisi jemput', () {
-    final ride = demoRides.first; // 07.30
+    final ride = demoRides.first;
     final duration = ride.geography!.route.durationSeconds;
     final atStart = MatchedRide(ride, const RouteMatch(80, 40));
     final halfway = MatchedRide(

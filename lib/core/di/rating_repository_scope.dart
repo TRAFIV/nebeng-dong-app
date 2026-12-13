@@ -6,9 +6,6 @@ import 'package:praktikum_mobile/features/reputation/data/remote_rating_reposito
 import 'package:praktikum_mobile/features/reputation/data/local_rating_repository.dart';
 import 'package:praktikum_mobile/features/reputation/data/rating_repository.dart';
 
-/// Satu repository rating per sesi aplikasi, supaya rating yang baru disimpan
-/// langsung terlihat setiap kali tab Profil dibuka lagi.
-/// Repository tidak memegang resource, jadi tidak ada yang perlu di-dispose.
 class RatingRepositoryProvider extends StatefulWidget {
   const RatingRepositoryProvider({
     super.key,

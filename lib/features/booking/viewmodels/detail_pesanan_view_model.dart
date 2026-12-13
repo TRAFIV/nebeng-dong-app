@@ -8,7 +8,6 @@ import 'package:praktikum_mobile/features/booking/data/booking_repository.dart';
 import 'package:praktikum_mobile/features/booking/models/booking.dart';
 import 'package:praktikum_mobile/shared/utils/departure.dart';
 
-/// ViewModel untuk layar Detail Pesanan (FR-05, FR-07, FR-08).
 class DetailPesananViewModel extends ViewModel {
   DetailPesananViewModel({required this.booking, required this.repository}) {
     repository.addListener(_onRepositoryChanged);
@@ -35,8 +34,6 @@ class DetailPesananViewModel extends ViewModel {
 
   Timer? _departureTimer;
 
-  /// Tombol dan status berganti tepat saat jam cabut lewat, walau layar ini
-  /// sedang terbuka dan tidak ada data baru dari server.
   void _watchDeparture() {
     _departureTimer?.cancel();
     final date = booking.tripDate;
@@ -49,7 +46,6 @@ class DetailPesananViewModel extends ViewModel {
     _departureTimer = Timer(wait + const Duration(seconds: 1), publish);
   }
 
-  /// Ambil status terbaru; admin bisa sudah memutuskan sejak daftar dimuat.
   Future<void> refresh() async {
     if (repository.isSimulation) return;
     try {
@@ -75,7 +71,6 @@ class DetailPesananViewModel extends ViewModel {
       return success;
     } on ApiException catch (e) {
       _errorMessage = e.message;
-      // Ditolak karena statusnya sudah berubah: perbarui tombolnya juga.
       await refresh();
       return false;
     } catch (e) {

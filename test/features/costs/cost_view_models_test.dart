@@ -7,7 +7,6 @@ import 'package:praktikum_mobile/features/costs/models/cost_share.dart';
 import 'package:praktikum_mobile/features/costs/viewmodels/cost_history_view_model.dart';
 import 'package:praktikum_mobile/features/costs/viewmodels/cost_share_view_model.dart';
 
-/// Repository uji yang deklarasinya bisa ditahan atau digagalkan.
 class ControlledCostRepository extends LocalCostRepository {
   ControlledCostRepository() : super(delay: Duration.zero);
 
@@ -44,7 +43,7 @@ void main() {
       expect(viewModel.history.every((s) => s.tripCompleted), isTrue);
       expect(viewModel.upcoming.map((s) => s.id), ['cost-5']);
       expect(viewModel.isSimulation, isTrue);
-      expect(viewModel.confirmedCount, 1); // cost-3 saja.
+      expect(viewModel.confirmedCount, 1);
       expect(viewModel.unconfirmedCount, 3);
       viewModel.dispose();
     });
@@ -103,11 +102,11 @@ void main() {
         return result;
       }
 
-      expect(canDeclare('cost-1'), isTrue); // selesai, belum dilaporkan
-      expect(canDeclare('cost-2'), isFalse); // menunggu konfirmasi
-      expect(canDeclare('cost-3'), isFalse); // terkonfirmasi
-      expect(canDeclare('cost-4'), isFalse); // ongkos belum diatur
-      expect(canDeclare('cost-5'), isFalse); // belum berangkat
+      expect(canDeclare('cost-1'), isTrue);
+      expect(canDeclare('cost-2'), isFalse);
+      expect(canDeclare('cost-3'), isFalse);
+      expect(canDeclare('cost-4'), isFalse);
+      expect(canDeclare('cost-5'), isFalse);
       expect(canDeclare('missing'), isFalse);
     });
 

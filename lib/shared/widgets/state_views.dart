@@ -7,7 +7,6 @@ import 'package:praktikum_mobile/theme/app_colors.dart';
 import 'package:praktikum_mobile/theme/app_spacing.dart';
 import 'package:praktikum_mobile/theme/app_text_styles.dart';
 
-/// Tampilan saat data sedang dimuat: titik berjalan di garis rute.
 class LoadingView extends StatelessWidget {
   const LoadingView({super.key, this.message = 'Memuat data...'});
 
@@ -33,7 +32,6 @@ class LoadingView extends StatelessWidget {
   }
 }
 
-/// Tampilan saat data berhasil dimuat tetapi kosong, ditemani Si Titik.
 class EmptyView extends StatelessWidget {
   const EmptyView({
     super.key,
@@ -45,12 +43,9 @@ class EmptyView extends StatelessWidget {
 
   final String message;
 
-  /// Langkah berikutnya yang bisa langsung ditekan, mis. "Cari tebengan".
   final String? actionLabel;
   final VoidCallback? onAction;
 
-  /// Tidak lagi digambar (Si Titik menggantikannya); dipertahankan agar
-  /// pemanggil lama tetap jalan.
   final IconData icon;
 
   @override
@@ -89,7 +84,6 @@ class EmptyView extends StatelessWidget {
   }
 }
 
-/// Tampilan saat terjadi error, lengkap dengan tombol coba lagi.
 class ErrorView extends StatelessWidget {
   const ErrorView({super.key, required this.message, required this.onRetry});
 
@@ -136,7 +130,6 @@ class ErrorView extends StatelessWidget {
   }
 }
 
-/// Banner pesan error kecil untuk dipakai di dalam form.
 class ErrorBanner extends StatelessWidget {
   const ErrorBanner({super.key, required this.message});
 

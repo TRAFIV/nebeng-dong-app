@@ -20,8 +20,6 @@ import 'package:praktikum_mobile/shared/widgets/user_avatar.dart';
 import 'package:praktikum_mobile/shared/maps/widgets/open_street_map_view.dart';
 import 'package:praktikum_mobile/shared/maps/widgets/route_endpoints.dart';
 
-/// Info Tebengan: peta, jam dan rute, kursi/ongkos/kendaraan, pengemudi,
-/// lalu tombol untuk membuka Ajukan Tebengan (FR-04, FR-05, FR-09).
 class RideDetailScreen extends StatefulWidget {
   const RideDetailScreen({
     super.key,
@@ -32,7 +30,6 @@ class RideDetailScreen extends StatefulWidget {
 
   final Ride ride;
 
-  /// Tanggal yang dicari penumpang; diteruskan ke Ajukan Tebengan.
   final DateTime? tripDate;
   final MapLocation? pickup;
 
@@ -67,11 +64,9 @@ class _RideDetailScreenState extends State<RideDetailScreen> {
     super.dispose();
   }
 
-  /// Buka Ajukan Tebengan; titik jemput dan catatan diisi di sana.
   Future<void> _requestToJoin() async {
     if (!_viewModel.startRequest()) return;
 
-    // Hasilnya Booking bila terkirim, null bila pengguna kembali tanpa mengirim.
     final result = await Navigator.pushNamed<Object?>(
       context,
       AppRoutes.ajukanTebengan,
@@ -89,7 +84,6 @@ class _RideDetailScreenState extends State<RideDetailScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Permintaan terkirim! Tunggu kabar ya.')),
     );
-    // Arahkan ke tab Pesanan Saya agar user bisa memantau pesanannya.
     if (!PassengerShellScope.openTab(context, PassengerTab.pesanan)) {
       Navigator.pushNamedAndRemoveUntil(
         context,
@@ -113,7 +107,6 @@ class _RideDetailScreenState extends State<RideDetailScreen> {
           shape: const Border(bottom: BorderSide(color: AppColors.border)),
         ),
         body: SafeArea(
-          // Halaman pendek: semua bagian dibangun sekaligus.
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(AppSpacing.md),
             child: Column(
@@ -240,7 +233,6 @@ class _RideDetailScreenState extends State<RideDetailScreen> {
   }
 }
 
-/// Jam cabut, jarak/durasi, rute Dari/Ke, dan jalan raya mini.
 class _TripCard extends StatelessWidget {
   const _TripCard({
     required this.ride,
@@ -334,7 +326,6 @@ class _TripCard extends StatelessWidget {
   );
 }
 
-/// Satu fakta singkat: ikon, label kecil, nilai tebal.
 class _Fact extends StatelessWidget {
   const _Fact({
     required this.icon,

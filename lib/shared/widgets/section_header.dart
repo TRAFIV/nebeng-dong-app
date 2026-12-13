@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:praktikum_mobile/theme/app_text_styles.dart';
 
-/// Judul bagian dengan tautan aksi di kanan (komponen Figma `Section Header`).
 class SectionHeader extends StatelessWidget {
   const SectionHeader({
     super.key,
@@ -13,7 +12,6 @@ class SectionHeader extends StatelessWidget {
 
   final String title;
 
-  /// Teks tautan di kanan; tautan disembunyikan bila `null`.
   final String? actionLabel;
   final VoidCallback? onAction;
 

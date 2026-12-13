@@ -11,7 +11,6 @@ import 'package:praktikum_mobile/shared/widgets/app_text_field.dart';
 import 'package:praktikum_mobile/shared/maps/widgets/location_field.dart';
 import 'package:praktikum_mobile/shared/maps/widgets/open_street_map_view.dart';
 
-/// Pin hanya dikembalikan setelah konfirmasi, bukan ketika peta digeser.
 class LocationPickerScreen extends StatefulWidget {
   const LocationPickerScreen({
     super.key,
@@ -25,10 +24,8 @@ class LocationPickerScreen extends StatefulWidget {
   final MapService service;
   final MapLocation? initialLocation;
 
-  /// Tebengan yang dituju: jalurnya digambar dan pin menempel di situ.
   final RideGeography? geography;
 
-  /// "Dari" penumpang, ditandai di peta sebagai "Tempatmu".
   final GeoPoint? walkFrom;
   @override
   State<LocationPickerScreen> createState() => _LocationPickerScreenState();
@@ -51,7 +48,6 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
       route: widget.geography?.route,
       walkFrom: widget.walkFrom,
     );
-    // Titik usulan belum punya alamat: langsung dicarikan.
     final initial = widget.initialLocation;
     if (widget.geography != null &&
         initial != null &&
@@ -79,7 +75,6 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
 
   void _placePin(GeoPoint target) {
     _viewModel.placePin(target);
-    // Jalurnya bisa di luar layar bila peta digeser jauh; ikuti pinnya.
     final pin = mapLatLng(_viewModel.selected!.point);
     final camera = _controller.camera;
     if (!camera.visibleBounds.contains(pin)) _controller.move(pin, camera.zoom);
@@ -143,7 +138,6 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
                 selected: _viewModel.selected?.point,
                 geography: widget.geography,
                 walkFrom: widget.walkFrom,
-                // Mulai dari dekat supaya jalannya terbaca dan mudah diketuk.
                 fitRoute: false,
                 onTap: _placePin,
               ),

@@ -1,4 +1,3 @@
-/// Kumpulan fungsi validasi yang bisa dipakai ulang.
 abstract final class Validators {
   static String? requiredField(
     String? value, {

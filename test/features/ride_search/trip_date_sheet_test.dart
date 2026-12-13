@@ -17,7 +17,6 @@ Widget _app(Widget home) => MaterialApp(
 );
 
 void main() {
-  // Jam tes: Selasa 24 November 2026, jadi bisa memilih sampai 1 Desember.
   testWidgets('Tanggal dipilih dari kalender, dibatasi 7 hari ke depan', (
     tester,
   ) async {
@@ -39,7 +38,6 @@ void main() {
 
     await open('Hari ini');
     expect(find.text('November 2026'), findsOneWidget);
-    // Kemarin tidak bisa dipilih: kalender tetap terbuka.
     await tester.tap(find.text('23'));
     await tester.pumpAndSettle();
     expect(find.byType(CalendarDatePicker), findsOneWidget);
@@ -48,7 +46,6 @@ void main() {
     expect(find.byType(CalendarDatePicker), findsNothing);
     expect(find.text('Kam, 26 Nov'), findsOneWidget);
 
-    // Batasnya melewati akhir bulan: 1 Desember bisa, 2 Desember tidak.
     await open('Kam, 26 Nov');
     await tester.tap(find.byIcon(Icons.chevron_right));
     await tester.pumpAndSettle();
@@ -60,7 +57,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Sel, 1 Des'), findsOneWidget);
 
-    // Ditutup tanpa memilih: tanggal tidak berubah.
     await open('Sel, 1 Des');
     await tester.tap(find.byTooltip('Tutup'));
     await tester.pumpAndSettle();

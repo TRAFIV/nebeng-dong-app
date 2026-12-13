@@ -5,10 +5,6 @@ import 'package:praktikum_mobile/theme/app_motion.dart';
 import 'package:praktikum_mobile/theme/app_spacing.dart';
 import 'package:praktikum_mobile/theme/app_text_styles.dart';
 
-/// Kolom Dari/Ke: ketuk untuk mencari tempat atau memilih pin di peta.
-///
-/// Pin oranye untuk asal, hijau untuk tujuan; label DARI/KE berwarna sama.
-/// Saat lokasinya berganti (mis. ditukar), isinya meluncur masuk.
 class LocationSelectionTile extends StatelessWidget {
   const LocationSelectionTile({
     super.key,
@@ -22,10 +18,8 @@ class LocationSelectionTile extends StatelessWidget {
   final MapLocation? location;
   final VoidCallback onSearch;
 
-  /// Keterangan kecil di samping label, mis. "lokasimu sekarang".
   final String? note;
 
-  /// Teks saat kosong; bawaan "Pilih lokasi asal"/"Pilih tujuanmu".
   final String? placeholder;
 
   @override
@@ -44,7 +38,6 @@ class LocationSelectionTile extends StatelessWidget {
               borderRadius: AppRadius.controlAll,
               onTap: onSearch,
               child: Padding(
-                // Sisi kanan dikosongkan untuk tombol tukar Dari/Ke.
                 padding: const EdgeInsets.fromLTRB(
                   AppSpacing.ms,
                   AppSpacing.sm,

@@ -9,7 +9,6 @@ use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** Modul 1 — contoh tes endpoint untuk modul lain. */
 class RideApiTest extends TestCase
 {
     use RefreshDatabase;
@@ -42,7 +41,6 @@ class RideApiTest extends TestCase
             ->assertJsonPath('data.0.driver.vehicle_type', 'car')
             ->assertJsonPath('data.0.schedule_days', [1, 2, 3, 4, 5])
             ->assertJsonPath('data.0.route.coordinates.0', [100.3548088, -0.9099249]);
-        // Data pribadi pengemudi tidak pernah dikirim.
         $this->assertStringNotContainsString('08123456789', $response->getContent());
     }
 
@@ -64,7 +62,6 @@ class RideApiTest extends TestCase
         $this->seed(DemoSeeder::class);
 
         $this->assertSame(4, Ride::count());
-        // Belum ada pesanan, jadi semua rute contoh masih punya kursi.
         $this->getJson('/api/v1/rides')
             ->assertOk()
             ->assertJsonCount(4, 'data')
@@ -79,7 +76,6 @@ class RideApiTest extends TestCase
         $weekend = Ride::factory()->create(['schedule_days' => [6, 7]]);
         $unknown = Ride::factory()->create(['schedule' => 'Kalau sempat', 'schedule_days' => null]);
 
-        // 20 Desember 2026 hari Minggu.
         $this->getJson('/api/v1/rides?date=2026-12-20')
             ->assertOk()
             ->assertJsonCount(2, 'data')
@@ -95,7 +91,6 @@ class RideApiTest extends TestCase
         $today = today()->toDateString();
         $tomorrow = today()->addDay()->toDateString();
         Booking::factory()->for($ride)->accepted()->create(['trip_date' => $tomorrow]);
-        // Yang masih menunggu belum mengambil kursi.
         Booking::factory()->for($ride)->create(['trip_date' => $tomorrow]);
 
         $this->getJson("/api/v1/rides?date={$today}")->assertJsonPath('data.0.seats_available', 2);
@@ -103,7 +98,6 @@ class RideApiTest extends TestCase
 
         Booking::factory()->for($ride)->accepted()->create(['trip_date' => $tomorrow]);
         $this->getJson("/api/v1/rides?date={$tomorrow}")->assertJsonCount(0, 'data');
-        // Tanpa tanggal: tanggal jalan terdekat (hari ini) masih kosong.
         $this->getJson('/api/v1/rides')->assertJsonPath('data.0.seats_available', 2);
     }
 
@@ -122,7 +116,6 @@ class RideApiTest extends TestCase
 
         $this->assertSame([$weekly->id], $ids('?date=2026-12-15'));
         $this->assertSame([$once->id, $weekly->id], $ids('?date=2026-12-16'));
-        // Hari yang sama minggu depan tidak ikut: ini bukan jadwal rutin.
         $this->assertSame([$weekly->id], $ids('?date=2026-12-23'));
         $this->getJson('/api/v1/rides?date=2026-12-16')
             ->assertJsonPath('data.0.run_date', '2026-12-16')

@@ -19,13 +19,6 @@ import 'package:praktikum_mobile/shared/viewmodels/push_registration_view_model.
 import 'package:praktikum_mobile/shared/widgets/passenger_navigation.dart';
 import 'package:praktikum_mobile/shared/widgets/passenger_shell_scope.dart';
 
-/// Kerangka utama penumpang: satu navbar tetap dan empat halaman tab.
-///
-/// Tab bisa dipilih lewat navbar atau digeser ke kiri/kanan. Pindah tab hanya
-/// mengganti isi di atas navbar, tanpa route baru, sehingga navbar tidak ikut
-/// beranimasi. Tab dibangun saat pertama terlihat lalu tetap hidup, sehingga
-/// isi dan posisi gulirnya terjaga. Halaman lanjutan (Hasil, Detail, form)
-/// dibuka di atas shell dan menutupi navbar.
 class PassengerShellScreen extends StatefulWidget {
   const PassengerShellScreen({super.key, required this.userName});
 
@@ -42,7 +35,6 @@ class _PassengerShellScreenState extends State<PassengerShellScreen>
   PageController? _pages;
   RatingRepository? _fallbackRatingRepository;
 
-  /// True saat perubahan tab berasal dari geseran, agar halaman tidak dilompatkan lagi.
   bool _changedBySwipe = false;
 
   PassengerSyncViewModel? _sync;
@@ -53,7 +45,6 @@ class _PassengerShellScreenState extends State<PassengerShellScreen>
     WidgetsBinding.instance.addObserver(this);
   }
 
-  /// Kembali ke aplikasi: admin bisa sudah memutuskan sesuatu sementara itu.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) _syncFromServer();
@@ -61,8 +52,6 @@ class _PassengerShellScreenState extends State<PassengerShellScreen>
 
   void _syncFromServer() {
     _sync?.sync();
-    // Profil dibangun ulang hanya bila tidak ada halaman lain di atasnya,
-    // supaya form penilaian yang sedang diisi tidak kehilangan induknya.
     if (mounted && !Navigator.of(context).canPop()) {
       _viewModel!.refresh(const [PassengerTab.profil]);
     }
@@ -87,7 +76,6 @@ class _PassengerShellScreenState extends State<PassengerShellScreen>
 
   PushRegistrationViewModel? _push;
 
-  /// Setelah masuk: daftarkan HP ini untuk notifikasi akun tersebut.
   void _startPush() {
     if (_push != null) return;
     final scope = PushScope.maybeOf(context);
@@ -102,7 +90,6 @@ class _PassengerShellScreenState extends State<PassengerShellScreen>
     _push!.start();
   }
 
-  /// Notifikasi diketuk: tutup halaman lanjutan lalu buka tab tujuannya.
   void _openPushedTab() {
     final message = _push?.takePendingMessage();
     if (message == null || !mounted) return;
@@ -125,8 +112,6 @@ class _PassengerShellScreenState extends State<PassengerShellScreen>
     super.dispose();
   }
 
-  /// Tab dipilih dari navbar atau dari layar lain: lompat langsung ke halamannya
-  /// tanpa melewati (dan memuat) tab di antaranya.
   void _syncPage() {
     if (_changedBySwipe) {
       _changedBySwipe = false;
@@ -164,12 +149,10 @@ class _PassengerShellScreenState extends State<PassengerShellScreen>
       repository:
           AuthRepositoryScope.maybeOf(context) ?? const LocalAuthRepository(),
     );
-    // Lepas token notifikasi selagi token login masih berlaku.
     await _push?.stop();
     await session.logout();
     if (!mounted) return;
     _sync?.clear();
-    // Masuk berikutnya dimulai dari tab Cari.
     _viewModel!.select(PassengerTab.cari);
     Navigator.of(context)
         .pushNamedAndRemoveUntil(AppRoutes.login, (route) => false);
@@ -193,7 +176,6 @@ class _PassengerShellScreenState extends State<PassengerShellScreen>
     PassengerTab.ongkos => const CostHistoryScreen(),
     PassengerTab.profil => ProfileScreen(
       onLogout: _confirmLogout,
-      // Detail Pesanan ikut tahu perjalanannya sudah dinilai.
       onRatingsChanged: _sync?.sync,
       ratingRepository:
           RatingRepositoryScope.maybeOf(context) ??
@@ -209,14 +191,11 @@ class _PassengerShellScreenState extends State<PassengerShellScreen>
     builder: (context, _) {
       final selected = _viewModel!.selectedTab;
       return PopScope(
-        // Tombol kembali di tab lain membawa ke Cari dulu, baru keluar.
         canPop: selected == PassengerTab.cari,
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop) _onTabSelected(PassengerTab.cari);
         },
         child: Scaffold(
-          // PageView hanya membangun halaman yang terlihat, jadi data tab lain
-          // baru dimuat saat tab itu pertama kali dibuka atau digeser.
           body: PageView.builder(
             controller: _pages,
             itemCount: PassengerTab.values.length,
@@ -226,8 +205,6 @@ class _PassengerShellScreenState extends State<PassengerShellScreen>
               return _KeepAlivePage(
                 child: TickerMode(
                   enabled: tab == selected,
-                  // Kunci berganti saat notifikasi meminta data baru,
-                  // sehingga tab dibangun ulang dan memuat ulang isinya.
                   child: KeyedSubtree(
                     key: ValueKey(
                       '${tab.name}-${_viewModel!.generationOf(tab)}',
@@ -249,7 +226,6 @@ class _PassengerShellScreenState extends State<PassengerShellScreen>
   );
 }
 
-/// Menjaga halaman tab tetap hidup setelah digeser keluar layar.
 class _KeepAlivePage extends StatefulWidget {
   const _KeepAlivePage({required this.child});
 

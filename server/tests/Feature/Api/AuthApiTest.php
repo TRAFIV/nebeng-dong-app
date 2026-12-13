@@ -74,7 +74,6 @@ class AuthApiTest extends TestCase
             ->assertCreated()
             ->assertJsonPath('data.user.name', 'Siti Rahma')
             ->assertJsonPath('data.user.email', 'siti@student.unand.ac.id')
-            // Peran dari permintaan diabaikan.
             ->assertJsonPath('data.user.role', User::ROLE_PASSENGER)
             ->assertJsonMissingPath('data.user.password');
 
@@ -118,7 +117,6 @@ class AuthApiTest extends TestCase
             ->assertStatus(401)
             ->assertExactJson(['message' => 'Sesi kamu berakhir. Silakan masuk lagi.']);
 
-        // Klien yang tidak mengirim header Accept JSON tetap dijawab 401, bukan dialihkan.
         $this->get('/api/v1/me')
             ->assertStatus(401)
             ->assertExactJson(['message' => 'Sesi kamu berakhir. Silakan masuk lagi.']);

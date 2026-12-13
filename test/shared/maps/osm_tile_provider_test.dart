@@ -16,7 +16,6 @@ void main() {
   test('Native tile setup can populate mutable headers and retain custom User-Agent', () {
     final provider = createOsmTileProvider();
     addTearDown(provider.dispose);
-    // Exercise the real native TileLayer constructor, even without fetching tiles.
     expect(
       () => TileLayer(urlTemplate: MapConfig.tileUrl, tileProvider: provider),
       returnsNormally,
@@ -26,9 +25,6 @@ void main() {
       () => TileLayer(urlTemplate: MapConfig.tileUrl, tileProvider: provider),
       returnsNormally,
     );
-    expect(
-      provider.cachingProvider,
-      isNull,
-    ); // Built-in HTTP cache remains enabled.
+    expect(provider.cachingProvider, isNull);
   });
 }

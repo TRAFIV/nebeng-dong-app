@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:praktikum_mobile/theme/app_spacing.dart';
 import 'package:praktikum_mobile/theme/app_text_styles.dart';
 
-/// Kolom isian berlabel (komponen Figma `Input Field`).
 class AppTextField extends StatelessWidget {
   const AppTextField({
     super.key,
@@ -42,7 +41,6 @@ class AppTextField extends StatelessWidget {
   final IconData? icon;
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Aksi di ujung kolom, mis. tombol "Peta".
   final Widget? suffix;
 
   @override

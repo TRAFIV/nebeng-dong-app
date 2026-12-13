@@ -5,8 +5,6 @@ import 'package:praktikum_mobile/theme/app_motion.dart';
 import 'package:praktikum_mobile/theme/app_spacing.dart';
 import 'package:praktikum_mobile/theme/app_text_styles.dart';
 
-/// Baris pintasan "Tempat tujuan": ketuk untuk mengisi Ke, tekan lama untuk
-/// menghapus, "Tambah" untuk menyimpan tempat baru.
 class SavedPlaceShortcuts extends StatelessWidget {
   const SavedPlaceShortcuts({
     super.key,
@@ -21,12 +19,10 @@ class SavedPlaceShortcuts extends StatelessWidget {
   final List<SavedPlace> places;
   final bool Function(SavedPlace place) isSelected;
 
-  /// Label kecil kuning di pojok (mis. "Pagi ini"); `null` = tanpa label.
   final String? Function(SavedPlace place)? tagFor;
   final ValueChanged<SavedPlace> onSelect;
   final ValueChanged<SavedPlace> onRemove;
 
-  /// `null` bila sudah penuh.
   final VoidCallback? onAdd;
 
   @override
@@ -75,12 +71,10 @@ class _Shortcut extends StatelessWidget {
     this.tag,
   });
 
-  /// Label kecil kuning di pojok kanan atas ikon.
   final String? tag;
 
   final String name;
 
-  /// `null` untuk tombol Tambah.
   final SavedPlaceKind? kind;
   final bool selected;
   final String semanticHint;

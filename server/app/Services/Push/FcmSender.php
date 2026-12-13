@@ -8,22 +8,12 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
 
-/**
- * FCM HTTP v1 dengan kunci service account Firebase.
- *
- * Firebase hanya mengantar notifikasi: isi data cukup jenis dan ID, data
- * aplikasi tetap di database server ini. Token akses Google dibuat dari JWT
- * bertanda tangan RS256 (ekstensi openssl bawaan PHP), disimpan di cache
- * ±55 menit.
- */
 class FcmSender implements PushSender
 {
     private const SCOPE = 'https://www.googleapis.com/auth/firebase.messaging';
 
-    /** @param  array{project_id: string, client_email: string, private_key: string, token_uri?: string}  $credentials */
     public function __construct(private readonly array $credentials) {}
 
-    /** Membaca file service account; null bila tidak ada atau tidak lengkap. */
     public static function fromFile(?string $path): ?self
     {
         if ($path === null || $path === '' || ! is_file($path)) {

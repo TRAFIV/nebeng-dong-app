@@ -2,12 +2,6 @@
 
 namespace App\Support;
 
-/**
- * Hari jalan rute: angka ISO 1 = Senin … 7 = Minggu.
- *
- * Aplikasi memakai daftar hari (schedule_days) untuk pilihan "Hari ini/Besok";
- * teks (schedule) tetap dikirim sebagai label yang mudah dibaca.
- */
 final class Schedule
 {
     public const DAYS = [
@@ -20,12 +14,6 @@ final class Schedule
         7 => 'Minggu',
     ];
 
-    /**
-     * Membaca teks jadwal lama, mis. "Senin–Jumat", "Senin, Rabu",
-     * "Setiap hari". Null bila tidak terbaca.
-     *
-     * @return list<int>|null
-     */
     public static function parse(string $text): ?array
     {
         $text = str_replace("jum'at", 'jumat', mb_strtolower($text));
@@ -59,11 +47,6 @@ final class Schedule
         return $days === [] ? null : self::normalize($days);
     }
 
-    /**
-     * Label dari daftar hari: "Setiap hari", "Senin–Jumat", atau "Senin, Rabu".
-     *
-     * @param  array<int|string>  $days
-     */
     public static function label(array $days): string
     {
         $days = self::normalize($days);
@@ -79,12 +62,6 @@ final class Schedule
         return implode(', ', array_map(fn (int $day) => self::DAYS[$day], $days));
     }
 
-    /**
-     * Angka 1–7 unik dan urut (CheckboxList mengirim teks "1", "2", …).
-     *
-     * @param  array<int|string>  $days
-     * @return list<int>
-     */
     public static function normalize(array $days): array
     {
         $days = array_values(array_unique(array_filter(

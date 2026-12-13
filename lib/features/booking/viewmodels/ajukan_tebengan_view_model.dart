@@ -8,7 +8,6 @@ import 'package:praktikum_mobile/shared/models/ride.dart';
 import 'package:praktikum_mobile/shared/utils/distance_format.dart';
 import 'package:praktikum_mobile/shared/utils/departure.dart';
 
-/// ViewModel untuk layar Ajukan Tebengan (FR-05, FR-06).
 class AjukanTebenganViewModel extends ViewModel {
   AjukanTebenganViewModel({
     required this.ride,
@@ -47,17 +46,12 @@ class AjukanTebenganViewModel extends ViewModel {
     repository.addListener(publish);
   }
 
-  /// Sudah punya pesanan aktif di tebengan dan tanggal ini; server menolak
-  /// pesanan ganda, jadi tanggalnya tidak bisa dipilih lagi.
   bool isBooked(DateTime date) => repository.hasActiveBooking(ride.id, date);
 
-  /// "Dari" saat mencari; ditandai di peta titik jemput.
   late final GeoPoint? searchedFrom;
 
-  /// "Dari" penumpang bila letaknya bukan di tepi jalur.
   MapLocation? _walkFrom;
 
-  /// Titik jalur terdekat dari lokasi penumpang, usulan awal di peta.
   MapLocation? get suggestedPickup {
     final from = _walkFrom;
     final route = ride.geography?.route;
@@ -65,7 +59,6 @@ class AjukanTebenganViewModel extends ViewModel {
     return MapLocation.pin(route.closestPointTo(from.point));
   }
 
-  /// Petunjuk di bawah kolom titik jemput.
   String get pickupHint {
     final from = _walkFrom;
     final route = ride.geography?.route;
@@ -128,7 +121,6 @@ class AjukanTebenganViewModel extends ViewModel {
     if (value.trim().length < 3) {
       return 'Titik jemput minimal 3 karakter';
     }
-    // Teks saja tidak bisa dicek letaknya, jadi titiknya wajib ada di peta.
     if (ride.geography != null && _pickupPin == null) {
       return 'Tandai titiknya di peta dulu, ya';
     }
@@ -193,7 +185,6 @@ class AjukanTebenganViewModel extends ViewModel {
   }
 
   static List<DateTime> _buildAvailableDates(Ride ride, DateTime today) {
-    // Sekali jalan: tanggalnya sudah pasti.
     if (ride.runDate case final date?) return List.unmodifiable([date]);
     final days = ride.scheduleDays;
     final candidates = <DateTime>[];

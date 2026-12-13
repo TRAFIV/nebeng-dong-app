@@ -22,12 +22,10 @@ class BookingResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Pesanan';
 
-    // Paling atas di grup Perjalanan: ini yang paling sering dibuka admin.
     protected static ?int $navigationSort = 0;
 
     protected static string|\UnitEnum|null $navigationGroup = 'Perjalanan';
 
-    /** Angka di menu: pesanan yang menunggu jawaban admin. */
     public static function getNavigationBadge(): ?string
     {
         $count = Booking::where('status', Booking::STATUS_WAITING)->count();
@@ -45,7 +43,6 @@ class BookingResource extends Resource
         return 'Pesanan menunggu jawaban';
     }
 
-    /** Pesanan hanya dibuat penumpang lewat aplikasi. */
     public static function canCreate(): bool
     {
         return false;
@@ -64,7 +61,6 @@ class BookingResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
         ];
     }
 

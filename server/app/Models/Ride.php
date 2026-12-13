@@ -4,7 +4,6 @@ namespace App\Models;
 
 use App\Support\Schedule;
 use Carbon\CarbonInterface;
-use Database\Factories\RideFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,7 +12,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
-/** Rute tebengan yang diposting admin atas nama pengemudi (Modul 1). */
 #[Fillable([
     'driver_id', 'vehicle_type',
     'origin_label', 'origin_address', 'origin_lat', 'origin_lng',
@@ -23,28 +21,19 @@ use Illuminate\Support\Carbon;
 ])]
 class Ride extends Model
 {
-    /** @use HasFactory<RideFactory> */
     use HasFactory;
 
-    /** Sekali jalan: hanya pada `run_date`. */
     public const KIND_ONCE = 'once';
 
-    /** Rutin: tiap minggu pada hari di `schedule_days`. */
     public const KIND_WEEKLY = 'weekly';
 
-    /** @return BelongsTo<Driver, $this> */
     public function driver(): BelongsTo
     {
         return $this->belongsTo(Driver::class);
     }
 
-    /**
-     * Titik jemput harus di jalan yang dilewati tebengan. Aplikasi menempelkan
-     * pin ke jalur; sisanya hanya kelonggaran untuk pembulatan koordinat.
-     */
     public const PICKUP_TOLERANCE_METERS = 30;
 
-    /** Jarak lurus (meter) sebuah titik ke bagian jalur yang paling dekat. */
     public function metersFromRoute(float $lat, float $lng): float
     {
         $points = $this->route_coordinates ?? [];
@@ -64,17 +53,11 @@ class Ride extends Model
         return $nearest;
     }
 
-    /** @return HasMany<Booking, $this> */
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class);
     }
 
-    /**
-     * Sisa kursi rute pada tanggal [$date]: kapasitas dikurangi total kursi
-     * pesanan berstatus `accepted` di tanggal itu. Pesanan `waiting`, `rejected`,
-     * dan `cancelled` tidak mengurangi kuota.
-     */
     public function seatsLeftOn(CarbonInterface|string $date): int
     {
         $dateString = $date instanceof CarbonInterface
@@ -94,17 +77,11 @@ class Ride extends Model
         return $this->run_date === null ? self::KIND_WEEKLY : self::KIND_ONCE;
     }
 
-    /** Tebengan sekali jalan yang sudah cabut; yang rutin tidak pernah habis. */
     public function hasEnded(): bool
     {
         return $this->run_date !== null && $this->departsAt($this->run_date)->isPast();
     }
 
-    /**
-     * Pesanan menunggu/diterima yang perjalanannya belum selesai.
-     *
-     * @return HasMany<Booking, $this>
-     */
     public function openBookings(): HasMany
     {
         return $this->bookings()
@@ -113,7 +90,6 @@ class Ride extends Model
             ->whereDate('trip_date', '>=', today());
     }
 
-    /** Alasan kapasitas tidak bisa jadi [$capacity]; null bila penumpangnya muat. */
     public function capacityBlocker(int $capacity): ?string
     {
         $fullest = $this->openBookings()
@@ -130,7 +106,6 @@ class Ride extends Model
         return "Sudah ada {$fullest->first()} penumpang diterima untuk {$date}. Batalkan dulu pesanan yang tidak muat.";
     }
 
-    /** Apakah jalan pada [$date], menurut `run_date` atau `schedule_days`. */
     public function runsOnDate(CarbonInterface $date): bool
     {
         if ($this->run_date !== null) {
@@ -142,13 +117,11 @@ class Ride extends Model
             || in_array($date->dayOfWeekIso, $this->schedule_days, true);
     }
 
-    /** Waktu cabut rute ini pada [$date]; jam disimpan sebagai "07.30". */
     public function departsAt(CarbonInterface $date): CarbonInterface
     {
         return $date->copy()->startOfDay()->setTimeFromTimeString(str_replace('.', ':', $this->departure_time));
     }
 
-    /** Tanggal jalan terdekat yang belum cabut; acuan bila tanggal tidak dipilih. */
     public function nextRunDate(): CarbonInterface
     {
         if ($this->run_date !== null) {
@@ -163,12 +136,6 @@ class Ride extends Model
         return $date;
     }
 
-    /**
-     * ID rute aktif yang kursinya habis pada tanggal jalan terdekat, untuk
-     * tab "Kursi habis" dan Beranda admin.
-     *
-     * @return list<int>
-     */
     public static function fullOnNextRunIds(): array
     {
         return self::offered()->get()
@@ -176,7 +143,6 @@ class Ride extends Model
             ->modelKeys();
     }
 
-    /** Kendaraan, kursi, dan label jadwal selalu cocok, dari mana pun disimpan. */
     protected static function booted(): void
     {
         static::saving(function (Ride $ride): void {
@@ -194,7 +160,6 @@ class Ride extends Model
         });
     }
 
-    /** Tebengan yang jalan pada [date]; rute rutin tanpa daftar hari tidak disaring. */
     public function scopeRunsOn(Builder $query, CarbonInterface $date): void
     {
         $query->where(fn (Builder $query) => $query
@@ -206,10 +171,8 @@ class Ride extends Model
                     ->orWhereJsonContains('schedule_days', $date->dayOfWeekIso))));
     }
 
-    /** Rutin, atau sekali jalan yang belum cabut. */
     public function scopeNotEnded(Builder $query): void
     {
-        // Jam disimpan "07.30" dengan nol di depan, jadi urut sebagai teks.
         $query->where(fn (Builder $query) => $query
             ->whereNull('run_date')
             ->orWhereDate('run_date', '>', today())
@@ -218,18 +181,11 @@ class Ride extends Model
                 ->where('departure_time', '>=', now()->format('H.i'))));
     }
 
-    /** Sekali jalan yang sudah cabut; disimpan untuk riwayat. */
     public function scopeEnded(Builder $query): void
     {
         $query->whereNotNull('run_date')->whereNot(fn (Builder $query) => $query->notEnded());
     }
 
-    /**
-     * Tebengan yang ditawarkan ke penumpang: ditampilkan admin dan, untuk yang
-     * sekali jalan, belum cabut. Sisa kursi tidak disaring di sini
-     * karena bergantung tanggal: pakai [seatsLeftOn]. Kolom `seats_available`
-     * adalah angka manual lama dan tidak dipakai lagi.
-     */
     public function scopeOffered(Builder $query): void
     {
         $query->where('is_active', true)->notEnded();
@@ -246,7 +202,6 @@ class Ride extends Model
             'seats_available' => 'integer',
             'fare_per_person' => 'integer',
             'schedule_days' => 'array',
-            // Format tetap, supaya tidak bergeser sehari saat dikirim sebagai UTC.
             'run_date' => 'date:Y-m-d',
             'route_coordinates' => 'array',
             'route_distance_m' => 'integer',

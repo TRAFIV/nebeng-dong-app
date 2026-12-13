@@ -4,10 +4,6 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * Tebengan bisa rutin (hari di `schedule_days`) atau sekali jalan pada satu
- * tanggal (`run_date`). Rute yang sudah ada tetap rutin.
- */
 return new class extends Migration
 {
     public function up(): void

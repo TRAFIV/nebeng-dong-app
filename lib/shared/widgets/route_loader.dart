@@ -5,11 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:praktikum_mobile/theme/app_colors.dart';
 import 'package:praktikum_mobile/theme/app_motion.dart';
 
-/// Loading khas Nebeng Dong: titik oranye berjalan di garis rute bertitik
-/// dari asal (oranye) ke tujuan (hijau), seperti logo yang bergerak.
-///
-/// Tetap bergerak di tes (seperti spinner biasa) agar `pumpAndSettle` menunggu
-/// data selesai dimuat; berhenti di tengah bila animasi HP dimatikan.
 class RouteLoader extends StatefulWidget {
   const RouteLoader({super.key, this.width = 180});
 

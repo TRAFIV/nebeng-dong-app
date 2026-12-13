@@ -1,11 +1,6 @@
 import 'package:praktikum_mobile/features/costs/models/cost_share.dart';
 
-/// Aturan kapan penumpang boleh melapor "Sudah bayar" (FR-10).
-///
-/// Dipakai dua kali: ViewModel untuk mengaktifkan tombol, dan repository
-/// sebagai pemeriksa terakhir (perannya nanti diambil alih backend).
 abstract final class PaymentRules {
-  /// Mengembalikan alasan penolakan, atau `null` bila deklarasi boleh dikirim.
   static String? declareBlocker(CostShare share) {
     switch (share.paymentStatus) {
       case PaymentStatus.pendingConfirmation:

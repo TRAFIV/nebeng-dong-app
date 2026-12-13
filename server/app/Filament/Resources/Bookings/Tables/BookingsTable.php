@@ -158,7 +158,6 @@ class BookingsTable
                             ->warning()
                             ->send();
                     }),
-                // Mis. pengemudi sakit: ongkos dan perjalanannya ikut terhapus.
                 Action::make('cancelAccepted')
                     ->after(fn (ListRecords $livewire) => $livewire->dispatch('refresh-sidebar'))
                     ->label('Batalkan')

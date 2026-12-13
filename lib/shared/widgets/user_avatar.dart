@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:praktikum_mobile/theme/app_colors.dart';
 import 'package:praktikum_mobile/theme/app_text_styles.dart';
 
-/// Avatar bulat berisi huruf pertama nama pengguna.
 class UserAvatar extends StatelessWidget {
   const UserAvatar({super.key, required this.name, this.size = 40});
 

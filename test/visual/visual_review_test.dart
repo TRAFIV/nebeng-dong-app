@@ -27,8 +27,6 @@ import 'package:praktikum_mobile/theme/app_theme.dart';
 import '../support/app_fonts.dart';
 import '../support/map_test_support.dart';
 
-/// Screenshot opt-in dari widget asli, bukan mockup atau golden acuan palsu.
-/// flutter test test/visual/visual_review_test.dart --dart-define=SAVE_SCREENSHOTS=true
 void main() {
   testWidgets('Review passenger screens at 360×800', (tester) async {
     tester.view.physicalSize = const Size(360, 800);

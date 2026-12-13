@@ -25,7 +25,6 @@ import 'package:praktikum_mobile/theme/app_theme.dart';
 import '../../support/fake_push.dart';
 import '../../support/map_test_support.dart';
 
-/// Satu pesanan seperti yang dikirim server; tiap tes mengubah sebagian.
 Map<String, Object?> bookingJson([Map<String, Object?> change = const {}]) => {
   'id': 21,
   'ride_id': 7,
@@ -60,7 +59,6 @@ const finished = {
   'trip_id': 9,
 };
 
-/// Server tiruan yang isinya bisa diganti di tengah tes.
 class FakeServer {
   Map<String, Object?> booking = bookingJson();
   int bookingFetches = 0;
@@ -123,7 +121,6 @@ void main() {
     final departed = bookingFromJson(bookingJson(accepted));
     expect(departed.canCancel, isFalse);
     expect(departed.isOnTheWay, isTrue);
-    // Yang belum dijawab admin tetap boleh ditarik kapan pun.
     expect(bookingFromJson(bookingJson()).canCancel, isTrue);
   });
 
@@ -196,7 +193,6 @@ void main() {
     expect(find.byType(RatingScreen), findsOneWidget);
     expect(find.text('Kasih bintang buat Taris'), findsOneWidget);
 
-    // Server mencatat nilainya, lalu tombolnya hilang saat kembali.
     server.booking = bookingJson({...finished, 'rating_score': 5});
     await tester.tap(find.byKey(const ValueKey('star-5')));
     await tester.tap(find.text('Kirim penilaian'));
@@ -251,7 +247,6 @@ void main() {
   testWidgets(
     'Detail memakai status terbaru, bukan status saat daftar dimuat',
     (tester) async {
-      // Daftar masih "Menunggu", tetapi admin sudah menolak.
       final server = await openDetail(
         tester,
         const {},
@@ -260,7 +255,6 @@ void main() {
       expect(find.text('Batalkan Pesanan'), findsNothing);
       expect(find.text('Cariin Tebengan Lain!'), findsOneWidget);
 
-      // Berubah lagi selagi layar terbuka: tarik untuk memuat ulang.
       server.booking = bookingJson(finished);
       await tester.drag(find.byType(ListView), const Offset(0, 400));
       await tester.pumpAndSettle();
@@ -269,7 +263,7 @@ void main() {
   );
 
   test('Info Tebengan mengenali sudah dipesan dan sudah berangkat', () async {
-    final ride = demoRides.first; // 07.30
+    final ride = demoRides.first;
     final today = DateTime(2026, 11, 24);
     final repository = LocalBookingRepository(
       initialBookings: [],
@@ -292,7 +286,6 @@ void main() {
     expect(viewModel.canRequest, isFalse);
     expect(viewModel.buttonLabel, 'Lihat Pesananmu');
 
-    // Tanggal lain dengan tebengan yang sama tetap boleh.
     final tomorrow = RideDetailViewModel(
       ride: ride,
       tripDate: DateTime(2026, 11, 25),
@@ -328,7 +321,6 @@ void main() {
     );
     addTearDown(viewModel.dispose);
 
-    // Hari ini sudah berangkat, besok sudah dipesan, jadi lusa yang terpilih.
     expect(viewModel.availableDates.first, DateTime(2026, 11, 25));
     expect(viewModel.isBooked(DateTime(2026, 11, 25)), isTrue);
     expect(viewModel.selectedDate, DateTime(2026, 11, 26));
@@ -343,7 +335,6 @@ void main() {
   testWidgets('Notifikasi masuk dan kembali ke aplikasi memuat ulang pesanan', (
     tester,
   ) async {
-    // Sinkronisasi berjalan tanpa animasi, jadi pumpAndSettle tidak menunggunya.
     Future<void> settleQuietly() async {
       for (var i = 0; i < 10; i++) {
         await tester.pump(const Duration(milliseconds: 20));

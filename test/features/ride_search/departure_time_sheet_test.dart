@@ -8,7 +8,6 @@ import 'package:praktikum_mobile/theme/app_theme.dart';
 
 import '../../support/map_test_support.dart';
 
-/// Mengetik satu per satu seperti di HP, lewat formatter kotaknya.
 String typeKeys(String keys, {required int max, String from = ''}) {
   var value = TextEditingValue(text: from);
   for (final key in keys.split('')) {
@@ -20,7 +19,6 @@ String typeKeys(String keys, {required int max, String from = ''}) {
 
 void main() {
   test('Kotak jam melengkapi nol sendiri', () {
-    // 3–9 tidak mungkin jadi puluhan jam; 0–2 menunggu angka kedua.
     expect(typeKeys('7', max: 23), '07');
     expect(typeKeys('1', max: 23), '1');
     expect(typeKeys('1.', max: 23), '01');
@@ -29,7 +27,6 @@ void main() {
     expect(typeKeys('30', max: 59), '30');
     expect(typeKeys('8', max: 59), '08');
     expect(typeKeys('.', max: 23), '');
-    // Kotak yang sudah penuh diketik lagi: mulai dari angka baru.
     expect(typeKeys('1', max: 23, from: '07'), '1');
     expect(typeKeys('9', max: 23, from: '25'), '09');
   });
@@ -88,7 +85,6 @@ void main() {
     );
     TextField box(int index) => tester.widget<TextField>(boxes.at(index));
 
-    /// Mengetik ke kotak yang sedang aktif, satu angka tiap kali.
     Future<void> type(String keys) async {
       for (final key in keys.split('')) {
         final active = box(box(0).focusNode!.hasFocus ? 0 : 1);
@@ -102,7 +98,6 @@ void main() {
     FilledButton useButton(String label) =>
         tester.widget(find.widgetWithText(FilledButton, label));
 
-    // Langsung siap diketik di kotak jam; tidak ada daftar jam.
     await open('Semua jam');
     expect(boxes, findsNWidgets(2));
     expect(find.text('Pagi'), findsNothing);
@@ -110,7 +105,6 @@ void main() {
     expect(box(0).focusNode!.hasFocus, isTrue);
     expect(useButton('Pakai jam ini').onPressed, isNull);
 
-    // "845": 08 lalu pindah sendiri ke menit.
     await type('8');
     expect(box(1).focusNode!.hasFocus, isTrue);
     expect(useButton('Pakai jam 08.00').onPressed, isNotNull);
@@ -120,7 +114,6 @@ void main() {
     expect(find.byType(DepartureTimeSheet), findsNothing);
     expect(find.text('08.45'), findsOneWidget);
 
-    // Jam yang tidak ada: diberi tahu dan tombolnya mati, tidak pindah kotak.
     await open('08.45');
     expect(useButton('Pakai jam 08.45').onPressed, isNotNull);
     await type('25');
@@ -128,14 +121,12 @@ void main() {
     expect(useButton('Pakai jam ini').onPressed, isNull);
     expect(box(0).focusNode!.hasFocus, isTrue);
 
-    // Diketik ulang tanpa menghapus, lalu selesai dari keyboard.
     await type('2115');
     expect(find.text('Jamnya dari 00 sampai 23, ya.'), findsNothing);
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
     expect(find.text('21.15'), findsOneWidget);
 
-    // Ganti menitnya saja; jam yang tidak disentuh tetap.
     await open('21.15');
     await tester.tap(boxes.at(1));
     await tester.pumpAndSettle();
@@ -144,7 +135,6 @@ void main() {
     await tester.tap(find.text('Pakai jam 21.45'));
     await tester.pumpAndSettle();
 
-    // Kembali ke semua jam, lalu tutup tanpa memilih tidak mengubah apa pun.
     await open('21.45');
     await tester.tap(find.text('Semua jam'));
     await tester.pumpAndSettle();

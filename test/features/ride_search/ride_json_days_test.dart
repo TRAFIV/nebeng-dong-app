@@ -33,10 +33,9 @@ void main() {
   test('schedule_days dan vehicle_type dari server dipakai', () {
     final ride = rideFromJson(_ride(days: [6, 7], vehicle: 'car'));
     expect(ride.scheduleDays, {6, 7});
-    // Server bilang mobil walau kapasitas 1: data server menang.
     expect(ride.vehicle, VehicleKind.car);
-    expect(rideRunsOn(ride, DateTime(2026, 11, 29)), isTrue); // Minggu
-    expect(rideRunsOn(ride, DateTime(2026, 11, 24)), isFalse); // Selasa
+    expect(rideRunsOn(ride, DateTime(2026, 11, 29)), isTrue);
+    expect(rideRunsOn(ride, DateTime(2026, 11, 24)), isFalse);
   });
 
   test('tebengan sekali jalan hanya jalan di tanggalnya', () {
@@ -48,7 +47,6 @@ void main() {
     expect(ride.isOneOff, isTrue);
     expect(ride.runDate, DateTime(2026, 11, 29));
     expect(rideRunsOn(ride, DateTime(2026, 11, 29, 7, 12)), isTrue);
-    // Minggu depannya sama-sama hari Minggu, tetapi bukan jadwal rutin.
     expect(rideRunsOn(ride, DateTime(2026, 12, 6)), isFalse);
     expect(rideFromJson(_ride(days: [6, 7])).isOneOff, isFalse);
   });
@@ -56,8 +54,8 @@ void main() {
   test('server lama tanpa kolom baru tetap terbaca', () {
     final ride = rideFromJson(_ride());
     expect(ride.scheduleDays, isNull);
-    expect(ride.vehicle, VehicleKind.motor); // ditebak dari 1 kursi
-    expect(rideRunsOn(ride, DateTime(2026, 11, 29)), isTrue); // dari teks
+    expect(ride.vehicle, VehicleKind.motor);
+    expect(rideRunsOn(ride, DateTime(2026, 11, 29)), isTrue);
   });
 
   test('hari di luar 1–7 ditolak', () {

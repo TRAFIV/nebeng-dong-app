@@ -22,10 +22,10 @@ void main() {
     addTearDown(() => AppMotion.ambientEnabled = false);
     await tester.pumpWidget(_badge());
     expect(find.byType(UserAvatar), findsNothing);
-    await tester.pump(const Duration(milliseconds: 5800)); // sudah berputar
+    await tester.pump(const Duration(milliseconds: 5800));
     expect(find.byType(UserAvatar), findsOneWidget);
     expect(find.text('M'), findsOneWidget);
-    await tester.pump(const Duration(milliseconds: 2000)); // kembali
+    await tester.pump(const Duration(milliseconds: 2000));
     expect(find.byType(UserAvatar), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });

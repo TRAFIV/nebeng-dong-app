@@ -20,9 +20,6 @@ import 'package:praktikum_mobile/theme/app_colors.dart';
 import 'package:praktikum_mobile/theme/app_spacing.dart';
 import 'package:praktikum_mobile/theme/app_text_styles.dart';
 
-/// Layar Detail Pesanan: status terkini, rincian rute & titik jemput,
-/// linimasa, aksi pembatalan, serta tautan ke Ongkos/Rating saat selesai
-/// (FR-05, FR-07, FR-08, keputusan #15).
 class DetailPesananScreen extends StatefulWidget {
   const DetailPesananScreen({
     super.key,
@@ -135,7 +132,6 @@ class _DetailPesananScreenState extends State<DetailPesananScreen> {
     if (!mounted) return;
 
     if (success) {
-      // Ongkos dan perjalanan dari pesanan ini ikut hilang di server.
       PassengerShellScope.maybeOf(context)
           ?.refresh(const [PassengerTab.ongkos, PassengerTab.profil]);
       ScaffoldMessenger.of(context).showSnackBar(
@@ -151,8 +147,6 @@ class _DetailPesananScreenState extends State<DetailPesananScreen> {
     Navigator.pushNamed(context, AppRoutes.costDetail, arguments: costShareId);
   }
 
-  /// Langsung ke form bintang perjalanan ini. Data latihan tidak punya
-  /// perjalanan yang sama di modul Penilaian, jadi dibuka lewat tab Profil.
   Future<void> _openRating(Booking booking) async {
     if (_viewModel.repository.isSimulation) {
       if (PassengerShellScope.openTab(context, PassengerTab.profil)) return;
@@ -164,7 +158,6 @@ class _DetailPesananScreenState extends State<DetailPesananScreen> {
       AppRoutes.nilaiPengemudi,
       arguments: RatingTrip(
         id: booking.tripId!,
-        // Pemilik dan pengemudinya ditentukan server dari ID perjalanan.
         driverId: '',
         passengerId: '',
         driverName: booking.driverName,
@@ -215,7 +208,6 @@ class _DetailPesananScreenState extends State<DetailPesananScreen> {
                 children: [
                   _StatusBannerCard(booking: booking),
                   const SizedBox(height: AppSpacing.ms),
-                  // Diterima dan belum selesai: perkiraan letak tebengannya.
                   if (booking.status == BookingStatus.diterima &&
                       !booking.isTripCompleted)
                     TripProgressCard(
@@ -253,7 +245,6 @@ class _DetailPesananScreenState extends State<DetailPesananScreen> {
   }
 
   Widget? _buildBottomBar(Booking booking) {
-    // Sedang jalan: belum ada yang bisa dilakukan penumpang.
     if (booking.isOnTheWay) return null;
     Widget content;
     if (booking.canViewCost || booking.canRateDriver || booking.isRated) {

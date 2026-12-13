@@ -4,7 +4,6 @@ import 'package:praktikum_mobile/features/costs/models/cost_share.dart';
 
 enum CostViewStatus { loading, success, error }
 
-/// State layar Ongkos: Riwayat Ongkos (FR-12) dan perjalanan yang akan datang.
 class CostHistoryViewModel extends ViewModel {
   CostHistoryViewModel({required this.repository, this.simulateError = false}) {
     repository.addListener(_refresh);
@@ -23,19 +22,15 @@ class CostHistoryViewModel extends ViewModel {
   String get errorMessage => _errorMessage;
   bool get isSimulation => repository.isSimulation;
 
-  /// Perjalanan selesai, terbaru dulu.
   List<CostShare> get history => _history;
 
-  /// Perjalanan diterima tapi belum selesai; ongkosnya masih estimasi.
   List<CostShare> get upcoming => _upcoming;
 
   bool get isEmpty => _history.isEmpty && _upcoming.isEmpty;
 
-  /// Perjalanan selesai yang pembayarannya sudah dikonfirmasi penyedia/admin.
   int get confirmedCount =>
       _history.where((s) => s.paymentStatus == PaymentStatus.confirmed).length;
 
-  /// Perjalanan selesai yang pembayarannya belum dikonfirmasi.
   int get unconfirmedCount => _history.length - confirmedCount;
 
   Future<void> load() async {

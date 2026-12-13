@@ -4,10 +4,6 @@ import 'package:praktikum_mobile/features/ride_search/data/local_ride_repository
 import 'package:praktikum_mobile/features/ride_search/data/remote_ride_repository.dart';
 import 'package:praktikum_mobile/features/ride_search/data/ride_repository.dart';
 
-/// Owns only repositories created here; injected instances belong to callers.
-///
-/// Tanpa repository suntikan: pakai server bila [ApiClientScope] berisi klien
-/// (`API_BASE_URL` diisi), selain itu data latihan lokal.
 class RideRepositoryProvider extends StatefulWidget {
   const RideRepositoryProvider({
     super.key,

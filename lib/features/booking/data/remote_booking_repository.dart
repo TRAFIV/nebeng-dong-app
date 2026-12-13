@@ -6,11 +6,6 @@ import 'package:praktikum_mobile/features/booking/models/booking.dart';
 import 'package:praktikum_mobile/shared/maps/models/map_location.dart';
 import 'package:praktikum_mobile/shared/models/ride.dart';
 
-/// Pesanan dari REST API kelompok (`GET /bookings`, `POST /bookings`,
-/// `POST /bookings/{id}/cancel`).
-///
-/// Mengikuti pola `RemoteRideRepository` dan `RemoteCostRepository`:
-/// kegagalan dilempar sebagai `ApiException` agar ditangani ViewModel.
 class RemoteBookingRepository extends BookingRepository {
   RemoteBookingRepository(this._api);
 
@@ -31,7 +26,6 @@ class RemoteBookingRepository extends BookingRepository {
   List<Booking> get pastBookings =>
       List.unmodifiable(_bookings.where((b) => b.isPast));
 
-  /// [simulateError] hanya untuk latihan lokal dan diabaikan di sini.
   @override
   Future<List<Booking>> fetchBookings({bool simulateError = false}) async {
     final json = await _api.get('bookings');

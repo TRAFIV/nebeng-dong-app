@@ -68,7 +68,6 @@ class ProfileMasthead extends StatelessWidget {
   );
 }
 
-/// Motif perjalanan dekoratif; tidak menggambarkan rute atau statistik nyata.
 class _JourneyLines extends CustomPainter {
   const _JourneyLines();
   @override

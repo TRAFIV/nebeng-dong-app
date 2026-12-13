@@ -2,28 +2,19 @@
 
 namespace App\Http\Resources;
 
-use App\Models\Ride;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/**
- * Bentuk JSON satu rute, persis docs/api/kontrak-api.md bagian 3.
- * Dibaca aplikasi oleh lib/features/ride_search/data/ride_json.dart.
- *
- * @mixin Ride
- */
 class RideResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
         return [
             'id' => $this->id,
-            // Profil publik saja; nomor HP pengemudi tidak dikirim.
             'driver' => [
                 'name' => $this->driver->name,
                 'rating' => $this->driver->rating,
                 'trip_count' => $this->driver->trip_count,
-                // car | motor, untuk tebengan ini (bukan selalu yang biasa dipakai).
                 'vehicle_type' => $this->vehicle_type,
             ],
             'origin' => [
@@ -39,9 +30,7 @@ class RideResource extends JsonResource
                 'lng' => $this->destination_lng,
             ],
             'schedule' => $this->schedule,
-            // Rutin: hari jalan ISO 1 = Senin … 7 = Minggu; null = tidak diketahui.
             'schedule_days' => $this->schedule_days,
-            // Sekali jalan: tanggalnya; null = rutin.
             'run_date' => $this->run_date?->toDateString(),
             'departure_time' => $this->departure_time,
             'seat_capacity' => $this->seat_capacity,

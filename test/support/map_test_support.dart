@@ -4,7 +4,6 @@ import 'package:praktikum_mobile/shared/maps/services/open_map_service.dart';
 import 'package:praktikum_mobile/shared/maps/models/map_location.dart';
 import 'package:praktikum_mobile/core/di/map_service_scope.dart';
 
-/// Fixture deterministik khusus test; tidak dipakai untuk jalur produksi.
 class FakeMapService implements MapService {
   String? routeError;
   String? searchError;
@@ -101,7 +100,6 @@ Future<void> selectHomeLocation(
   String query,
 ) async {
   final field = find.byKey(ValueKey('select-$endpoint'));
-  // Gulir hanya bila perlu, agar posisi halaman tetap seperti dilihat pengguna.
   if (!tester.any(field.hitTestable())) await tester.ensureVisible(field);
   await tester.tap(field);
   await tester.pumpAndSettle();

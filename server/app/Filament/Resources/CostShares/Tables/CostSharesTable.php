@@ -88,7 +88,6 @@ class CostSharesTable
                     ]),
             ])
             ->recordActions([
-                // Perjalanan selesai: ongkos bisa dibayar dan pengemudi bisa dinilai.
                 Action::make('markCompleted')
                     ->after(fn (ListRecords $livewire) => $livewire->dispatch('refresh-sidebar'))
                     ->label('Tandai selesai')
@@ -113,8 +112,6 @@ class CostSharesTable
                         }
                         Notification::make()->title('Perjalanan ditandai selesai')->success()->send();
                     }),
-                // Satu-satunya cara payment_status pindah ke confirmed; tidak
-                // ada di form supaya admin tidak mengubahnya secara bebas.
                 Action::make('confirmPayment')
                     ->after(fn (ListRecords $livewire) => $livewire->dispatch('refresh-sidebar'))
                     ->label('Konfirmasi')
@@ -141,9 +138,7 @@ class CostSharesTable
                             ->success()
                             ->send();
                     }),
-                // Yang jarang dipakai disimpan di menu supaya tabel tidak sesak.
                 ActionGroup::make([
-                    // Laporan "Sudah Bayar" keliru: kembali ke belum bayar supaya bisa dilaporkan ulang.
                     Action::make('rejectPayment')
                         ->after(fn (ListRecords $livewire) => $livewire->dispatch('refresh-sidebar'))
                         ->label('Belum diterima')
@@ -177,7 +172,6 @@ class CostSharesTable
             ]);
     }
 
-    /** Kabari HP penumpang; data lengkapnya tetap diambil aplikasi dari REST. */
     private static function notifyPassenger(CostShare $record, string $title, string $body): void
     {
         if ($record->user !== null) {

@@ -5,8 +5,6 @@ class RatingException implements Exception {
   final String message;
 }
 
-/// Contract for the passenger's trip history and driver ratings.
-/// Backend eligibility/authentication remains pending; the local adapter is a demo.
 abstract interface class RatingRepository {
   List<RatingTrip> tripsFor(String userId);
   Future<void> load();

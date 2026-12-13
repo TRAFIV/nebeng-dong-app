@@ -20,14 +20,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Di VPS, HTTPS diurus proxy di depan (nginx panel atau Caddy) yang
-        // meneruskan ke container lewat http. Percayai header X-Forwarded-*
-        // agar tautan (aset panel admin, URL) tetap https. Aman karena port
-        // aplikasi di VPS hanya dibuka untuk 127.0.0.1 (APP_PORT).
         $middleware->trustProxies(at: '*');
 
-        // Tamu di API dijawab 401 JSON (lihat render di bawah), bukan diarahkan
-        // ke halaman login; tamu di halaman web diarahkan ke login panel admin.
         $middleware->redirectGuestsTo(
             fn (Request $request) => $request->is('api/*') ? null : '/admin/login',
         );
@@ -36,8 +30,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $isApi = fn (Request $request) => $request->is('api/*') || $request->expectsJson();
         $exceptions->shouldRenderJsonWhen($isApi);
 
-        // Format error API: {"message": "...", "errors": {...}} dengan pesan
-        // Bahasa Indonesia, karena aplikasi menampilkan "message" apa adanya.
         $exceptions->render(fn (AuthenticationException $e, Request $request) => $isApi($request)
             ? response()->json(['message' => 'Sesi kamu berakhir. Silakan masuk lagi.'], 401)
             : null);
@@ -61,8 +53,6 @@ return Application::configure(basePath: dirname(__DIR__))
             ? response()->json(['message' => 'Terlalu banyak percobaan. Tunggu semenit, lalu coba lagi.'], 429, $e->getHeaders())
             : null);
 
-        // 409: permintaan bentrok dengan keadaan data (kursi penuh, rating
-        // ganda, ongkos sudah terkonfirmasi, dst). Dipakai modul lain juga.
         $exceptions->render(fn (ConflictException $e, Request $request) => $isApi($request)
             ? response()->json(['message' => $e->getMessage()], 409)
             : null);

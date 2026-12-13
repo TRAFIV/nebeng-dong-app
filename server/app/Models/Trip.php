@@ -10,10 +10,6 @@ class Trip extends Model
 {
     protected $fillable = ['passenger_id', 'ride_id', 'driver_id', 'trip_date', 'origin', 'destination', 'fare', 'status', 'completed_at'];
 
-    /**
-     * Perjalanan selesai menambah "sekian kali nebengin" pengemudi. Beberapa
-     * penumpang di rute dan tanggal yang sama tetap dihitung satu perjalanan.
-     */
     protected static function booted(): void
     {
         static::updated(function (Trip $trip): void {

@@ -1,9 +1,7 @@
 import 'package:praktikum_mobile/features/booking/models/booking.dart';
 import 'package:praktikum_mobile/shared/models/vehicle_kind.dart';
 
-/// Data fixture untuk simulasi latihan Modul 2 (bukan data server nyata).
 final List<Booking> demoBookings = [
-  // 1. Pesanan Aktif (Diterima) - Taris Rafivdean
   Booking(
     id: 'booking-1',
     rideId: 'ride-1',
@@ -28,7 +26,6 @@ final List<Booking> demoBookings = [
     updatedAtLabel: 'Diperbarui 07.15',
   ),
 
-  // 2. Pesanan Aktif (Menunggu) - Duha Alul Bariq
   Booking(
     id: 'booking-2',
     rideId: 'ride-2',
@@ -50,7 +47,6 @@ final List<Booking> demoBookings = [
     updatedAtLabel: 'Diperbarui 07.20',
   ),
 
-  // 3. Riwayat Pesanan (Ditolak) - M Shiddiq
   Booking(
     id: 'booking-3',
     rideId: 'ride-3',
@@ -75,7 +71,6 @@ final List<Booking> demoBookings = [
     updatedAtLabel: 'Diperbarui 07.20',
   ),
 
-  // 4. Riwayat Pesanan (Dibatalkan) - Taris Rafivdean
   Booking(
     id: 'booking-4',
     rideId: 'ride-1',

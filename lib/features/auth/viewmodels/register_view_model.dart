@@ -7,7 +7,6 @@ import 'package:praktikum_mobile/features/auth/models/auth_user.dart';
 import 'package:praktikum_mobile/features/auth/utils/campus_email.dart';
 import 'package:praktikum_mobile/shared/utils/validators.dart';
 
-/// Pendaftaran penumpang (FR-17); yang berhasil langsung masuk.
 class RegisterViewModel extends ViewModel {
   RegisterViewModel({this.repository = const LocalAuthRepository()});
 
@@ -20,7 +19,6 @@ class RegisterViewModel extends ViewModel {
   bool get submitting => _submitting;
   bool get passwordVisible => _passwordVisible;
 
-  /// Penolakan dari server (mis. email sudah terdaftar) atau masalah koneksi.
   String? get errorMessage => _errorMessage;
 
   void togglePassword() {
@@ -37,7 +35,6 @@ class RegisterViewModel extends ViewModel {
       Validators.password(value) ??
       (value!.length > 72 ? 'Password maksimal 72 karakter' : null);
 
-  /// `null` bila isian tidak sah atau server menolak ([errorMessage] terisi).
   Future<AuthUser?> register({
     required String name,
     required String email,

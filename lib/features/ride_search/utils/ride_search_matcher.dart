@@ -3,17 +3,13 @@ import 'package:praktikum_mobile/features/ride_search/models/ride_filter.dart';
 import 'package:praktikum_mobile/features/ride_search/utils/route_matcher.dart';
 import 'package:praktikum_mobile/shared/models/ride.dart';
 
-/// Tebengan yang searah beserta hasil pencocokannya.
 class MatchedRide {
   const MatchedRide(this.ride, this.match);
   final Ride ride;
   final RouteMatch match;
 
-  /// Jarak jalan kaki lurus dari titik jemputmu ke jalur (meter).
   double get walkMeters => match.pickupDeviation;
 
-  /// Perkiraan menit-dalam-hari pengemudi lewat titik jemputmu:
-  /// jam cabut + durasi rute × posisi titik jemput di jalur. Tanpa macet.
   int? get pickupEtaMinute {
     final departure = parseDepartureMinute(ride.departureTime);
     final geography = ride.geography;
@@ -23,7 +19,6 @@ class MatchedRide {
   }
 }
 
-/// "07.30" dari menit-dalam-hari; lewat tengah malam kembali ke 00.
 String formatMinuteOfDay(int minute) {
   final wrapped = minute % (24 * 60);
   final hours = (wrapped ~/ 60).toString().padLeft(2, '0');
@@ -31,8 +26,6 @@ String formatMinuteOfDay(int minute) {
   return '$hours.$minutes';
 }
 
-/// Pencocokan geografis bersama, dipakai ViewModel lewat fungsi ini.
-/// Diurutkan dari yang paling dekat jalurnya.
 List<MatchedRide> matchPassengerRideDetails(
   Iterable<Ride> rides,
   RideSearchRequest request,

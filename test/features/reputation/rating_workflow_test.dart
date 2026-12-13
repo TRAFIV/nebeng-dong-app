@@ -63,7 +63,6 @@ void main() {
     await tester.enterText(field, 'Pengemudinya ramah');
     await tester.pumpAndSettle();
     expect(tester.testTextInput.isVisible, isTrue);
-    // Touch the empty padding beside the comment, without pressing Back.
     await tester.tapAt(Offset(2, tester.getCenter(field).dy));
     await tester.pumpAndSettle();
     expect(tester.testTextInput.isVisible, isFalse);
