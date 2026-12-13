@@ -21,6 +21,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - name: Pasang unzip untuk pemasang Flutter
+        run: choco install unzip -y --no-progress
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
