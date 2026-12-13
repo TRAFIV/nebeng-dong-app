@@ -18,6 +18,16 @@ abstract final class AppTextStyles {
     color: AppColors.textPrimary,
   );
 
+  /// Angka di kotak jam digital (pemilih jam berangkat).
+  static const clock = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 48,
+    height: 56 / 48,
+    fontWeight: FontWeight.w800,
+    fontFeatures: [FontFeature.tabularFigures()],
+    color: AppColors.onBrand,
+  );
+
   static const headingMedium = TextStyle(
     fontFamily: fontFamily,
     fontSize: 20,

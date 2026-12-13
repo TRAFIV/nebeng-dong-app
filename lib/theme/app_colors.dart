@@ -24,6 +24,9 @@ abstract final class AppColors {
   static const textPrimary = Color(0xFF1B2440);
   static const textSecondary = Color(0xFF606880); // ≥ 4,6:1 di semua latar
   static const onBrand = Color(0xFFFFFFFF);
+
+  /// Bayangan angka di kotak jam digital biru tua (kontras 6:1).
+  static const clockHint = Color(0xFF9FA6BC);
   static const border = Color(0xFFE6E8F0);
   static const subtleFill = Color(0xFFF1F2F7); // isian kolom, pill netral
   /// Pita oranye di atas Cari: gelap di sisi teks, oranye logo di sisi kanan.
