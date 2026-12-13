@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main, integrasi]
+  pull_request:
+    branches: [main, integrasi]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  aplikasi:
+    name: Aplikasi Flutter
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pasang unzip untuk pemasang Flutter
+        run: choco install unzip -y --no-progress
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.0
+          cache: true
+      - run: flutter pub get
+      - name: Cek format
+        run: dart format --output=none --set-exit-if-changed lib test
+      - name: Analisis kode
+        run: flutter analyze
+      - name: Tes
+        run: flutter test
+
+  server:
+    name: Server Laravel
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: bcmath, intl, pdo_sqlite, zip
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Siapkan pengaturan tes
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+      - name: Cek gaya kode
+        run: ./vendor/bin/pint --test
+      - name: Tes
+        run: php artisan test
