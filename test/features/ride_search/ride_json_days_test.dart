@@ -6,6 +6,7 @@ import 'package:praktikum_mobile/shared/models/vehicle_kind.dart';
 Map<String, Object?> _ride({Object? days, String? vehicle}) => {
   'id': 9,
   'driver': {
+    'id': 42,
     'name': 'Duha',
     'rating': 4.9,
     'trip_count': 18,
@@ -32,6 +33,7 @@ Map<String, Object?> _ride({Object? days, String? vehicle}) => {
 void main() {
   test('schedule_days dan vehicle_type dari server dipakai', () {
     final ride = rideFromJson(_ride(days: [6, 7], vehicle: 'car'));
+    expect(ride.driverId, '42');
     expect(ride.scheduleDays, {6, 7});
     expect(ride.vehicle, VehicleKind.car);
     expect(rideRunsOn(ride, DateTime(2026, 11, 29)), isTrue);

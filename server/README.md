@@ -37,7 +37,8 @@ atau motor dipilih per rute; yang di data pengemudi hanya pilihan awalnya. Jalur
 tekan **Hitung jalur otomatis** untuk melihatnya dulu). Server perlu akses internet
 ke `routing.openstreetmap.de`; alamat lain bisa diatur dengan `ROUTING_URL` di `.env`.
 
-Akun penumpang demo: `mikail@student.unand.ac.id` / `nebengdong`.
+Akun penumpang demo di laptop: `mikail@student.unand.ac.id` / `nebengdong` (dibuat `DemoSeeder`,
+tidak pernah di production; di VPS jangan memakai kata sandi ini).
 
 Penumpang lain mendaftar sendiri di aplikasi (**Daftar dulu, yuk**) dengan email
 `@student.unand.ac.id`. Kepemilikan emailnya belum dibuktikan (belum ada kode

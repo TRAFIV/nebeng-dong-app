@@ -12,6 +12,7 @@ class RideResource extends JsonResource
         return [
             'id' => $this->id,
             'driver' => [
+                'id' => $this->driver->id,
                 'name' => $this->driver->name,
                 'rating' => $this->driver->rating,
                 'trip_count' => $this->driver->trip_count,

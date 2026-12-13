@@ -8,7 +8,8 @@ import 'package:praktikum_mobile/theme/app_text_styles.dart';
 import '../models/trip_rating.dart';
 import 'rating_screen.dart';
 
-import 'package:praktikum_mobile/shared/utils/rupiah_format.dart';
+import '../widgets/expense_chart.dart';
+
 import 'package:praktikum_mobile/core/di/profile_repository_scope.dart';
 import 'package:praktikum_mobile/shared/widgets/state_views.dart';
 import 'package:praktikum_mobile/shared/widgets/status_badge.dart';
@@ -102,7 +103,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
     if (!mounted || vm != _vm || result == null) return;
     widget.onRatingsChanged?.call();
-    await vm.load();
+    await vm.load(justRated: trip.id);
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -118,7 +119,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     builder: (context, _) {
       final vm = _vm!;
       final profile = vm.profile;
-      final recap = vm.summary;
+
       return AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.light,
         child: RefreshIndicator(
@@ -135,7 +136,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     left: 0,
                     right: 0,
                     height: 32,
-                    child: ColoredBox(color: AppColors.brand),
+                    child: DecoratedBox(decoration: ProfileMasthead.background),
                   ),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -197,17 +198,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     if (!vm.loading && profile != null) ...[
-                      if (vm.repository.isSimulation) ...[
-                        const Align(
-                          alignment: Alignment.centerLeft,
-                          child: StatusBadge(
-                            label: 'Data latihan',
-                            tone: StatusTone.warning,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                      ],
-                      const Text('Statistik', style: AppTextStyles.title),
+                      Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.xs,
+                        children: [
+                          const Text('Statistik', style: AppTextStyles.title),
+                          if (vm.repository.isSimulation)
+                            const StatusBadge(
+                              label: 'Data latihan',
+                              tone: StatusTone.warning,
+                            ),
+                        ],
+                      ),
                       const SizedBox(height: 12),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -238,32 +242,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             onRetry: vm.load,
                           ),
                         ),
-                      if (recap != null && !vm.repository.isSimulation) ...[
-                        const SizedBox(height: 12),
-                        Container(
-                          decoration: AppDecorations.card,
-                          padding: const EdgeInsets.all(16),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Total ongkos perjalanan: ${formatRupiah(recap.totalTripFare)}',
-                                style: AppTextStyles.labelLarge,
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                recap.confirmedPaid == null
-                                    ? 'Rekap pembayaran belum tersedia.'
-                                    : 'Pembayaran terkonfirmasi: ${formatRupiah(recap.confirmedPaid!)}',
-                                style: AppTextStyles.caption,
-                              ),
-                              const Text(
-                                'Total ongkos bukan berarti sudah lunas.',
-                                style: AppTextStyles.caption,
-                              ),
-                            ],
-                          ),
-                        ),
+                      if (vm.ratingsError == null) ...[
+                        const SizedBox(height: AppSpacing.ms),
+                        ExpenseChart(days: vm.dailyExpenses),
                       ],
                       const SizedBox(height: 24),
                       Wrap(
@@ -294,16 +275,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               'Belum ada perjalanan selesai untuk dinilai.',
                         )
                       else
-                        for (final trip in vm.previewTrips) ...[
-                          _DriverRatingCard(
-                            trip: trip,
-                            rating: vm.ratingFor(trip),
-                            onTap: () => vm.ratingFor(trip) == null
-                                ? _rate(trip)
-                                : _ratings(),
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: IntrinsicHeight(
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              spacing: AppSpacing.md,
+                              children: [
+                                for (final trip in vm.previewTrips)
+                                  _DriverRatingCard(
+                                    trip: trip,
+                                    rating: vm.ratingFor(trip),
+                                    onTap: () => vm.ratingFor(trip) == null
+                                        ? _rate(trip)
+                                        : _ratings(),
+                                  ),
+                              ],
+                            ),
                           ),
-                          const SizedBox(height: 12),
-                        ],
+                        ),
                     ],
                     const SizedBox(height: 16),
                     OutlinedButton.icon(
@@ -389,121 +379,111 @@ class _DriverRatingCard extends StatelessWidget {
   final TripRating? rating;
   final VoidCallback onTap;
   @override
-  Widget build(BuildContext context) => Container(
-    key: ValueKey('profile-trip-${trip.id}'),
-    decoration: AppDecorations.card,
-    child: Material(
-      color: Colors.transparent,
-      borderRadius: AppRadius.mdAll,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+  Widget build(BuildContext context) {
+    final score = rating?.score;
+    final tint = score == null ? AppColors.brand : AppColors.successText;
+    final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    return Container(
+      key: ValueKey('profile-trip-${trip.id}'),
+      width: (188 * scale).clamp(188.0, 270.0),
+      decoration: AppDecorations.card,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: AppRadius.mdAll,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Column(
+            children: [
+              Stack(
+                alignment: Alignment.topCenter,
                 children: [
-                  UserAvatar(name: trip.driverName, size: 48),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(trip.driverName, style: AppTextStyles.title),
-                        const SizedBox(height: 4),
-                        Text(trip.dateLabel, style: AppTextStyles.caption),
-                      ],
+                  Container(height: 36, color: tint),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: DecoratedBox(
+                      decoration: const BoxDecoration(
+                        color: AppColors.surface,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(3),
+                        child: UserAvatar(
+                          name: trip.driverName,
+                          size: scale > 1.4 ? 60 : 44,
+                        ),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Icon(
-                    rating == null
-                        ? Icons.star_outline_rounded
-                        : Icons.star_rounded,
-                    color: AppColors.brand,
-                    size: 22,
                   ),
                 ],
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 10,
-                ),
-                decoration: const BoxDecoration(
-                  color: AppColors.subtleFill,
-                  borderRadius: AppRadius.controlAll,
-                ),
-                child: Row(
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+                child: Column(
                   children: [
-                    const Icon(
-                      Icons.route_rounded,
-                      size: 18,
-                      color: AppColors.textSecondary,
+                    Text(
+                      trip.driverName,
+                      style: AppTextStyles.labelLarge,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        '${trip.origin} → ${trip.destination}',
-                        style: AppTextStyles.caption.copyWith(
-                          color: AppColors.textPrimary,
-                        ),
+                    const SizedBox(height: 4),
+                    Text(
+                      trip.dateLabel,
+                      style: AppTextStyles.caption,
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 14),
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: const BoxDecoration(
+                        color: AppColors.subtleFill,
+                        borderRadius: AppRadius.controlAll,
+                      ),
+                      child: Column(
+                        children: [
+                          _stop(
+                            trip.origin,
+                            Icons.trip_origin,
+                            AppColors.routeOrigin,
+                          ),
+                          const SizedBox(height: 8),
+                          _stop(
+                            trip.destination,
+                            Icons.location_on_rounded,
+                            AppColors.routeDestination,
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: rating == null
-                  ? Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 12,
-                      ),
-                      decoration: const BoxDecoration(
-                        color: AppColors.brandAction,
-                        borderRadius: AppRadius.controlAll,
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.star_rounded,
+              const Spacer(),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 14),
+                child: score == null
+                    ? Container(
+                        width: double.infinity,
+                        decoration: const BoxDecoration(
+                          color: AppColors.brandAction,
+                          borderRadius: AppRadius.pill,
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 13,
+                          horizontal: 4,
+                        ),
+                        child: Text(
+                          'Nilai pengemudi',
+                          textAlign: TextAlign.center,
+                          style: AppTextStyles.caption.copyWith(
                             color: AppColors.onBrand,
-                            size: 18,
+                            fontWeight: FontWeight.w800,
                           ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'Nilai pengemudi',
-                              style: AppTextStyles.labelLarge.copyWith(
-                                color: AppColors.onBrand,
-                              ),
-                            ),
-                          ),
-                          const Icon(
-                            Icons.arrow_forward_rounded,
-                            color: AppColors.onBrand,
-                            size: 18,
-                          ),
-                        ],
-                      ),
-                    )
-                  : Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: const BoxDecoration(
-                        color: AppColors.successSubtle,
-                        borderRadius: AppRadius.controlAll,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        ),
+                      )
+                    : Column(
                         children: [
                           const StatusBadge(
                             label: 'Sudah dinilai',
@@ -511,35 +491,52 @@ class _DriverRatingCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 8),
                           Semantics(
-                            label:
-                                'Penilaian kamu ${rating!.score} dari 5 bintang',
+                            label: 'Penilaian kamu $score dari 5 bintang',
+                            excludeSemantics: true,
                             child: Wrap(
-                              spacing: 4,
+                              alignment: WrapAlignment.center,
                               crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
                                 for (var i = 1; i <= 5; i++)
                                   Icon(
-                                    i <= rating!.score
+                                    i <= score
                                         ? Icons.star_rounded
                                         : Icons.star_outline_rounded,
                                     color: AppColors.brandStrong,
-                                    size: 20,
+                                    size: 19,
                                   ),
-                                const SizedBox(width: 4),
+                                const SizedBox(width: 8),
                                 Text(
-                                  '${rating!.score}/5',
-                                  style: AppTextStyles.labelLarge,
+                                  '$score/5',
+                                  style: AppTextStyles.caption.copyWith(
+                                    color: AppColors.textPrimary,
+                                  ),
                                 ),
                               ],
                             ),
                           ),
                         ],
                       ),
-                    ),
-            ),
-          ],
+              ),
+            ],
+          ),
         ),
       ),
-    ),
+    );
+  }
+
+  Widget _stop(String name, IconData icon, Color color) => Row(
+    children: [
+      Icon(icon, size: 14, color: color),
+      const SizedBox(width: 6),
+      Expanded(
+        child: Text(
+          name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppTextStyles.caption.copyWith(color: AppColors.textPrimary),
+        ),
+      ),
+    ],
   );
 }

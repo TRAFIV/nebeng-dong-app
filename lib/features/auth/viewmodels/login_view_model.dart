@@ -7,8 +7,8 @@ import 'package:praktikum_mobile/features/auth/models/auth_user.dart';
 import 'package:praktikum_mobile/features/auth/utils/campus_email.dart';
 import 'package:praktikum_mobile/shared/utils/validators.dart';
 
-const _demoEmail = 'mikail@student.unand.ac.id';
-const _demoPassword = 'nebengdong';
+const _devEmail = String.fromEnvironment('DEV_EMAIL');
+const _devPassword = String.fromEnvironment('DEV_PASSWORD');
 
 class LoginViewModel extends ViewModel {
   LoginViewModel({this.repository = const LocalAuthRepository()});
@@ -43,11 +43,14 @@ class LoginViewModel extends ViewModel {
     return _attempt(() => repository.login(email: email, password: password));
   }
 
+  bool get canDevLogin =>
+      kDebugMode && (!repository.usesServer || _devEmail.isNotEmpty);
+
   Future<AuthUser?> devLogin() async {
-    if (isDisposed || busy || !kDebugMode) return null;
+    if (isDisposed || busy || !canDevLogin) return null;
     if (!repository.usesServer) return const AuthUser(name: 'Mikail');
     return _attempt(
-      () => repository.login(email: _demoEmail, password: _demoPassword),
+      () => repository.login(email: _devEmail, password: _devPassword),
     );
   }
 

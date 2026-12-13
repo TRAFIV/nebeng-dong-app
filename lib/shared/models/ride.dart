@@ -4,6 +4,7 @@ import 'package:praktikum_mobile/shared/models/vehicle_kind.dart';
 class Ride {
   const Ride({
     required this.id,
+    this.driverId,
     required this.driverName,
     required this.driverRating,
     required this.driverTripCount,
@@ -21,6 +22,7 @@ class Ride {
   });
 
   final String id;
+  final String? driverId;
   final String driverName;
   final double driverRating;
   final int driverTripCount;

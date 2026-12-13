@@ -4,6 +4,8 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    'contact_email' => env('CONTACT_EMAIL'),
+
     'env' => env('APP_ENV', 'production'),
 
     'debug' => (bool) env('APP_DEBUG', false),

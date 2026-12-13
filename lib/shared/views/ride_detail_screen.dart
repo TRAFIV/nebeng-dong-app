@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:praktikum_mobile/features/reputation/views/driver_reviews_screen.dart';
 
 import 'package:praktikum_mobile/shared/utils/driver_stats.dart';
 import 'package:praktikum_mobile/shared/maps/models/map_location.dart';
@@ -375,41 +376,65 @@ class _DriverCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: AppDecorations.card,
-    child: Padding(
-      padding: const EdgeInsets.all(AppSpacing.ms),
-      child: Row(
-        children: [
-          UserAvatar(name: ride.driverName, size: 44),
-          const SizedBox(width: AppSpacing.ms),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Pengemudi', style: AppTextStyles.caption),
-                Text(ride.driverName, style: AppTextStyles.title),
-                Row(
+    child: Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: AppRadius.mdAll,
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => DriverReviewsScreen(
+              driverId: ride.driverId,
+              driverName: ride.driverName,
+            ),
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.ms),
+          child: Row(
+            children: [
+              UserAvatar(name: ride.driverName, size: 44),
+              const SizedBox(width: AppSpacing.ms),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(
-                      Icons.star_rounded,
-                      size: 15,
-                      color: Color(0xFFF2A900),
-                    ),
-                    const SizedBox(width: 2),
-                    Flexible(
-                      child: Text(
-                        formatDriverStats(
-                          ride.driverRating,
-                          ride.driverTripCount,
+                    Text('Pengemudi', style: AppTextStyles.caption),
+                    Text(ride.driverName, style: AppTextStyles.title),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.star_rounded,
+                          size: 15,
+                          color: Color(0xFFF2A900),
                         ),
-                        style: AppTextStyles.caption,
+                        const SizedBox(width: 2),
+                        Flexible(
+                          child: Text(
+                            formatDriverStats(
+                              ride.driverRating,
+                              ride.driverTripCount,
+                            ),
+                            style: AppTextStyles.caption,
+                          ),
+                        ),
+                      ],
+                    ),
+                    Text(
+                      'Lihat ulasan',
+                      style: AppTextStyles.labelLarge.copyWith(
+                        color: AppColors.brandStrong,
                       ),
                     ),
                   ],
                 ),
-              ],
-            ),
+              ),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.brandStrong,
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     ),
   );

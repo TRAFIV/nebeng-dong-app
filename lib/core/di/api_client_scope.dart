@@ -23,8 +23,7 @@ class ApiClientProvider extends StatefulWidget {
 }
 
 class _ApiClientProviderState extends State<ApiClientProvider> {
-  late final TokenStore _tokens =
-      widget.tokenStore ?? SharedPreferencesTokenStore();
+  late final TokenStore _tokens = widget.tokenStore ?? const SecureTokenStore();
   ApiClient? _owned;
 
   ApiClient? get _client => widget.client ?? _owned;

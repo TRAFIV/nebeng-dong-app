@@ -1,4 +1,4 @@
-package com.example.praktikum_mobile
+package id.nebengdong.app
 
 import io.flutter.embedding.android.FlutterActivity
 

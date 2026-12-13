@@ -447,7 +447,7 @@ class _OsmTilesState extends State<_OsmTiles> {
   @override
   Widget build(BuildContext context) => TileLayer(
     urlTemplate: MapConfig.tileUrl,
-    userAgentPackageName: 'com.example.praktikum_mobile',
+    userAgentPackageName: 'id.nebengdong.app',
     tileProvider: _provider,
     errorTileCallback: (_, _, _) => widget.onError(),
   );

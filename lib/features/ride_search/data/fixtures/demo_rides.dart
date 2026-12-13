@@ -24,6 +24,7 @@ const demoPlaces = [khatibPlace, veteranPlace, unandPlace];
 final demoRides = List<Ride>.unmodifiable([
   Ride(
     id: 'ride-1',
+    driverId: 'taris',
     driverName: 'Taris Rafivdean',
     driverRating: 4.8,
     driverTripCount: 32,
@@ -42,6 +43,7 @@ final demoRides = List<Ride>.unmodifiable([
   ),
   Ride(
     id: 'ride-2',
+    driverId: 'duha',
     driverName: 'Duha Alul Bariq',
     driverRating: 4.6,
     driverTripCount: 18,
@@ -60,6 +62,7 @@ final demoRides = List<Ride>.unmodifiable([
   ),
   Ride(
     id: 'ride-3',
+    driverId: 'shiddiq',
     driverName: 'M Shiddiq Maihendra',
     driverRating: 4.9,
     driverTripCount: 41,
@@ -78,6 +81,7 @@ final demoRides = List<Ride>.unmodifiable([
   ),
   Ride(
     id: 'ride-return',
+    driverId: 'contoh',
     driverName: 'Pengemudi contoh',
     driverRating: 0,
     driverTripCount: 0,

@@ -11,10 +11,30 @@ class ProfileViewModel extends ViewModel {
   final ProfileRepository repository;
   final RatingRepository? ratingRepository;
   List<RatingTrip> _trips = const [];
+  String? _justRated;
+  Map<DateTime, ({int amount, int missing})> get dailyExpenses {
+    final totals = <DateTime, ({int amount, int missing})>{};
+    for (final trip in _trips) {
+      if (trip.tripDate == null) continue;
+      final date = DateTime.parse(trip.tripDate!);
+      final day = totals[date] ?? (amount: 0, missing: 0);
+      totals[date] = (
+        amount: day.amount + trip.fare,
+        missing: day.missing + (trip.fare == 0 ? 1 : 0),
+      );
+    }
+    return totals;
+  }
+
   List<RatingTrip> get previewTrips => List.unmodifiable(
     [
-      ..._trips.where((trip) => ratingFor(trip) == null),
-      ..._trips.where((trip) => ratingFor(trip) != null),
+      ..._trips.where((trip) => trip.id == _justRated),
+      ..._trips.where(
+        (trip) => trip.id != _justRated && ratingFor(trip) == null,
+      ),
+      ..._trips.where(
+        (trip) => ratingFor(trip) != null && trip.id != _justRated,
+      ),
     ].take(3),
   );
   TripRating? ratingFor(RatingTrip trip) =>
@@ -36,8 +56,9 @@ class ProfileViewModel extends ViewModel {
   String? error;
   String? summaryError;
 
-  Future<void> load() async {
+  Future<void> load({String? justRated}) async {
     if (isDisposed || loading) return;
+    _justRated = justRated;
     loading = true;
     error = null;
     summaryError = null;

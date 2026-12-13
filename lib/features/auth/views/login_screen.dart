@@ -138,7 +138,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 : 'Gas Masuk!',
                             onPressed: _vm.busy ? null : _submit,
                           ),
-                          if (kDebugMode) ...[
+                          if (kDebugMode && _vm.canDevLogin) ...[
                             const SizedBox(height: AppSpacing.sm),
                             AppButton(
                               label: 'Masuk cepat (Dev)',

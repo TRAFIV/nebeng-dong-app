@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
@@ -26,6 +27,7 @@ import 'package:praktikum_mobile/theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (kReleaseMode) debugPrint = (message, {wrapWidth}) {};
   final push = ApiConfig.isConfigured
       ? await FirebasePushClient.tryStart()
       : null;

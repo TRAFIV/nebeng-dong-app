@@ -1,4 +1,5 @@
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 abstract interface class TokenStore {
   Future<String?> read();
@@ -20,18 +21,24 @@ class MemoryTokenStore implements TokenStore {
   Future<void> clear() async => _token = null;
 }
 
-class SharedPreferencesTokenStore implements TokenStore {
+class SecureTokenStore implements TokenStore {
+  const SecureTokenStore();
   static const _key = 'auth_token';
+  static const _storage = FlutterSecureStorage();
 
   @override
-  Future<String?> read() async =>
-      (await SharedPreferences.getInstance()).getString(_key);
+  Future<String?> read() async {
+    try {
+      return await _storage.read(key: _key);
+    } on PlatformException {
+      await clear();
+      return null;
+    }
+  }
 
   @override
-  Future<void> save(String token) async =>
-      (await SharedPreferences.getInstance()).setString(_key, token);
+  Future<void> save(String token) => _storage.write(key: _key, value: token);
 
   @override
-  Future<void> clear() async =>
-      (await SharedPreferences.getInstance()).remove(_key);
+  Future<void> clear() => _storage.delete(key: _key);
 }

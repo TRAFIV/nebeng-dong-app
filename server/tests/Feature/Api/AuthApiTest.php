@@ -135,4 +135,16 @@ class AuthApiTest extends TestCase
 
         $this->assertSame(0, $user->tokens()->count());
     }
+
+    public function test_login_is_rate_limited_and_public_pages_open(): void
+    {
+        for ($i = 0; $i < 30; $i++) {
+            $this->postJson('/api/v1/auth/login', ['email' => 'x@student.unand.ac.id', 'password' => 'salah'])->assertUnprocessable();
+        }
+        $this->postJson('/api/v1/auth/login', ['email' => 'x@student.unand.ac.id', 'password' => 'salah'])->assertStatus(429);
+
+        $this->get('/')->assertOk()->assertSee('/privasi');
+        config(['app.contact_email' => 'halo@contoh.id']);
+        $this->get('/privasi')->assertOk()->assertSee('halo@contoh.id');
+    }
 }
