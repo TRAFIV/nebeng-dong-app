@@ -21,7 +21,7 @@ Route::prefix('v1')->group(function () {
     // Akun (FR-17). Pendaftaran dibatasi per alamat IP supaya tidak dibanjiri
     // akun palsu; satu kelas yang mendaftar lewat Wi-Fi yang sama tetap muat.
     Route::post('auth/register', [AuthController::class, 'register'])->middleware('throttle:30,1');
-    Route::post('auth/login', [AuthController::class, 'login']);
+    Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:30,1');
 
     // Rute — Modul 1 (Mikail). Data publik, boleh dibaca sebelum masuk.
     Route::get('rides', [RideController::class, 'index']);

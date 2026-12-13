@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'package:praktikum_mobile/core/di/auth_repository_scope.dart';
+import 'package:praktikum_mobile/core/network/api_config.dart';
 import 'package:praktikum_mobile/features/auth/data/auth_repository.dart';
 import 'package:praktikum_mobile/features/auth/viewmodels/register_view_model.dart';
 import 'package:praktikum_mobile/routes/app_routes.dart';
@@ -167,6 +169,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
             ),
           ],
         ),
+        if (ApiConfig.privacyPolicy case final url?)
+          TextButton(
+            onPressed: () => launchUrl(url, mode: LaunchMode.inAppBrowserView),
+            child: const Text('Baca kebijakan privasi'),
+          ),
       ],
     ),
   );

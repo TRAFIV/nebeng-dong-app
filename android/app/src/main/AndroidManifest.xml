@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Mengisi "Dari" dengan lokasi sekarang (diambil sekali, tidak dikirim ke server). -->
+    <!-- Mengisi "Dari" dengan lokasi sekarang (diambil sekali; koordinatnya hanya dikirim ke layanan peta untuk mencari nama tempat). -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <!-- Notifikasi status pesanan/ongkos/perjalanan (Android 13+ minta izin). -->
@@ -8,6 +8,7 @@
     <application
         android:label="Nebeng Dong"
         android:name="${applicationName}"
+        android:allowBackup="false"
         android:icon="@mipmap/ic_launcher">
         <!-- Kanal bawaan notifikasi FCM saat aplikasi tertutup. -->
         <meta-data

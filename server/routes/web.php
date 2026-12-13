@@ -2,6 +2,6 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::view('/', 'beranda');
+// Wajib ada untuk toko aplikasi; dibuka juga dari halaman Daftar.
+Route::view('/privasi', 'privasi');

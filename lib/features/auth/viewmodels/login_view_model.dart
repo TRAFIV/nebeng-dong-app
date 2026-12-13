@@ -7,10 +7,10 @@ import 'package:praktikum_mobile/features/auth/models/auth_user.dart';
 import 'package:praktikum_mobile/features/auth/utils/campus_email.dart';
 import 'package:praktikum_mobile/shared/utils/validators.dart';
 
-/// Akun penumpang demo di server (server/README.md); hanya untuk
-/// "Masuk cepat (Dev)" di build debug.
-const _demoEmail = 'mikail@student.unand.ac.id';
-const _demoPassword = 'nebengdong';
+/// Akun untuk "Masuk cepat (Dev)" di build debug, diisi sendiri lewat
+/// `--dart-define`; tidak pernah ditulis di kode.
+const _devEmail = String.fromEnvironment('DEV_EMAIL');
+const _devPassword = String.fromEnvironment('DEV_PASSWORD');
 
 /// Login penumpang (FR-17): validasi isian, masuk lewat [AuthRepository],
 /// dan memulihkan sesi dari token tersimpan.
@@ -50,13 +50,17 @@ class LoginViewModel extends ViewModel {
     return _attempt(() => repository.login(email: email, password: password));
   }
 
+  /// Dengan server, pintasan hanya ada bila akun dev-nya diisi.
+  bool get canDevLogin =>
+      kDebugMode && (!repository.usesServer || _devEmail.isNotEmpty);
+
   /// Pintasan khusus debug: di server memakai akun demo, tanpa server
   /// langsung masuk sebagai Mikail. Tidak pernah aktif di rilis.
   Future<AuthUser?> devLogin() async {
-    if (isDisposed || busy || !kDebugMode) return null;
+    if (isDisposed || busy || !canDevLogin) return null;
     if (!repository.usesServer) return const AuthUser(name: 'Mikail');
     return _attempt(
-      () => repository.login(email: _demoEmail, password: _demoPassword),
+      () => repository.login(email: _devEmail, password: _devPassword),
     );
   }
 

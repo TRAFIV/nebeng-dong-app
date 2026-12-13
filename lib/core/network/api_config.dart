@@ -11,6 +11,10 @@ abstract final class ApiConfig {
 
   static bool get isConfigured => baseUrl.isNotEmpty;
 
+  /// Halaman kebijakan privasi di server yang sama.
+  static Uri? get privacyPolicy =>
+      isConfigured ? Uri.parse(baseUrl).resolve('/privasi') : null;
+
   /// Batas tunggu satu permintaan sebelum dianggap gagal.
   static const timeout = Duration(seconds: 15);
 }

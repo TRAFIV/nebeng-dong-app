@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -350,6 +351,7 @@ void main() {
       }
     }
 
+    FlutterSecureStorage.setMockInitialValues({});
     final server = FakeServer();
     final push = FakePushClient();
     await pumpTestWidget(
@@ -361,7 +363,14 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Masuk cepat (Dev)'));
+    // Dengan server, tombol dev tidak tampil bila akunnya tidak diisi.
+    expect(find.text('Masuk cepat (Dev)'), findsNothing);
+    await tester.enterText(
+      find.byType(TextFormField).at(0),
+      'siti@student.unand.ac.id',
+    );
+    await tester.enterText(find.byType(TextFormField).at(1), 'rahasia123');
+    await tester.tap(find.text('Gas Masuk!'));
     await tester.pumpAndSettle();
     expect(find.byType(NavigationBar), findsOneWidget);
     await tester.tap(
