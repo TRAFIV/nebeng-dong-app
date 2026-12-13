@@ -16,7 +16,10 @@ class LocalRideRepository extends RideRepository {
   @override
   List<Ride> get rides => _rides;
   @override
-  Future<List<Ride>> fetchRides({bool simulateError = false}) async {
+  Future<List<Ride>> fetchRides({
+    DateTime? date,
+    bool simulateError = false,
+  }) async {
     await Future<void>.delayed(delay);
     if (simulateError) {
       throw Exception('Gagal memuat data. Periksa koneksi internet.');

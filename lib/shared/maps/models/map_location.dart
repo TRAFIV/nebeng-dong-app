@@ -52,7 +52,23 @@ class MapLocation {
     label: label?.trim().isNotEmpty == true ? label!.trim() : 'Lokasi di peta',
     point: point,
   );
+
+  /// Tempat yang sama dengan pin di [point].
+  MapLocation at(GeoPoint point) => MapLocation(
+    label: label,
+    address: address,
+    point: point,
+    sourceId: sourceId,
+  );
 }
+
+/// Jarak terjauh Dari/Ke dari jalur agar tebengannya muncul di pencarian.
+/// Sejauh ini masih wajar ditempuh jalan kaki ke titik jemput.
+const routeCorridorMeters = 500.0;
+
+/// Sedekat ini dari garis jalur, sebuah tempat dianggap di tepi jalan yang
+/// sama, jadi nama dan alamatnya tetap dipakai setelah pin ditempel ke jalur.
+const roadsideMeters = 50.0;
 
 class RoadRoute {
   RoadRoute({
@@ -71,6 +87,78 @@ class RoadRoute {
   final List<GeoPoint> points;
   final double distanceMeters;
   final double durationSeconds;
+
+  /// Panjang garis jalur (meter), dipakai menghitung posisi sepanjang jalur.
+  late final double _length = [
+    for (var i = 0; i < points.length - 1; i++)
+      points[i].distanceTo(points[i + 1]),
+  ].fold(0, (total, part) => total + part);
+
+  /// Bagian jalur yang paling dekat dengan [target]: jaraknya (meter) dan
+  /// letaknya di sepanjang jalur (0 = asal, 1 = tujuan).
+  ({double meters, double fraction}) nearestTo(GeoPoint target) {
+    const scale = 6371000 * math.pi / 180;
+    final lonScale = scale * math.cos(target.latitude * math.pi / 180);
+    var nearest = double.infinity;
+    var along = 0.0;
+    var nearestAlong = 0.0;
+    for (var i = 0; i < points.length - 1; i++) {
+      final ax = (points[i].longitude - target.longitude) * lonScale;
+      final ay = (points[i].latitude - target.latitude) * scale;
+      final bx = (points[i + 1].longitude - target.longitude) * lonScale;
+      final by = (points[i + 1].latitude - target.latitude) * scale;
+      final dx = bx - ax;
+      final dy = by - ay;
+      final squared = dx * dx + dy * dy;
+      final t = squared == 0
+          ? 0.0
+          : (-(ax * dx + ay * dy) / squared).clamp(0.0, 1.0);
+      final x = ax + t * dx;
+      final y = ay + t * dy;
+      final distance = math.sqrt(x * x + y * y);
+      final length = points[i].distanceTo(points[i + 1]);
+      if (distance < nearest) {
+        nearest = distance;
+        nearestAlong = along + t * length;
+      }
+      along += length;
+    }
+    // Bidang datar hanya teliti untuk jarak dekat; sejauh ini cukup ke titik
+    // jalur terdekat di permukaan bumi.
+    if (nearest > 50000) {
+      nearest = points.map(target.distanceTo).reduce(math.min);
+    }
+    return (
+      meters: nearest,
+      fraction: _length == 0 ? 0 : (nearestAlong / _length).clamp(0.0, 1.0),
+    );
+  }
+
+  double distanceTo(GeoPoint target) => nearestTo(target).meters;
+
+  /// Titik di sepanjang jalur; 0 = asal, 1 = tujuan.
+  GeoPoint pointAt(double fraction) {
+    var remaining = fraction.clamp(0.0, 1.0) * _length;
+    for (var i = 0; i < points.length - 1; i++) {
+      final length = points[i].distanceTo(points[i + 1]);
+      if (remaining <= length && length > 0) {
+        final t = remaining / length;
+        return GeoPoint(
+          points[i].latitude +
+              (points[i + 1].latitude - points[i].latitude) * t,
+          points[i].longitude +
+              (points[i + 1].longitude - points[i].longitude) * t,
+        );
+      }
+      remaining -= length;
+    }
+    return points.last;
+  }
+
+  /// Titik di jalur yang paling dekat dari [target]; titik jemput selalu di sini
+  /// supaya pengemudi tidak perlu keluar dari jalannya.
+  GeoPoint closestPointTo(GeoPoint target) =>
+      pointAt(nearestTo(target).fraction);
 }
 
 /// Lokasi dan geometry satu paket, supaya nama baru tidak memakai jalur lama.

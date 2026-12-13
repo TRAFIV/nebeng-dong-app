@@ -1,4 +1,5 @@
 import 'package:praktikum_mobile/shared/maps/models/map_location.dart';
+import 'package:praktikum_mobile/shared/models/vehicle_kind.dart';
 
 /// Tebengan yang diposting pemberi (entitas Route pada PRD 2.5).
 class Ride {
@@ -15,6 +16,9 @@ class Ride {
     required this.seatsAvailable,
     required this.farePerPerson,
     this.geography,
+    this.scheduleDays,
+    this.runDate,
+    this.vehicleType,
   });
 
   final String id;
@@ -24,7 +28,8 @@ class Ride {
   final String origin;
   final String destination;
 
-  /// Hari berangkat rutin, misalnya "Senin–Jumat".
+  /// Hari rutin, misalnya "Senin–Jumat", atau tanggal tebengan sekali jalan,
+  /// misalnya "Sel, 15 Des".
   final String schedule;
 
   /// Jam berangkat, misalnya "07.30".
@@ -36,32 +41,22 @@ class Ride {
   final int farePerPerson;
   final RideGeography? geography;
 
+  /// Hari jalan dari server (ISO 1 = Senin … 7 = Minggu). `null` bila tidak
+  /// dikirim; aplikasi lalu membaca teks [schedule].
+  final Set<int>? scheduleDays;
+
+  /// Tanggal tebengan sekali jalan; `null` bila rutin tiap minggu.
+  final DateTime? runDate;
+
+  bool get isOneOff => runDate != null;
+
+  /// Jenis kendaraan dari server (`driver.vehicle_type`); `null` pada data
+  /// lama/latihan.
+  final VehicleKind? vehicleType;
+
   bool get isFull => seatsAvailable <= 0;
 
-  Ride copyWith({
-    String? origin,
-    String? destination,
-    String? departureTime,
-    int? seatCapacity,
-    int? seatsAvailable,
-    RideGeography? geography,
-  }) => Ride(
-    id: id,
-    driverName: driverName,
-    driverRating: driverRating,
-    driverTripCount: driverTripCount,
-    origin: origin ?? this.origin,
-    destination: destination ?? this.destination,
-    schedule: schedule,
-    departureTime: departureTime ?? this.departureTime,
-    seatCapacity: seatCapacity ?? this.seatCapacity,
-    seatsAvailable: seatsAvailable ?? this.seatsAvailable,
-    farePerPerson: farePerPerson,
-    geography:
-        geography ??
-        ((origin != null && origin != this.origin) ||
-                (destination != null && destination != this.destination)
-            ? null
-            : this.geography),
-  );
+  /// Jenis kendaraan: dari server bila ada, selain itu ditebak dari kapasitas.
+  VehicleKind get vehicle =>
+      vehicleType ?? VehicleKind.fromSeatCapacity(seatCapacity);
 }
