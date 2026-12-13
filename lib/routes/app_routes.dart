@@ -15,6 +15,7 @@ import 'package:praktikum_mobile/features/ride_search/models/ride_filter.dart';
 import 'package:praktikum_mobile/features/costs/views/cost_history_screen.dart';
 import 'package:praktikum_mobile/features/costs/views/cost_share_screen.dart';
 import 'package:praktikum_mobile/features/auth/views/login_screen.dart';
+import 'package:praktikum_mobile/features/auth/views/register_screen.dart';
 import 'package:praktikum_mobile/shared/models/ride.dart';
 import 'package:praktikum_mobile/shared/models/ride_trip.dart';
 import 'package:praktikum_mobile/shared/views/not_found_screen.dart';
@@ -23,6 +24,7 @@ import 'package:praktikum_mobile/shared/views/ride_detail_screen.dart';
 
 abstract final class AppRoutes {
   static const String login = '/login';
+  static const String register = '/daftar';
   static const String home = '/home';
   static const String detail = '/detail';
   static const String rideResults = '/ride-results';
@@ -50,6 +52,11 @@ abstract final class AppRoutes {
       case login:
         return MaterialPageRoute<void>(
           builder: (_) => const LoginScreen(),
+          settings: settings,
+        );
+      case register:
+        return MaterialPageRoute<void>(
+          builder: (_) => const RegisterScreen(),
           settings: settings,
         );
       case home:

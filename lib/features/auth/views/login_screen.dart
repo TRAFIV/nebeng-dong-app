@@ -78,18 +78,6 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  void _showRegisterUnavailable() {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Pendaftaran belum dibuka. Akunmu dibuatkan admin dulu, ya.',
-          ),
-        ),
-      );
-  }
-
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _vm,
@@ -172,7 +160,12 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                               ),
                               TextButton(
-                                onPressed: _showRegisterUnavailable,
+                                onPressed: _vm.busy
+                                    ? null
+                                    : () => Navigator.pushNamed(
+                                        context,
+                                        AppRoutes.register,
+                                      ),
                                 child: const Text('Daftar dulu, yuk'),
                               ),
                             ],

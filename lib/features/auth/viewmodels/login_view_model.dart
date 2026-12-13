@@ -4,10 +4,8 @@ import 'package:praktikum_mobile/core/network/api_exception.dart';
 import 'package:praktikum_mobile/core/view_model.dart';
 import 'package:praktikum_mobile/features/auth/data/auth_repository.dart';
 import 'package:praktikum_mobile/features/auth/models/auth_user.dart';
+import 'package:praktikum_mobile/features/auth/utils/campus_email.dart';
 import 'package:praktikum_mobile/shared/utils/validators.dart';
-
-/// Domain email kampus yang diterima.
-const campusEmailDomain = 'unand.ac.id';
 
 /// Akun penumpang demo di server (server/README.md); hanya untuk
 /// "Masuk cepat (Dev)" di build debug.
@@ -20,11 +18,6 @@ class LoginViewModel extends ViewModel {
   LoginViewModel({this.repository = const LocalAuthRepository()});
 
   final AuthRepository repository;
-
-  static final _campusPattern = RegExp(
-    '^[^@\\s]+@([a-z0-9-]+\\.)*${RegExp.escape(campusEmailDomain)}\$',
-    caseSensitive: false,
-  );
 
   bool _submitting = false;
   bool _restoring = false;
@@ -39,14 +32,7 @@ class LoginViewModel extends ViewModel {
   /// Penolakan dari server (mis. kata sandi salah) atau masalah koneksi.
   String? get errorMessage => _errorMessage;
 
-  String? validateEmail(String? value) {
-    final invalid = Validators.email(value);
-    if (invalid != null) return invalid;
-    if (!_campusPattern.hasMatch(value!.trim())) {
-      return 'Pakai email kampus ($campusEmailDomain), ya!';
-    }
-    return null;
-  }
+  String? validateEmail(String? value) => validateCampusEmail(value);
 
   String? validatePassword(String? value) => Validators.password(value);
 

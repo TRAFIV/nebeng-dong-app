@@ -13,6 +13,7 @@ import 'package:praktikum_mobile/features/ride_search/models/ride_filter.dart';
 import 'package:praktikum_mobile/features/ride_search/viewmodels/home_view_model.dart';
 import 'package:praktikum_mobile/shared/maps/viewmodels/location_picker_view_model.dart';
 import 'package:praktikum_mobile/shared/maps/viewmodels/location_search_view_model.dart';
+import 'package:praktikum_mobile/features/auth/utils/campus_email.dart';
 import 'package:praktikum_mobile/features/auth/viewmodels/login_view_model.dart';
 import 'package:praktikum_mobile/shared/viewmodels/ride_detail_view_model.dart';
 import 'package:praktikum_mobile/features/ride_search/viewmodels/ride_filter_view_model.dart';

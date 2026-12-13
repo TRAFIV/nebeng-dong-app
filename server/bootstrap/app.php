@@ -6,6 +6,7 @@ use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -54,6 +55,10 @@ return Application::configure(basePath: dirname(__DIR__))
                 'message' => collect($e->errors())->flatten()->first() ?? 'Periksa kembali isianmu.',
                 'errors' => $e->errors(),
             ], $e->status)
+            : null);
+
+        $exceptions->render(fn (ThrottleRequestsException $e, Request $request) => $isApi($request)
+            ? response()->json(['message' => 'Terlalu banyak percobaan. Tunggu semenit, lalu coba lagi.'], 429, $e->getHeaders())
             : null);
 
         // 409: permintaan bentrok dengan keadaan data (kursi penuh, rating

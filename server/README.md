@@ -37,6 +37,11 @@ ke `routing.openstreetmap.de`; alamat lain bisa diatur dengan `ROUTING_URL` di `
 
 Akun penumpang demo: `mikail@student.unand.ac.id` / `nebengdong`.
 
+Penumpang lain mendaftar sendiri di aplikasi (**Daftar dulu, yuk**) dengan email
+`@student.unand.ac.id`. Kepemilikan emailnya belum dibuktikan (belum ada kode
+verifikasi). Yang lupa kata sandi dibantu lewat menu **Penumpang → Ganti kata
+sandi**; sesi lamanya di semua HP langsung berakhir.
+
 Perintah yang sering dipakai:
 
 ```bash

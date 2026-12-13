@@ -21,11 +21,27 @@ class RemoteAuthRepository implements AuthRepository {
   Future<AuthUser> login({
     required String email,
     required String password,
-  }) async {
-    final json = await _api.post(
+  }) async => _openSession(
+    await _api.post(
       'auth/login',
       body: {'email': email.trim(), 'password': password},
-    );
+    ),
+  );
+
+  @override
+  Future<AuthUser> register({
+    required String name,
+    required String email,
+    required String password,
+  }) async => _openSession(
+    await _api.post(
+      'auth/register',
+      body: {'name': name.trim(), 'email': email.trim(), 'password': password},
+    ),
+  );
+
+  /// `{token, user}` dari masuk atau daftar: simpan token, kembalikan profil.
+  Future<AuthUser> _openSession(Object? json) async {
     final data = asJsonMap(json);
     final user = parseResponse(data.read<Object>('user'), authUserFromJson);
     await _tokens.save(data.read<String>('token'));

@@ -29,6 +29,15 @@ class User extends Authenticatable implements FilamentUser
 
     public const ROLE_ADMIN = 'admin';
 
+    /** Domain email yang boleh mendaftar sendiri lewat aplikasi (FR-17). */
+    public const STUDENT_EMAIL_DOMAIN = 'student.unand.ac.id';
+
+    /** Pesanan tebengan milik penumpang ini. */
+    public function bookings(): HasMany
+    {
+        return $this->hasMany(Booking::class);
+    }
+
     /** HP yang terdaftar untuk notifikasi. */
     public function devices(): HasMany
     {

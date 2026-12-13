@@ -28,7 +28,7 @@ Semua tanggal dan jam memakai **WIB** (`Asia/Jakarta`), termasuk arti "hari ini"
 | Waktu | tanggal-waktu ISO 8601 (`2026-11-12T07:30:00+07:00`); jam cabut rute boleh teks `HH.mm` |
 | Uang | rupiah bulat (`int`), tanpa desimal |
 | Koordinat | objek tempat memakai `lat`/`lng`; garis jalur memakai urutan GeoJSON `[lng, lat]` |
-| Login | header `Authorization: Bearer <token>` dari `POST /auth/login` |
+| Login | header `Authorization: Bearer <token>` dari `POST /auth/login` atau `POST /auth/register` |
 | Sukses | `{"data": ...}`; kode 200/201, atau 204 tanpa isi |
 | Gagal | `{"message": "Pesan untuk pengguna", "errors": {"kolom": ["pesan"]}}` |
 
@@ -41,6 +41,7 @@ Kode status dan artinya di aplikasi (`ApiErrorKind`):
 | 404 | `notFound` | pesanan sudah dihapus |
 | 409 | `conflict` — bentrok dengan keadaan data | kursi sudah penuh, rating ganda |
 | 422 | `validation` — isian ditolak; detail di `errors` | titik jemput kosong |
+| 429 | `server` — terlalu sering; pesannya dari server | daftar berkali-kali |
 | 5xx | `server` | server bermasalah |
 
 `message` sebaiknya kalimat Bahasa Indonesia yang ramah, karena aplikasi
@@ -50,7 +51,8 @@ menampilkannya apa adanya.
 
 | Modul (pemilik) | Metode & alamat | Keterangan |
 |---|---|---|
-| Akun (Duha) | `POST /auth/login` | **sudah ada (dasar)**: `{email, password}` → `{token, user: {id, name, email, role}}`; salah → 422 |
+| Akun (Mikail) | `POST /auth/register` | **sudah ada**: `{name, email, password}` → 201 `{token, user}` (langsung masuk); email harus `@student.unand.ac.id` dan belum terdaftar, password 8–72 karakter, selain itu 422; maks. 30 permintaan per menit per IP (429) |
+| | `POST /auth/login` | **sudah ada (dasar)**: `{email, password}` → `{token, user: {id, name, email, role}}`; salah → 422 |
 | | `POST /auth/logout` | **sudah ada**: mencabut token, 204 |
 | | `GET /me` | **sudah ada**: profil penumpang yang masuk |
 | | `POST /devices` | **sudah ada**: `{fcm_token, platform?}` → 204; token ikut akun terakhir yang masuk di HP itu |

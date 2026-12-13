@@ -2,7 +2,8 @@ import 'package:praktikum_mobile/features/auth/models/auth_user.dart';
 
 /// Kontrak login penumpang (FR-17).
 ///
-/// Versi server memakai `POST /auth/login`, `GET /me`, `POST /auth/logout`
+/// Versi server memakai `POST /auth/register`, `POST /auth/login`, `GET /me`,
+/// `POST /auth/logout`
 /// (docs/api/kontrak-api.md). Versi lokal dipakai saat server tidak diisi.
 abstract class AuthRepository {
   /// `true` bila login diperiksa server (token tersimpan).
@@ -10,6 +11,14 @@ abstract class AuthRepository {
 
   /// Melempar `ApiException` bila server menolak (mis. 422 kata sandi salah).
   Future<AuthUser> login({required String email, required String password});
+
+  /// Membuat akun penumpang lalu langsung masuk. Melempar `ApiException` bila
+  /// ditolak (mis. 422 email sudah terdaftar).
+  Future<AuthUser> register({
+    required String name,
+    required String email,
+    required String password,
+  });
 
   /// Sesi yang masih berlaku dari token tersimpan; `null` bila tidak ada.
   Future<AuthUser?> restore();
@@ -37,6 +46,13 @@ class LocalAuthRepository implements AuthRepository {
         : local[0].toUpperCase() + local.substring(1);
     return AuthUser(name: name, email: email.trim());
   }
+
+  @override
+  Future<AuthUser> register({
+    required String name,
+    required String email,
+    required String password,
+  }) async => AuthUser(name: name.trim(), email: email.trim());
 
   @override
   Future<AuthUser?> restore() async => null;

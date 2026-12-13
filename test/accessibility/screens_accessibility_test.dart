@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:praktikum_mobile/features/auth/views/login_screen.dart';
+import 'package:praktikum_mobile/features/auth/views/register_screen.dart';
 import 'package:praktikum_mobile/features/booking/data/fixtures/demo_bookings.dart';
 import 'package:praktikum_mobile/features/booking/data/local_booking_repository.dart';
 import 'package:praktikum_mobile/features/booking/models/booking.dart';
@@ -85,6 +86,7 @@ void main() {
 
       final screens = <String, Widget>{
         '01-masuk': const LoginScreen(),
+        '01b-daftar': const RegisterScreen(),
         '02-cari': HomeScreen(
           userName: 'Mikail',
           repository: rides,

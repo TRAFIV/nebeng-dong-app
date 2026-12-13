@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:praktikum_mobile/features/auth/views/register_screen.dart';
 import 'package:praktikum_mobile/features/ride_search/views/departure_time_sheet.dart';
 import 'package:praktikum_mobile/features/ride_search/views/trip_date_sheet.dart';
 import 'package:praktikum_mobile/features/ride_search/models/ride_filter.dart';
@@ -54,6 +55,7 @@ void main() {
       destination: unandPlace,
     );
     final screens = <String, Widget>{
+      '00-daftar': const RegisterScreen(),
       '01-filter-pencarian': const Scaffold(
         body: Align(
           alignment: Alignment.bottomCenter,
