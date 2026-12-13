@@ -3,16 +3,19 @@
 namespace App\Filament\Resources\Rides\Schemas;
 
 use App\Models\Driver;
+use App\Models\Ride;
 use App\Services\RoadRouting;
 use App\Support\Schedule;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Forms\Components\CheckboxList;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\TimePicker;
 use Filament\Forms\Components\Toggle;
+use Filament\Forms\Components\ToggleButtons;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\Grid;
@@ -23,6 +26,7 @@ use Filament\Schemas\Components\View;
 use Filament\Schemas\Components\Wizard\Step;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Carbon;
 use RuntimeException;
 
 /**
@@ -100,6 +104,42 @@ class RideForm
                 ->live()
                 ->required()
                 ->helperText('Belum ada pengemudinya? Tambahkan dulu di menu Pengemudi.'),
+            ToggleButtons::make('schedule_kind')
+                ->label('Jenis tebengan')
+                ->options([
+                    Ride::KIND_ONCE => 'Sekali jalan',
+                    Ride::KIND_WEEKLY => 'Rutin tiap minggu',
+                ])
+                ->icons([
+                    Ride::KIND_ONCE => Heroicon::OutlinedCalendar,
+                    Ride::KIND_WEEKLY => Heroicon::OutlinedArrowPath,
+                ])
+                ->default(Ride::KIND_ONCE)
+                ->inline()
+                ->live()
+                ->required()
+                ->disabled(self::scheduleLocked(...))
+                ->helperText(fn (Get $get, ?Ride $record) => match (true) {
+                    self::scheduleLocked($record) => 'Sudah ada pesanan, jadi jenis dan tanggalnya dikunci.',
+                    $get('schedule_kind') === Ride::KIND_WEEKLY => 'Muncul lagi tiap minggu pada hari yang dicentang.',
+                    default => 'Untuk satu tanggal saja, lalu hilang sendiri dari aplikasi.',
+                }),
+            DatePicker::make('run_date')
+                ->label('Tanggal berangkat')
+                ->visible(fn (Get $get) => $get('schedule_kind') === Ride::KIND_ONCE)
+                ->disabled(self::scheduleLocked(...))
+                ->native(false)
+                ->displayFormat('l, d F Y')
+                ->firstDayOfWeek(1)
+                ->closeOnDateSelection()
+                ->default(fn () => today()->toDateString())
+                ->minDate(fn (?Ride $record) => $record?->run_date?->isPast() ? $record->run_date : today())
+                ->required()
+                ->helperText('Penumpang bisa memesan mulai 7 hari sebelumnya.')
+                ->validationMessages([
+                    'required' => 'Pilih tanggal berangkatnya.',
+                    'after_or_equal' => 'Tanggalnya sudah lewat.',
+                ]),
             TimePicker::make('departure_time')
                 ->label('Jam cabut')
                 ->seconds(false)
@@ -108,10 +148,24 @@ class RideForm
                 // (diubah di EditRide::mutateFormDataBeforeFill sebelum TimePicker membacanya).
                 ->dehydrateStateUsing(fn (?string $state) => $state === null ? null : str_replace(':', '.', substr($state, 0, 5)))
                 ->regex('/^([01]\d|2[0-3]):[0-5]\d(:00)?$/')
+                ->rule(fn (Get $get, ?Ride $record): Closure => function (string $attribute, mixed $value, Closure $fail) use ($get, $record): void {
+                    if ($get('schedule_kind') !== Ride::KIND_ONCE || blank($get('run_date')) || blank($value)) {
+                        return;
+                    }
+                    $departure = Carbon::parse($get('run_date'))
+                        ->setTimeFromTimeString(str_replace('.', ':', substr($value, 0, 5)));
+                    // Tebengan lama yang sudah lewat tetap bisa disunting.
+                    $unchanged = $record?->run_date !== null
+                        && $departure->equalTo($record->departsAt($record->run_date));
+                    if ($departure->isPast() && ! $unchanged) {
+                        $fail('Jam itu sudah lewat. Pilih jam atau tanggal lain.');
+                    }
+                })
                 ->validationMessages(['regex' => 'Pilih jam seperti 07:30.']),
             CheckboxList::make('schedule_days')
                 ->label('Hari jalan')
                 ->options(Schedule::DAYS)
+                ->visible(fn (Get $get) => $get('schedule_kind') === Ride::KIND_WEEKLY)
                 ->default([1, 2, 3, 4, 5])
                 ->columns(['default' => 2, 'sm' => 4, 'lg' => 7])
                 ->columnSpanFull()
@@ -124,6 +178,29 @@ class RideForm
                 ->default(true)
                 ->columnSpanFull(),
         ];
+    }
+
+    /** Tanggal pesanan yang sudah masuk tidak boleh berubah diam-diam. */
+    private static function scheduleLocked(?Ride $record): bool
+    {
+        return $record?->hasOpenBookings() ?? false;
+    }
+
+    /**
+     * Dipanggil halaman Buat/Ubah sebelum menyimpan: hanya salah satu jadwal
+     * yang dipakai, jadi yang lain dikosongkan.
+     */
+    public static function withSchedule(array $data): array
+    {
+        $kind = $data['schedule_kind'] ?? null;
+        unset($data['schedule_kind']);
+
+        return match ($kind) {
+            Ride::KIND_ONCE => [...$data, 'schedule_days' => null],
+            Ride::KIND_WEEKLY => [...$data, 'run_date' => null],
+            // Jadwalnya dikunci: biarkan seperti semula.
+            default => $data,
+        };
     }
 
     /** Asal atau tujuan: cari/klik di peta, lalu nama dan koordinat terisi sendiri. */

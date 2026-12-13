@@ -191,8 +191,10 @@ class _AjukanTebenganScreenState extends State<AjukanTebenganScreen> {
                       _viewModel.isBooked(_viewModel.selectedDate)) ...[
                     const SizedBox(height: AppSpacing.xs),
                     Text(
-                      'Kamu sudah memesan tebengan ini untuk tanggal itu. '
-                      'Pilih tanggal lain, ya.',
+                      ride.isOneOff
+                          ? 'Kamu sudah memesan tebengan ini.'
+                          : 'Kamu sudah memesan tebengan ini untuk tanggal itu. '
+                                'Pilih tanggal lain, ya.',
                       style: AppTextStyles.caption.copyWith(
                         color: AppColors.brandStrong,
                       ),

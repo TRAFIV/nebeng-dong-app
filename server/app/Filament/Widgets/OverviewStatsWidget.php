@@ -23,7 +23,7 @@ class OverviewStatsWidget extends StatsOverviewWidget
 
     protected function getStats(): array
     {
-        $activeRides = Ride::where('is_active', true)->count();
+        $activeRides = Ride::offered()->count();
         $hiddenRides = Ride::where('is_active', false)->count();
         $motors = Driver::where('vehicle_type', Driver::VEHICLE_MOTOR)->count();
         $drivers = Driver::count();

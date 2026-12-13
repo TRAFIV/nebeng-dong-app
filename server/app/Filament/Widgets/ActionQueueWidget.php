@@ -78,7 +78,7 @@ class ActionQueueWidget extends Widget
             ];
         }
 
-        $noFare = Ride::where('is_active', true)->where('fare_per_person', 0)->count();
+        $noFare = Ride::offered()->where('fare_per_person', 0)->count();
         if ($noFare > 0) {
             $items[] = [
                 'icon' => '🏷️',

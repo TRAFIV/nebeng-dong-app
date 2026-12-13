@@ -27,6 +27,7 @@ Ride rideFromJson(Object? value) {
     seatsAvailable: json.read<int>('seats_available'),
     farePerPerson: json.read<int>('fare_per_person'),
     scheduleDays: _days(json.readOrNull<List<Object?>>('schedule_days')),
+    runDate: _date(json.readOrNull<String>('run_date')),
     vehicleType: switch (driver.readOrNull<String>('vehicle_type')) {
       'motor' => VehicleKind.motor,
       'car' => VehicleKind.car,
@@ -49,6 +50,13 @@ Ride rideFromJson(Object? value) {
 
 List<Ride> ridesFromJson(Object? value) =>
     asJsonMapList(value).map(rideFromJson).toList();
+
+/// Tanggal "2026-12-15" tanpa jam, sama dengan tanggal perjalanan lain.
+DateTime? _date(String? value) {
+  if (value == null) return null;
+  final date = DateTime.parse(value);
+  return DateTime(date.year, date.month, date.day);
+}
 
 /// Hari ISO 1–7; nilai lain membuat JSON dianggap tidak sah.
 Set<int>? _days(List<Object?>? values) {

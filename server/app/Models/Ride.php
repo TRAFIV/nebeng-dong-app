@@ -18,13 +18,19 @@ use Illuminate\Support\Carbon;
     'driver_id',
     'origin_label', 'origin_address', 'origin_lat', 'origin_lng',
     'destination_label', 'destination_address', 'destination_lat', 'destination_lng',
-    'schedule', 'schedule_days', 'departure_time', 'seat_capacity', 'seats_available', 'fare_per_person',
+    'schedule', 'schedule_days', 'run_date', 'departure_time', 'seat_capacity', 'seats_available', 'fare_per_person',
     'route_coordinates', 'route_distance_m', 'route_duration_s', 'is_active',
 ])]
 class Ride extends Model
 {
     /** @use HasFactory<RideFactory> */
     use HasFactory;
+
+    /** Sekali jalan: hanya pada `run_date`. */
+    public const KIND_ONCE = 'once';
+
+    /** Rutin: tiap minggu pada hari di `schedule_days`. */
+    public const KIND_WEEKLY = 'weekly';
 
     /** @return BelongsTo<Driver, $this> */
     public function driver(): BelongsTo
@@ -83,9 +89,34 @@ class Ride extends Model
         return max(0, $this->seat_capacity - $taken);
     }
 
-    /** Apakah rute beroperasi pada [$date] berdasarkan `schedule_days`. */
+    public function scheduleKind(): string
+    {
+        return $this->run_date === null ? self::KIND_WEEKLY : self::KIND_ONCE;
+    }
+
+    /** Tebengan sekali jalan yang sudah cabut; yang rutin tidak pernah habis. */
+    public function hasEnded(): bool
+    {
+        return $this->run_date !== null && $this->departsAt($this->run_date)->isPast();
+    }
+
+    /** Masih ada pesanan menunggu/diterima yang perjalanannya belum selesai. */
+    public function hasOpenBookings(): bool
+    {
+        return $this->bookings()
+            ->whereIn('status', [Booking::STATUS_WAITING, Booking::STATUS_ACCEPTED])
+            ->where('trip_status', Booking::TRIP_SCHEDULED)
+            ->whereDate('trip_date', '>=', today())
+            ->exists();
+    }
+
+    /** Apakah jalan pada [$date], menurut `run_date` atau `schedule_days`. */
     public function runsOnDate(CarbonInterface $date): bool
     {
+        if ($this->run_date !== null) {
+            return $this->run_date->isSameDay($date);
+        }
+
         return $this->schedule_days === null
             || $this->schedule_days === []
             || in_array($date->dayOfWeekIso, $this->schedule_days, true);
@@ -100,6 +131,10 @@ class Ride extends Model
     /** Tanggal jalan terdekat yang belum cabut; acuan bila tanggal tidak dipilih. */
     public function nextRunDate(): CarbonInterface
     {
+        if ($this->run_date !== null) {
+            return $this->run_date->copy();
+        }
+
         $date = Carbon::today();
         for ($i = 0; $i < 7 && (! $this->runsOnDate($date) || $this->departsAt($date)->isPast()); $i++) {
             $date = $date->copy()->addDay();
@@ -116,38 +151,64 @@ class Ride extends Model
      */
     public static function fullOnNextRunIds(): array
     {
-        return self::where('is_active', true)->get()
+        return self::offered()->get()
             ->filter(fn (Ride $ride) => $ride->seatsLeftOn($ride->nextRunDate()) === 0)
             ->modelKeys();
     }
 
-    /** Label jadwal selalu mengikuti hari yang dicentang admin. */
+    /** Label jadwal selalu mengikuti tanggal atau hari yang dipilih admin. */
     protected static function booted(): void
     {
         static::saving(function (Ride $ride): void {
-            if (is_array($ride->schedule_days) && $ride->schedule_days !== []) {
+            if ($ride->run_date !== null) {
+                $ride->schedule_days = null;
+                $ride->schedule = $ride->run_date->translatedFormat('D, d M');
+            } elseif (is_array($ride->schedule_days) && $ride->schedule_days !== []) {
                 $ride->schedule_days = Schedule::normalize($ride->schedule_days);
                 $ride->schedule = Schedule::label($ride->schedule_days);
             }
         });
     }
 
-    /** Rute yang jalan pada [date]; rute tanpa daftar hari tidak disaring. */
+    /** Tebengan yang jalan pada [date]; rute rutin tanpa daftar hari tidak disaring. */
     public function scopeRunsOn(Builder $query, CarbonInterface $date): void
     {
         $query->where(fn (Builder $query) => $query
-            ->whereNull('schedule_days')
-            ->orWhereJsonContains('schedule_days', $date->dayOfWeekIso));
+            ->whereDate('run_date', $date)
+            ->orWhere(fn (Builder $query) => $query
+                ->whereNull('run_date')
+                ->where(fn (Builder $query) => $query
+                    ->whereNull('schedule_days')
+                    ->orWhereJsonContains('schedule_days', $date->dayOfWeekIso))));
+    }
+
+    /** Rutin, atau sekali jalan yang belum cabut. */
+    public function scopeNotEnded(Builder $query): void
+    {
+        // Jam disimpan "07.30" dengan nol di depan, jadi urut sebagai teks.
+        $query->where(fn (Builder $query) => $query
+            ->whereNull('run_date')
+            ->orWhereDate('run_date', '>', today())
+            ->orWhere(fn (Builder $query) => $query
+                ->whereDate('run_date', today())
+                ->where('departure_time', '>=', now()->format('H.i'))));
+    }
+
+    /** Sekali jalan yang sudah cabut; disimpan untuk riwayat. */
+    public function scopeEnded(Builder $query): void
+    {
+        $query->whereNotNull('run_date')->whereNot(fn (Builder $query) => $query->notEnded());
     }
 
     /**
-     * Rute yang ditawarkan ke penumpang. Sisa kursi tidak disaring di sini
+     * Tebengan yang ditawarkan ke penumpang: ditampilkan admin dan, untuk yang
+     * sekali jalan, belum cabut. Sisa kursi tidak disaring di sini
      * karena bergantung tanggal: pakai [seatsLeftOn]. Kolom `seats_available`
      * adalah angka manual lama dan tidak dipakai lagi.
      */
     public function scopeOffered(Builder $query): void
     {
-        $query->where('is_active', true);
+        $query->where('is_active', true)->notEnded();
     }
 
     protected function casts(): array
@@ -161,6 +222,8 @@ class Ride extends Model
             'seats_available' => 'integer',
             'fare_per_person' => 'integer',
             'schedule_days' => 'array',
+            // Format tetap, supaya tidak bergeser sehari saat dikirim sebagai UTC.
+            'run_date' => 'date:Y-m-d',
             'route_coordinates' => 'array',
             'route_distance_m' => 'integer',
             'route_duration_s' => 'integer',

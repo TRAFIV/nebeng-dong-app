@@ -89,6 +89,30 @@ void main() {
       expect(vm.selectedDate, DateTime(2026, 12, 14));
     });
 
+    test('tebengan sekali jalan langsung memakai tanggalnya', () {
+      final once = AjukanTebenganViewModel(
+        ride: Ride(
+          id: 'ride-sekali',
+          driverName: 'Rizki',
+          driverRating: 0,
+          driverTripCount: 0,
+          origin: 'Jl. Khatib Sulaiman',
+          destination: 'Kampus Unand',
+          schedule: 'Sel, 15 Des',
+          runDate: DateTime(2026, 12, 15),
+          departureTime: '08.00',
+          seatCapacity: 3,
+          seatsAvailable: 3,
+          farePerPerson: 5000,
+        ),
+        repository: repo,
+        today: DateTime(2026, 12, 11),
+      );
+      addTearDown(once.dispose);
+      expect(once.availableDates, [DateTime(2026, 12, 15)]);
+      expect(once.selectedDate, DateTime(2026, 12, 15));
+    });
+
     test('validasi pickup dan note', () {
       expect(vm.validatePickup(null), 'Titik jemput wajib diisi');
       expect(vm.validatePickup(''), 'Titik jemput wajib diisi');

@@ -32,7 +32,7 @@ class RideApiTest extends TestCase
                 'driver' => ['name', 'rating', 'trip_count', 'vehicle_type'],
                 'origin' => ['label', 'address', 'lat', 'lng'],
                 'destination' => ['label', 'address', 'lat', 'lng'],
-                'schedule', 'schedule_days', 'departure_time', 'seat_capacity', 'seats_available', 'fare_per_person',
+                'schedule', 'schedule_days', 'run_date', 'departure_time', 'seat_capacity', 'seats_available', 'fare_per_person',
                 'route' => ['distance_m', 'duration_s', 'coordinates'],
             ]]])
             ->assertJsonPath('data.0.driver.name', 'Taris Rafivdean')
@@ -112,5 +112,31 @@ class RideApiTest extends TestCase
         $this->getJson('/api/v1/rides?date=25-11-2026')
             ->assertUnprocessable()
             ->assertJsonPath('errors.date.0', 'Tanggal harus berformat TTTT-BB-HH, contoh 2026-11-25.');
+    }
+
+    public function test_one_off_ride_only_shows_on_its_date_until_it_leaves(): void
+    {
+        $weekly = Ride::factory()->create(['schedule_days' => [1, 2, 3, 4, 5, 6, 7], 'departure_time' => '09.00']);
+        $once = Ride::factory()->once('2026-12-16')->create(['departure_time' => '07.30']);
+        $ids = fn (string $query = '') => $this->getJson('/api/v1/rides'.$query)->assertOk()->json('data.*.id');
+
+        $this->assertSame([$weekly->id], $ids('?date=2026-12-15'));
+        $this->assertSame([$once->id, $weekly->id], $ids('?date=2026-12-16'));
+        // Hari yang sama minggu depan tidak ikut: ini bukan jadwal rutin.
+        $this->assertSame([$weekly->id], $ids('?date=2026-12-23'));
+        $this->getJson('/api/v1/rides?date=2026-12-16')
+            ->assertJsonPath('data.0.run_date', '2026-12-16')
+            ->assertJsonPath('data.0.schedule', 'Rab, 16 Des')
+            ->assertJsonPath('data.0.schedule_days', null)
+            ->assertJsonPath('data.1.run_date', null);
+
+        $this->travelTo('2026-12-16 07:29');
+        $this->assertSame([$once->id, $weekly->id], $ids());
+        $this->assertFalse($once->hasEnded());
+        $this->travelTo('2026-12-16 07:31');
+        $this->assertSame([$weekly->id], $ids());
+        $this->assertSame([$weekly->id], $ids('?date=2026-12-16'));
+        $this->assertTrue($once->hasEnded());
+        $this->assertSame([$once->id], Ride::ended()->pluck('id')->all());
     }
 }

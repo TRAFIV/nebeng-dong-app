@@ -56,8 +56,13 @@ Set<int>? scheduleWeekdays(String schedule) {
   return listed.isEmpty ? null : listed;
 }
 
-/// Rute berjalan pada [date] menurut jadwalnya.
+/// Rute berjalan pada [date]: di tanggalnya (sekali jalan) atau harinya (rutin).
 bool rideRunsOn(Ride ride, DateTime date) {
+  if (ride.runDate case final runDate?) {
+    return runDate.year == date.year &&
+        runDate.month == date.month &&
+        runDate.day == date.day;
+  }
   final days = ride.scheduleDays ?? scheduleWeekdays(ride.schedule);
   return days == null || days.contains(date.weekday);
 }

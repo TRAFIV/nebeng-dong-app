@@ -14,12 +14,13 @@ class EditRide extends EditRecord
 {
     protected static string $resource = RideResource::class;
 
-    /** "07.30" (kolom/API) → "07:30" yang dibaca pemilih jam. */
+    /** "07.30" (kolom/API) → "07:30" yang dibaca pemilih jam, plus jenis jadwalnya. */
     protected function mutateFormDataBeforeFill(array $data): array
     {
         if (filled($data['departure_time'] ?? null)) {
             $data['departure_time'] = str_replace('.', ':', $data['departure_time']);
         }
+        $data['schedule_kind'] = $this->getRecord()->scheduleKind();
 
         return $data;
     }
@@ -27,7 +28,7 @@ class EditRide extends EditRecord
     /** Jalur dikosongkan admin dihitung ulang dari asal dan tujuan. */
     protected function mutateFormDataBeforeSave(array $data): array
     {
-        return RideForm::withRoute($data) ?? $this->halt();
+        return RideForm::withRoute(RideForm::withSchedule($data)) ?? $this->halt();
     }
 
     protected function getSavedNotificationTitle(): ?string

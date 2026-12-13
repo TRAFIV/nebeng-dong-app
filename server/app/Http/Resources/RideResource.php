@@ -39,8 +39,10 @@ class RideResource extends JsonResource
                 'lng' => $this->destination_lng,
             ],
             'schedule' => $this->schedule,
-            // Hari jalan ISO 1 = Senin … 7 = Minggu; null = tidak diketahui.
+            // Rutin: hari jalan ISO 1 = Senin … 7 = Minggu; null = tidak diketahui.
             'schedule_days' => $this->schedule_days,
+            // Sekali jalan: tanggalnya; null = rutin.
+            'run_date' => $this->run_date?->toDateString(),
             'departure_time' => $this->departure_time,
             'seat_capacity' => $this->seat_capacity,
             'seats_available' => $this->seats_available,

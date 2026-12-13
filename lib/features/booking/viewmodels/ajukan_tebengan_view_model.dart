@@ -189,6 +189,8 @@ class AjukanTebenganViewModel extends ViewModel {
   }
 
   static List<DateTime> _buildAvailableDates(Ride ride, DateTime today) {
+    // Sekali jalan: tanggalnya sudah pasti.
+    if (ride.runDate case final date?) return List.unmodifiable([date]);
     final days = ride.scheduleDays;
     final candidates = <DateTime>[];
     for (var offset = 0; offset <= 7; offset++) {

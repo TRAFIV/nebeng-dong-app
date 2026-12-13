@@ -21,7 +21,9 @@ class RidesTable
                 TextColumn::make('origin_label')
                     ->label('Rute')
                     ->formatStateUsing(fn (Ride $record) => "{$record->origin_label} → {$record->destination_label}")
-                    ->description(fn (Ride $record) => $record->schedule)
+                    ->description(fn (Ride $record) => $record->run_date === null
+                        ? $record->schedule
+                        : 'Sekali jalan · '.$record->schedule)
                     ->icon(Heroicon::OutlinedMapPin)
                     ->iconColor('primary')
                     ->weight('semibold')
@@ -42,9 +44,14 @@ class RidesTable
                     ->tooltip('Dihitung dari pesanan yang diterima pada tanggal jalan terdekat')
                     ->badge()
                     ->state(fn (Ride $record) => $record->seatsLeftOn($record->nextRunDate()))
-                    ->formatStateUsing(fn (int $state, Ride $record) => $state === 0 ? 'Habis' : "{$state} dari {$record->seat_capacity}")
+                    ->formatStateUsing(fn (int $state, Ride $record) => match (true) {
+                        $record->hasEnded() => 'Sudah lewat',
+                        $state === 0 => 'Habis',
+                        default => "{$state} dari {$record->seat_capacity}",
+                    })
                     ->description(fn (Ride $record) => $record->nextRunDate()->translatedFormat('D, d M'))
-                    ->color(fn (int $state) => match (true) {
+                    ->color(fn (int $state, Ride $record) => match (true) {
+                        $record->hasEnded() => 'gray',
                         $state === 0 => 'danger',
                         $state === 1 => 'warning',
                         default => 'success',

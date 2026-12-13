@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:praktikum_mobile/shared/utils/driver_stats.dart';
 import 'package:praktikum_mobile/shared/maps/models/map_location.dart';
 import 'package:praktikum_mobile/core/di/booking_repository_scope.dart';
 import 'package:praktikum_mobile/shared/models/ride_trip.dart';
@@ -263,21 +264,34 @@ class _TripCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Text.rich(
-                  TextSpan(
-                    children: [
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text.rich(
                       TextSpan(
-                        text: ride.departureTime,
-                        style: AppTextStyles.headingMedium.copyWith(
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
+                        children: [
+                          TextSpan(
+                            text: ride.departureTime,
+                            style: AppTextStyles.headingMedium.copyWith(
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                          const TextSpan(
+                            text: '  cabut',
+                            style: AppTextStyles.caption,
+                          ),
+                        ],
                       ),
-                      const TextSpan(
-                        text: '  cabut',
-                        style: AppTextStyles.caption,
-                      ),
-                    ],
-                  ),
+                    ),
+                    Text(
+                      ride.isOneOff
+                          ? 'Sekali jalan · ${ride.schedule}'
+                          : 'Rutin · ${ride.schedule}',
+                      style: AppTextStyles.caption,
+                    ),
+                  ],
                 ),
               ),
               if (distanceLabel != null)
@@ -392,8 +406,10 @@ class _DriverCard extends StatelessWidget {
                     const SizedBox(width: 2),
                     Flexible(
                       child: Text(
-                        '${ride.driverRating.toStringAsFixed(1).replaceAll('.', ',')}'
-                        ' · Udah ${ride.driverTripCount}x nebengin',
+                        formatDriverStats(
+                          ride.driverRating,
+                          ride.driverTripCount,
+                        ),
                         style: AppTextStyles.caption,
                       ),
                     ),

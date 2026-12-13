@@ -39,6 +39,20 @@ void main() {
     expect(rideRunsOn(ride, DateTime(2026, 11, 24)), isFalse); // Selasa
   });
 
+  test('tebengan sekali jalan hanya jalan di tanggalnya', () {
+    final ride = rideFromJson({
+      ..._ride(),
+      'schedule': 'Min, 29 Nov',
+      'run_date': '2026-11-29',
+    });
+    expect(ride.isOneOff, isTrue);
+    expect(ride.runDate, DateTime(2026, 11, 29));
+    expect(rideRunsOn(ride, DateTime(2026, 11, 29, 7, 12)), isTrue);
+    // Minggu depannya sama-sama hari Minggu, tetapi bukan jadwal rutin.
+    expect(rideRunsOn(ride, DateTime(2026, 12, 6)), isFalse);
+    expect(rideFromJson(_ride(days: [6, 7])).isOneOff, isFalse);
+  });
+
   test('server lama tanpa kolom baru tetap terbaca', () {
     final ride = rideFromJson(_ride());
     expect(ride.scheduleDays, isNull);

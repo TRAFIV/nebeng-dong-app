@@ -17,6 +17,7 @@ class Ride {
     required this.farePerPerson,
     this.geography,
     this.scheduleDays,
+    this.runDate,
     this.vehicleType,
   });
 
@@ -27,7 +28,8 @@ class Ride {
   final String origin;
   final String destination;
 
-  /// Hari berangkat rutin, misalnya "Senin–Jumat".
+  /// Hari rutin, misalnya "Senin–Jumat", atau tanggal tebengan sekali jalan,
+  /// misalnya "Sel, 15 Des".
   final String schedule;
 
   /// Jam berangkat, misalnya "07.30".
@@ -42,6 +44,11 @@ class Ride {
   /// Hari jalan dari server (ISO 1 = Senin … 7 = Minggu). `null` bila tidak
   /// dikirim; aplikasi lalu membaca teks [schedule].
   final Set<int>? scheduleDays;
+
+  /// Tanggal tebengan sekali jalan; `null` bila rutin tiap minggu.
+  final DateTime? runDate;
+
+  bool get isOneOff => runDate != null;
 
   /// Jenis kendaraan dari server (`driver.vehicle_type`); `null` pada data
   /// lama/latihan.

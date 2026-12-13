@@ -8,6 +8,7 @@ import 'package:praktikum_mobile/features/booking/models/booking.dart';
 import 'package:praktikum_mobile/features/booking/widgets/trip_progress_card.dart';
 import 'package:praktikum_mobile/features/booking/viewmodels/detail_pesanan_view_model.dart';
 import 'package:praktikum_mobile/routes/app_routes.dart';
+import 'package:praktikum_mobile/shared/utils/driver_stats.dart';
 import 'package:praktikum_mobile/shared/maps/widgets/route_endpoints.dart';
 import 'package:praktikum_mobile/shared/utils/rupiah_format.dart';
 import 'package:praktikum_mobile/shared/viewmodels/passenger_shell_view_model.dart';
@@ -429,7 +430,10 @@ class _DriverTripCard extends StatelessWidget {
                         const SizedBox(width: 2),
                         Flexible(
                           child: Text(
-                            '${booking.driverRating.toStringAsFixed(1).replaceAll('.', ',')} · ${booking.driverTripCount}x nebengin',
+                            formatDriverStats(
+                              booking.driverRating,
+                              booking.driverTripCount,
+                            ),
                             style: AppTextStyles.caption,
                             overflow: TextOverflow.ellipsis,
                           ),

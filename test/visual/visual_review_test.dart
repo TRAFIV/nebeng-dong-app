@@ -13,6 +13,7 @@ import 'package:praktikum_mobile/features/ride_search/models/ride_search_request
 import 'package:praktikum_mobile/features/ride_search/data/fixtures/demo_rides.dart';
 import 'package:praktikum_mobile/features/ride_search/data/local_ride_repository.dart';
 import 'package:praktikum_mobile/features/ride_search/views/ride_results_screen.dart';
+import 'package:praktikum_mobile/shared/models/ride.dart';
 import 'package:praktikum_mobile/shared/maps/views/place_search_screen.dart';
 import 'package:praktikum_mobile/shared/maps/views/location_picker_screen.dart';
 import 'package:praktikum_mobile/shared/maps/models/map_location.dart';
@@ -85,6 +86,23 @@ void main() {
         repository: passengerRepository,
       ),
       '03-detail-tebengan': RideDetailScreen(ride: demoRides.first),
+      '03b-sekali-jalan': RideDetailScreen(
+        ride: Ride(
+          id: 'sekali',
+          driverName: 'Rizki',
+          driverRating: 0,
+          driverTripCount: 0,
+          origin: demoRides.first.origin,
+          destination: demoRides.first.destination,
+          schedule: 'Kam, 26 Nov',
+          runDate: DateTime(2026, 11, 26),
+          departureTime: '08.00',
+          seatCapacity: 3,
+          seatsAvailable: 3,
+          farePerPerson: 5000,
+          geography: demoRides.first.geography,
+        ),
+      ),
       '04-cari-terisi': HomeScreen(
         userName: 'Mikail',
         repository: passengerRepository,

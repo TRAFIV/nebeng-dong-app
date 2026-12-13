@@ -80,7 +80,7 @@ Mengembalikan tebengan aktif yang belum penuh. Pencocokan "searah" untuk saat
 ini tetap dihitung di aplikasi (`RouteMatcher`), jadi server cukup mengirim jalur
 lengkap tiap rute.
 
-Parameter opsional `date=YYYY-MM-DD`: hanya rute yang `schedule_days`-nya memuat
+Parameter opsional `date=YYYY-MM-DD`: hanya rute yang `run_date`-nya tanggal itu, atau yang `schedule_days`-nya memuat
 hari itu (rute tanpa daftar hari tidak disaring). Format salah → 422
 `errors.date`. Aplikasi mengirim tanggal yang dicari penumpang, lalu menyaring
 jam ±15 menit dari perkiraan jam lewat titik jemput.
@@ -111,6 +111,7 @@ berubah sendiri dari penilaian dan perjalanan selesai. Kolom lama `rides.seats_a
       },
       "schedule": "Senin–Jumat",
       "schedule_days": [1, 2, 3, 4, 5],
+      "run_date": null,
       "departure_time": "07.30",
       "seat_capacity": 3,
       "seats_available": 2,
@@ -132,7 +133,8 @@ berubah sendiri dari penilaian dan perjalanan selesai. Kolom lama `rides.seats_a
 | `driver.vehicle_type` | `car` / `motor` | ya (server baru) | dipakai filter Mobil/Motor dan gambar kendaraan; motor = 1 penumpang. Aplikasi menebak dari kapasitas bila tidak ada |
 | `origin`, `destination` | objek tempat | ya | `address` boleh tidak ada |
 | `schedule` | teks | ya | label dari hari jalan, contoh `Senin–Jumat`; tidak ditampilkan ke penumpang |
-| `schedule_days` | daftar bulat 1–7 / null | ya (server baru) | hari jalan ISO, 1 = Senin … 7 = Minggu; null = tidak diketahui |
+| `schedule_days` | daftar bulat 1–7 / null | ya (server baru) | tebengan rutin: hari jalan ISO, 1 = Senin … 7 = Minggu; null = tidak diketahui atau sekali jalan |
+| `run_date` | `YYYY-MM-DD` / null | tidak | tebengan sekali jalan: tanggalnya (`schedule` berisi "Sel, 15 Des"); null = rutin. Hilang dari daftar setelah jam cabutnya lewat |
 | `departure_time` | teks `HH.mm` | ya | dipakai filter jam |
 | `seat_capacity`, `seats_available` | bulat | ya | sisa kursi dihitung server (FR-04) |
 | `fare_per_person` | bulat | ya | `0` = ongkos belum diatur, bukan gratis |
@@ -325,7 +327,7 @@ Gagal:
 
 | Kode | Kapan |
 |---|---|
-| 422 | `ride_id` tidak valid/nonaktif, `trip_date` bukan `YYYY-MM-DD`/di masa lalu/> 7 hari ke depan/bukan hari jalan rute (`schedule_days`)/sudah cabut hari ini, `seats` < 1, `pickup_location` kosong/< 3 karakter, `pickup_lat`/`pickup_lng` tidak berpasangan/di luar rentang/tidak di jalur rute (toleransi 30 m) (`errors.pickup_location`), atau `note` diisi < 3 / > 200 karakter |
+| 422 | `ride_id` tidak valid/nonaktif, `trip_date` bukan `YYYY-MM-DD`/di masa lalu/> 7 hari ke depan/bukan tanggal atau hari jalan rute (`run_date`, `schedule_days`)/sudah cabut hari ini, `seats` < 1, `pickup_location` kosong/< 3 karakter, `pickup_lat`/`pickup_lng` tidak berpasangan/di luar rentang/tidak di jalur rute (toleransi 30 m) (`errors.pickup_location`), atau `note` diisi < 3 / > 200 karakter |
 | 409 | kursi rute pada `trip_date` tersebut sudah penuh (`Ride::seatsLeftOn($date) < seats`) atau penumpang sudah punya pesanan aktif (`waiting`/`accepted`) untuk `ride_id` dan `trip_date` yang sama |
 
 `POST /bookings/{id}/cancel` (wajib login, pemilik saja, tanpa body): membatalkan

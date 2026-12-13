@@ -224,4 +224,20 @@ class BookingRulesTest extends TestCase
         Sanctum::actingAs($passenger);
         $this->getJson('/api/v1/me/summary')->assertJsonPath('data.total_trip_fare', 8000);
     }
+
+    public function test_one_off_ride_can_only_be_booked_for_its_date(): void
+    {
+        $ride = Ride::factory()->once('2026-12-17')->create(['seat_capacity' => 1]);
+        Sanctum::actingAs($this->passenger());
+        $book = fn (string $date) => $this->postJson('/api/v1/bookings', [
+            'ride_id' => $ride->id, 'trip_date' => $date, 'pickup_location' => 'Halte',
+        ]);
+
+        $book('2026-12-16')->assertUnprocessable()
+            ->assertJsonPath('errors.trip_date.0', 'Tebengan ini tidak beroperasi pada hari tersebut.');
+        $book('2026-12-17')->assertCreated();
+        Booking::sole()->accept();
+        $this->assertSame(0, $ride->seatsLeftOn($ride->nextRunDate()));
+        $this->getJson('/api/v1/rides?date=2026-12-17')->assertJsonCount(0, 'data');
+    }
 }

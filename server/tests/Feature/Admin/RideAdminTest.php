@@ -29,6 +29,7 @@ class RideAdminTest extends TestCase
     {
         return [
             'driver_id' => $driver->id,
+            'schedule_kind' => Ride::KIND_WEEKLY,
             'schedule_days' => ['1', '2', '3', '4', '5'],
             'departure_time' => '07:30',
             'is_active' => true,
@@ -213,5 +214,95 @@ class RideAdminTest extends TestCase
             ->assertNotified('Jalur belum bisa dihitung');
 
         $this->assertSame(0, Ride::count());
+    }
+
+    /** Isian "Sekali jalan" pada [date] jam [time]. */
+    private function oneOffForm(string $date, string $time = '07:30'): array
+    {
+        $form = [...$this->validForm(Driver::factory()->create()), 'schedule_kind' => Ride::KIND_ONCE, 'run_date' => $date, 'departure_time' => $time];
+        unset($form['schedule_days']);
+
+        return $form;
+    }
+
+    public function test_admin_posts_a_one_off_ride_for_a_single_date(): void
+    {
+        // Jam tes: Selasa, 15 Desember 2026 pukul 06.00.
+        $this->actingAs($this->admin());
+        Livewire::test(CreateRide::class)
+            ->assertFormSet(['schedule_kind' => Ride::KIND_ONCE])
+            ->fillForm($this->oneOffForm('2026-12-17'))
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $ride = Ride::sole();
+        $this->assertSame('2026-12-17', $ride->run_date->toDateString());
+        $this->assertNull($ride->schedule_days);
+        $this->assertSame('Kam, 17 Des', $ride->schedule);
+
+        // Dibuka lagi: tanggalnya tidak bergeser, dan menyimpan ulang aman.
+        $edit = Livewire::test(EditRide::class, ['record' => $ride->id]);
+        $this->assertStringStartsWith('2026-12-17', $edit->get('data.run_date'));
+        $edit->assertFormSet(['schedule_kind' => Ride::KIND_ONCE])->call('save')->assertHasNoFormErrors();
+        $this->assertSame('2026-12-17', $ride->fresh()->run_date->toDateString());
+
+        // Berubah jadi rutin: tanggalnya hilang, harinya dipakai.
+        Livewire::test(EditRide::class, ['record' => $ride->id])
+            ->fillForm(['schedule_kind' => Ride::KIND_WEEKLY])
+            ->fillForm(['schedule_days' => ['1', '3']])
+            ->call('save')
+            ->assertHasNoFormErrors();
+        $this->assertNull($ride->fresh()->run_date);
+        $this->assertSame('Senin, Rabu', $ride->fresh()->schedule);
+
+        // Dan kembali lagi jadi sekali jalan.
+        Livewire::test(EditRide::class, ['record' => $ride->id])
+            ->fillForm(['schedule_kind' => Ride::KIND_ONCE])
+            ->fillForm(['run_date' => '2026-12-18'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+        $this->assertSame('Jum, 18 Des', $ride->fresh()->schedule);
+        $this->assertNull($ride->fresh()->schedule_days);
+    }
+
+    public function test_one_off_ride_must_leave_in_the_future(): void
+    {
+        $this->actingAs($this->admin());
+        $create = fn (string $date, string $time) => Livewire::test(CreateRide::class)->fillForm($this->oneOffForm($date, $time))->call('create');
+
+        $create('2026-12-14', '07:30')->assertHasFormErrors(['run_date']);
+        $create('2026-12-15', '05:59')->assertHasFormErrors(['departure_time']);
+        $this->assertSame(0, Ride::count());
+        $create('2026-12-15', '06:10')->assertHasNoFormErrors();
+
+        // Yang sudah lewat masih bisa disunting, mis. ongkosnya.
+        $this->travelTo('2026-12-16 09:00');
+        $ride = Ride::sole();
+        Livewire::test(EditRide::class, ['record' => $ride->id])
+            ->fillForm(['fare_per_person' => 7000])
+            ->call('save')
+            ->assertHasNoFormErrors();
+        $this->assertSame(7000, $ride->fresh()->fare_per_person);
+        $this->assertSame('2026-12-15', $ride->fresh()->run_date->toDateString());
+        Livewire::test(ListRides::class)
+            ->assertCanSeeTableRecords([$ride])
+            ->set('activeTab', 'tampil')->assertCanNotSeeTableRecords([$ride])
+            ->set('activeTab', 'lewat')->assertCanSeeTableRecords([$ride]);
+    }
+
+    public function test_date_is_locked_while_passengers_have_booked_it(): void
+    {
+        $this->actingAs($this->admin());
+        $ride = Ride::factory()->once('2026-12-17')->create();
+        Booking::factory()->for($ride)->accepted()->create(['trip_date' => '2026-12-17']);
+
+        Livewire::test(EditRide::class, ['record' => $ride->id])
+            ->assertFormFieldIsDisabled('run_date')
+            ->assertFormFieldIsDisabled('schedule_kind')
+            ->fillForm(['fare_per_person' => 8000])
+            ->call('save')
+            ->assertHasNoFormErrors();
+        $this->assertSame('2026-12-17', $ride->fresh()->run_date->toDateString());
+        $this->assertSame(8000, $ride->fresh()->fare_per_person);
     }
 }

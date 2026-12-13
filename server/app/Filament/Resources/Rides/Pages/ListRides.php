@@ -28,15 +28,17 @@ class ListRides extends ListRecords
         return [
             'semua' => Tab::make('Semua'),
             'tampil' => Tab::make('Tampil')
-                ->modifyQueryUsing(fn (Builder $query) => $query->where('is_active', true)),
+                ->modifyQueryUsing(fn (Builder $query) => $query->offered()),
             'penuh' => Tab::make('Kursi habis')
                 ->badge(count($full) ?: null)
                 ->badgeColor('danger')
                 ->modifyQueryUsing(fn (Builder $query) => $query->whereKey($full)),
             'tanpa-ongkos' => Tab::make('Ongkos belum diatur')
-                ->badge($count(fn ($q) => $q->where('is_active', true)->where('fare_per_person', 0)) ?: null)
+                ->badge($count(fn ($q) => $q->offered()->where('fare_per_person', 0)) ?: null)
                 ->badgeColor('warning')
-                ->modifyQueryUsing(fn (Builder $query) => $query->where('fare_per_person', 0)),
+                ->modifyQueryUsing(fn (Builder $query) => $query->notEnded()->where('fare_per_person', 0)),
+            'lewat' => Tab::make('Sudah lewat')
+                ->modifyQueryUsing(fn (Builder $query) => $query->ended()),
             'disembunyikan' => Tab::make('Disembunyikan')
                 ->modifyQueryUsing(fn (Builder $query) => $query->where('is_active', false)),
         ];

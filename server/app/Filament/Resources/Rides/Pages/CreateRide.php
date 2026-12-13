@@ -24,7 +24,7 @@ class CreateRide extends CreateRecord
     {
         $data['seats_available'] ??= $data['seat_capacity'];
 
-        return RideForm::withRoute($data) ?? $this->halt();
+        return RideForm::withRoute(RideForm::withSchedule($data)) ?? $this->halt();
     }
 
     protected function getCreatedNotificationTitle(): ?string

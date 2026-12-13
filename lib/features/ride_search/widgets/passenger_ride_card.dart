@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:praktikum_mobile/features/ride_search/utils/ride_search_matcher.dart';
+import 'package:praktikum_mobile/shared/utils/driver_stats.dart';
 import 'package:praktikum_mobile/shared/widgets/road_scene.dart';
 import 'package:praktikum_mobile/shared/models/ride.dart';
 import 'package:praktikum_mobile/shared/utils/rupiah_format.dart';
@@ -66,8 +67,8 @@ class PassengerRideCard extends StatelessWidget {
                                   ],
                                 ),
                               ),
-                              const TextSpan(
-                                text: '  cabut',
+                              TextSpan(
+                                text: '  cabut · ${ride.schedule}',
                                 style: AppTextStyles.caption,
                               ),
                             ],
@@ -158,8 +159,7 @@ class PassengerRideCard extends StatelessWidget {
                             const SizedBox(width: 2),
                             Flexible(
                               child: Text(
-                                '${ride.driverRating.toStringAsFixed(1).replaceAll('.', ',')}'
-                                ' · ${vehicle.label}',
+                                '${formatDriverRating(ride.driverRating)} · ${vehicle.label}',
                                 style: AppTextStyles.caption,
                               ),
                             ),

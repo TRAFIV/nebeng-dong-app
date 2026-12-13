@@ -44,6 +44,12 @@ class RideFactory extends Factory
         ]));
     }
 
+    /** Sekali jalan pada [$date] (YYYY-MM-DD). */
+    public function once(string $date): static
+    {
+        return $this->state(['run_date' => $date, 'schedule_days' => null]);
+    }
+
     public function inactive(): static
     {
         return $this->state(['is_active' => false]);
