@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BookingController;
 use App\Http\Controllers\Api\CostShareController;
 use App\Http\Controllers\Api\DeviceController;
+use App\Http\Controllers\Api\DriverRatingController;
 use App\Http\Controllers\Api\PassengerSummaryController;
 use App\Http\Controllers\Api\RideController;
 use App\Http\Controllers\Api\TripController;
@@ -45,6 +46,7 @@ Route::prefix('v1')->group(function () {
         Route::post('cost-shares/{costShare}/declare-payment', [CostShareController::class, 'declarePayment']);
 
         // Profil, perjalanan dan rating — Modul 4 (Duha)
+        Route::get('drivers/{driver}/ratings', DriverRatingController::class)->whereNumber('driver');
         Route::get('me/summary', PassengerSummaryController::class);
         Route::get('trips', [TripController::class, 'index']);
         Route::post('trips/{trip}/rating', [TripController::class, 'rate'])->whereNumber('trip');

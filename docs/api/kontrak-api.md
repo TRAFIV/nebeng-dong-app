@@ -96,7 +96,7 @@ berubah sendiri dari penilaian dan perjalanan selesai. Kolom lama `rides.seats_a
   "data": [
     {
       "id": 7,
-      "driver": { "name": "Taris Rafivdean", "rating": 4.8, "trip_count": 32, "vehicle_type": "car" },
+      "driver": { "id": 5, "name": "Taris Rafivdean", "rating": 4.8, "trip_count": 32, "vehicle_type": "car" },
       "origin": {
         "label": "Jl. Khatib Sulaiman",
         "address": "Jalan Khatib Sulaiman, Ulak Karang Utara, Padang",
@@ -129,6 +129,7 @@ berubah sendiri dari penilaian dan perjalanan selesai. Kolom lama `rides.seats_a
 | Kolom | Tipe | Wajib | Catatan |
 |---|---|---|---|
 | `id` | angka/teks | ya | |
+| `driver.id` | bulat | ya | identitas pengemudi untuk membuka ulasan di bagian 4.3.3 |
 | `driver.name`, `driver.rating`, `driver.trip_count` | teks, angka, bulat | ya | profil publik saja, tanpa email/HP |
 | `driver.vehicle_type` | `car` / `motor` | ya (server baru) | kendaraan untuk tebengan ini (`rides.vehicle_type`), bisa berbeda di tebengan lain pengemudi yang sama; dipakai filter Mobil/Motor dan gambar kendaraan; motor = 1 penumpang. Aplikasi menebak dari kapasitas bila tidak ada |
 | `origin`, `destination` | objek tempat | ya | `address` boleh tidak ada |
@@ -453,6 +454,33 @@ Satu pesanan diterima = satu perjalanan = satu ongkos.
 4. **Nilai:** aplikasi memanggil `POST /trips/{trip_id}/rating`.
 5. **Rekap:** `confirmed_paid` hanya menjumlahkan ongkos `confirmed`, bukan
    `awaiting_confirmation`. Ongkos belum diatur (null) dicatat `trips.fare = 0`.
+
+#### 4.3.3. Ulasan pengemudi — `GET /drivers/{id}/ratings?page=1`
+
+Penumpang yang sudah masuk memakai `driver.id` dari `GET /rides`. Halaman dimulai dari 1 dan memuat hingga 10 ulasan. Urutan mengikuti waktu penilaian terbaru, lalu ID penilaian terbesar jika waktunya sama. Tanggal mengikuti WIB.
+
+```json
+{
+  "data": {
+    "summary": {
+      "average": 4.5,
+      "total": 2,
+      "distribution": {"1": 0, "2": 0, "3": 0, "4": 1, "5": 1}
+    },
+    "reviews": [
+      {"reviewer_name": "Siti R.", "score": 5, "comment": "Ramah", "created_at": "2026-12-13"},
+      {"reviewer_name": "A***", "score": 4, "comment": "", "created_at": "2026-12-10"}
+    ],
+    "meta": {"current_page": 1, "last_page": 1, "per_page": 10}
+  }
+}
+```
+
+Ringkasan mencakup seluruh penilaian perjalanan selesai milik pengemudi tersebut, termasuk yang komentarnya kosong. Rata-rata dibulatkan satu angka desimal. Rating awal dan jumlah perjalanan contoh tidak ikut dihitung. Jika belum ada ulasan, `average` bernilai `null`, semua hitungan nol dan `reviews` kosong.
+
+Server menyingkat nama menjadi nama depan dan inisial terakhir. Nama satu kata hanya menampilkan inisial dan tiga tanda bintang. Respons tidak menyertakan email akun, ID penumpang, rute maupun titik jemput. Teks komentar menyamarkan alamat email dan kecocokan nama lengkap penulis. Penumpang tetap perlu menghindari data pribadi dalam komentar.
+
+Kode kegagalan meliputi 401 untuk sesi tidak sah, 403 untuk pengguna selain penumpang, 404 untuk pengemudi yang tidak ditemukan dan 422 untuk nomor halaman yang tidak valid.
 
 ## 5. Notifikasi (FCM)
 

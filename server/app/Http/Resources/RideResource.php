@@ -20,6 +20,7 @@ class RideResource extends JsonResource
             'id' => $this->id,
             // Profil publik saja; nomor HP pengemudi tidak dikirim.
             'driver' => [
+                'id' => $this->driver->id,
                 'name' => $this->driver->name,
                 'rating' => $this->driver->rating,
                 'trip_count' => $this->driver->trip_count,

@@ -35,6 +35,7 @@ class RideApiTest extends TestCase
                 'schedule', 'schedule_days', 'run_date', 'departure_time', 'seat_capacity', 'seats_available', 'fare_per_person',
                 'route' => ['distance_m', 'duration_s', 'coordinates'],
             ]]])
+            ->assertJsonPath('data.0.driver.id', $driver->id)
             ->assertJsonPath('data.0.driver.name', 'Taris Rafivdean')
             ->assertJsonPath('data.0.driver.rating', 4.8)
             ->assertJsonPath('data.0.origin.lat', -0.9099249)
