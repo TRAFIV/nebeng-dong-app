@@ -46,6 +46,8 @@
     <h2>Siapa yang bisa melihat</h2>
     <p>Pesanan, ongkos, dan riwayatmu hanya bisa dilihat olehmu dan admin. Nama, titik jemput, dan catatanmu dipakai admin untuk mengatur jemputan dengan pengemudi.</p>
 
+    <p>Penumpang lain yang sudah masuk bisa melihat nama singkatmu (misalnya Siti R.), bintang, isi ulasan, dan tanggal penilaian di halaman pengemudi. Jangan cantumkan email, nomor telepon, atau lokasi pribadi dalam komentar.</p>
+
     <h2>Menghapus akun</h2>
     <p>Minta penghapusan akun beserta datanya ke admin Nebeng Dong
         @if (config('app.contact_email'))

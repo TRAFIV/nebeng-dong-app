@@ -16,6 +16,7 @@ Ride rideFromJson(Object? value) {
   final route = json.readMap('route');
   return Ride(
     id: json.read<Object>('id').toString(),
+    driverId: driver.readOrNull<Object>('id')?.toString(),
     driverName: driver.read<String>('name'),
     driverRating: driver.readDouble('rating'),
     driverTripCount: driver.read<int>('trip_count'),
